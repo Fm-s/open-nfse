@@ -5,7 +5,7 @@ A NFS-e Padrão Nacional passa por uma troca de leiaute em **01/12/2026** (NT 00
 | `layout`  | O que é | Bundle XSD | Pasta |
 |-----------|---------|------------|-------|
 | `'nt004'` | Leiaute vigente em produção: NT 004 v2.0 + `tpRetPisCofins` (NT 007) + CNPJ alfanumérico | `20260727` | `schemas/1.01/` |
-| `'nt009'` | NT 009 release 1 (`vAjusteBC` no lugar de `vDedRed`/`gReeRepRes`, `finNFSe` na raiz da DPS, CST/cClassTrib reposicionados, imóvel reestruturado, bens móveis) | `esquemas_prod_restrita_20261020` | `schemas/1.01-nt009/` |
+| `'nt009'` | NT 009 releases 1 e 2 (`vAjusteBC` no lugar de `vDedRed`/`gReeRepRes`, `finNFSe` e `indDest`/`dest` na raiz da DPS, CST/cClassTrib reposicionados, imóvel reestruturado, bens móveis, `comExt` refatorado, grupo de condomínio) | `esquemas-xsd-producao-restrita-20261124` | `schemas/1.01-nt009/` |
 
 Os dois serializam `versao="1.01"`; o que os distingue é a estrutura do XML. `LAYOUTS` exporta a lista (`readonly ['nt004', 'nt009']`).
 
@@ -41,7 +41,7 @@ await validateEventoXml(xml, { layout: 'nt009' });
 
 Na virada, **crie um novo cliente** com `layout: 'nt009'` (o `layout` não muda em um cliente existente). Antes, valide o fluxo em Produção Restrita, onde o `nt009` já está disponível.
 
-Atenção às emissões pendentes: o `RetryStore` guarda o XML já assinado e o replay o reenvia como está — a lib não converte entre layouts. Segundo a CGNFS-e, o leiaute atual vale **até 30/11/2026**, e no `nt009` `infDPS/finNFSe` é obrigatório; uma DPS `nt004` reenviada depois da virada deve ser rejeitada por schema (E1235). Nesse caso o replay consulta `GET /dps/{idDps}` antes de apagar a entrada: se a DPS já tinha virado NFS-e (timeout depois do commit), o item volta como `success_emission` com `reconciledFrom`; se não (404), vira `failed_permanent` e a emissão precisa ser refeita no `nt009`, com novo `nDPS`; qualquer outra falha da consulta mantém a entrada (`still_pending`). `PendingEvent.layout?` registra o layout de origem; uma emissão de outro layout que o do cliente gera `warn` `nfse.replay.layout_divergente`. **Drene o `RetryStore` com o cliente `nt004` antes de trocar** — o roteiro está em [Migração 0.11 → 0.12](./migracao-0.12.md#virada-retrystore). Eventos pendentes (cancelamento) não são afetados: o leiaute de evento não muda no release 1 (Anexo II 20261020).
+Atenção às emissões pendentes: o `RetryStore` guarda o XML já assinado e o replay o reenvia como está — a lib não converte entre layouts. Pelo cronograma do CGNFS-e de 25/11/2026, o `nt009` entra em produção em **07/12/2026**, e nele `infDPS/finNFSe` é obrigatório; uma DPS `nt004` reenviada depois da virada deve ser rejeitada por schema (E1235). Nesse caso o replay consulta `GET /dps/{idDps}` antes de apagar a entrada: se a DPS já tinha virado NFS-e (timeout depois do commit), o item volta como `success_emission` com `reconciledFrom`; se não (404), vira `failed_permanent` e a emissão precisa ser refeita no `nt009`, com novo `nDPS`; qualquer outra falha da consulta mantém a entrada (`still_pending`). `PendingEvent.layout?` registra o layout de origem; uma emissão de outro layout que o do cliente gera `warn` `nfse.replay.layout_divergente`. **Drene o `RetryStore` com o cliente `nt004` antes de trocar** — o roteiro está em [Migração 0.11 → 0.12](./migracao-0.12.md#virada-retrystore). Eventos pendentes (cancelamento) não são afetados: o leiaute de evento não muda nos releases 1 e 2 (Anexo II 20261020).
 
 ## Leitura: os dois leiautes, sem perda
 
@@ -64,9 +64,9 @@ if (nfse.layout === 'nt009') {
 
 A regra de nomes:
 
-- **Igual nos dois XSDs → nome sem sufixo** (`InfoPrestador`, `Serv`, `RtcInfoDest`, `TribMunicipal`, …).
-- **Mudou entre os bundles → um tipo por layout**: `InfDPSNt004`/`InfDPSNt009`, `InfoValoresNt004`/`InfoValoresNt009`, `RtcInfoIbsCbsNt004`/`…Nt009`, `InfNFSeNt004`/`…Nt009`, `ValoresNFSeNt004`/`…Nt009`, entre outros.
-- **Só existe em um layout → sufixo desse layout**: `InfoDedRedNt004`, `RtcInfoReeRepResNt004` e os enums `TipoDedRedNt004`/`TipoReembolsoRepasseNt004` (grupos que o `nt009` removeu); `InfoAjusteBCNt009`, `AjusteBCIssqnNt009`, `RtcInfoBensMoveisNt009`, `RtcLocacaoImovelNt009`, os enums `TipoAjusteBCNt009`/`TipoAjusteBCLocImoveisNt009` e os inputs do `buildDps` (`AjusteBCInputNt009`, `IbsCbsInputNt009`, …).
+- **Igual nos dois XSDs → nome sem sufixo** (`InfoPrestador`, `CServ`, `RtcInfoDest`, `TribMunicipal`, …).
+- **Mudou entre os bundles → um tipo por layout**: `InfDPSNt004`/`InfDPSNt009`, `InfoValoresNt004`/`InfoValoresNt009`, `RtcInfoIbsCbsNt004`/`…Nt009`, `InfNFSeNt004`/`…Nt009`, `ValoresNFSeNt004`/`…Nt009`, `ServNt004`/`…Nt009`, `ComExteriorNt004`/`…Nt009`, `AtvEventoNt004`/`…Nt009`, o enum `ModoPrestacaoNt004`/`…Nt009`, entre outros.
+- **Só existe em um layout → sufixo desse layout**: `InfoDedRedNt004`, `RtcInfoReeRepResNt004` e os enums `TipoDedRedNt004`/`TipoReembolsoRepasseNt004` (grupos que o `nt009` removeu); `InfoAjusteBCNt009`, `AjusteBCIssqnNt009`, `RtcInfoBensMoveisNt009`, `RtcLocacaoImovelNt009`, `RtcInfoCondominiosNt009`, os enums `TipoAjusteBCNt009`/`TipoAjusteBCLocImoveisNt009`/`TipoCobrancaCondominioNt009` e os inputs do `buildDps` (`AjusteBCInputNt009`, `IbsCbsInputNt009`, …).
 
 Não há alias sem sufixo para nenhum tipo que mudou. A lista completa de renomeações está na [migração](./migracao-0.12.md#tipos-renomeados).
 
@@ -74,10 +74,13 @@ Não há alias sem sufixo para nenhum tipo que mudou. A lista completa de renome
 
 ## Inputs de alto nível do `nt009`
 
-`buildDps` e `emitir` aceitam, **só no `nt009`**, dois grupos declarativos (sem cálculo de tributo — o cálculo do IBS/CBS é do Sefin):
+`buildDps` e `emitir` aceitam, **só no `nt009`**, três inputs declarativos (sem cálculo de tributo — o cálculo do IBS/CBS é do Sefin):
 
+- `destinatario` (`DestinatarioInputNt009` — sem `inscricaoMunicipal`, que não existe em `TCRTCInfoDest`): destinatário do serviço, quando distinto do tomador. Fica na **raiz** dos params, como o `infDPS/dest` do XSD. O `indDest`, obrigatório em toda DPS `nt009` (com ou sem `ibsCbs`), é derivado: com `destinatario`, destinatário distinto; sem ele, o tomador é o destinatário;
 - `ajusteBC` (`AjusteBCInputNt009`): ajuste da base de cálculo do ISSQN (percentual **ou** valor) e documentos de ajuste (`DocumentoAjusteBCInputNt009`, tipo `TipoAjusteBCNt009`);
-- `ibsCbs` (`IbsCbsInputNt009`): classificação (`ClassificacaoIbsCbsInputNt009`: `CST`, `cClassTrib`, crédito presumido, tributação regular, diferimento), destinatário (`DestinatarioInputNt009` — sem `inscricaoMunicipal`, que não existe em `TCRTCInfoDest`), NFS-e referenciadas, imóvel (`ImovelInputNt009`, `UnidadeImobiliariaInputNt009`) e bens móveis (`BemMovelInputNt009`). `indDest` é derivado: com `destinatario`, destinatário distinto; sem ele, o tomador é o destinatário.
+- `ibsCbs` (`IbsCbsInputNt009`): classificação (`ClassificacaoIbsCbsInputNt009`: `CST`, `cClassTrib`, crédito presumido, tributação regular, diferimento), NFS-e referenciadas, imóvel (`ImovelInputNt009`, `UnidadeImobiliariaInputNt009`) e bens móveis (`BemMovelInputNt009`).
+
+Comércio exterior (`comExt`), atividade de evento (`atvEvento`), `vAjusteBCIBSCBSComExt` e o grupo de condomínio (`IBSCBS/condominios`, cujas regras são do release 3) não têm input de alto nível: monte `InfDPSNt009` manualmente e use `emitirDpsPronta`.
 
 ```ts
 import { buildDps, OpcaoSimplesNacional, RegimeEspecialTributacao } from 'open-nfse';
@@ -112,7 +115,7 @@ const dps = buildDps({
 });
 ```
 
-`finNFSe` é preenchido com `'0'` (único valor do release 1). As regras de rejeição **fechadas** do Anexo I `20261020` — as que dependem só dos inputs — são checadas antes de montar a DPS e lançam `RuleViolationError` com o código da regra — entre elas E0313 (MEI sem `cTribMun`), as do ajuste de BC (E0435/E0436/E0445, E0453, E0462–E0465, E0467, E0469, E0470, E0472, E0476, E0479, E0492) e as do grupo IBS/CBS (E0903, E0905/E0906, E0936/E0937, E0939, E0940, E0949, E0959, E0963, E0966/E0967, E0970, E0974). As que dependem de cadastro, parametrização municipal ou da calculadora do IBS/CBS ficam com a SEFIN. A E0855 (IBS/CBS obrigatório para competência a partir de 01/10/2026) também não é checada: pela orientação do CGNFS-e de 07/08/2026, a omissão do grupo não rejeita a nota até 31/12/2026 (reafirmada em 29/10/2026, sem citar prazo final), e por isso as obrigatoriedades por serviço abaixo (E0937, E0963) só valem quando `ibsCbs` é informado. Pontos que mudam o uso:
+`finNFSe` é preenchido com `'0'` (único valor aceito por ora). As regras de rejeição **fechadas** do Anexo I `20261124` — as que dependem só dos inputs — são checadas antes de montar a DPS e lançam `RuleViolationError` com o código da regra — entre elas E0313 (MEI sem `cTribMun`), as do ajuste de BC (E0435/E0436/E0445, E0453, E0462–E0465, E0467, E0469, E0470, E0472, E0476, E0479, E0492) e as do grupo IBS/CBS (E0903, E0905/E0906, E0915, E0936/E0937, E0939, E0940, E0949, E0959, E0963, E0966/E0967, E0970, E0974). As que dependem de cadastro, parametrização municipal ou da calculadora do IBS/CBS ficam com a SEFIN. A E0855 (IBS/CBS obrigatório para competência a partir de 01/10/2026) também não é checada: pela orientação do CGNFS-e de 07/08/2026, a omissão do grupo não rejeita a nota até 31/12/2026 (reafirmada em 29/10/2026, sem citar prazo final), e por isso as obrigatoriedades por serviço abaixo (E0937, E0963) só valem quando `ibsCbs` é informado. Pontos que mudam o uso:
 
 - **`servico.cNBS` é obrigatório com `ibsCbs`** (E0322).
 - **Todo `cTribNac` 99.XX.XX exige `valores.tribISSQN: TipoTribISSQN.NaoIncidencia`** (`'4'`, E0532) — inclusive locação 99.03 e bens móveis 99.04.01; o default (`OperacaoTributavel`, `'1'`) lança.

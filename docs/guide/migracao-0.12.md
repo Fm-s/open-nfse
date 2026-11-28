@@ -1,6 +1,6 @@
 # Migração 0.11 → 0.12
 
-A `0.12.0` introduz o suporte a dois leiautes (`nt004` e `nt009`; veja [Leiautes](./layouts.md)). É uma versão com **breaking changes**; a `0.12.0-rc.1` é uma release candidate publicada sob o dist-tag `next`.
+A `0.12.0` introduz o suporte a dois leiautes (`nt004` e `nt009`; veja [Leiautes](./layouts.md)). É uma versão com **breaking changes**; a `0.12.0-rc.2` é uma release candidate publicada sob o dist-tag `next` (quem já testou a `rc.1` deve ler [Da rc.1 para a rc.2](#rc1-rc2)).
 
 ## Checklist
 
@@ -59,7 +59,7 @@ async function emitirPedido<L extends Layout>(cliente: NfseClient<L>, p: EmitirP
 
 O `readonly dryRun?: false` é necessário para o valor ser aceito por `cliente.emitir(p)`: `EmitirParams` declara `dryRun?: boolean`, e os overloads de `emitir` pedem `dryRun: true` (→ `DpsDryRunResult`) **ou** `dryRun?: false` (→ `EmitirResult`) — um `boolean` aberto não casa com nenhum dos dois (`TS2769`). Para um tipo de preview, use `readonly dryRun: true`.
 
-Fixe o layout também em anotações simples: um valor tipado `EmitirParams` (sem argumento — a única forma na 0.11) é a união, e um `NfseClient<'nt004'>` rejeita a união porque os inputs exclusivos do `nt009` (`ajusteBC`, `ibsCbs`) são `never` nos params do `nt004`:
+Fixe o layout também em anotações simples: um valor tipado `EmitirParams` (sem argumento — a única forma na 0.11) é a união, e um `NfseClient<'nt004'>` rejeita a união porque os inputs exclusivos do `nt009` (`destinatario`, `ajusteBC`, `ibsCbs`) são `never` nos params do `nt004`:
 
 ```ts
 // antes (0.11)
@@ -78,7 +78,7 @@ const dps = buildDps({ emitente, serie: '1', nDPS: '42', servico, valores });
 const dps = buildDps({ layout: 'nt004', emitente, serie: '1', nDPS: '42', servico, valores });
 ```
 
-O retorno é `DpsNt004` (`DpsNt009` com `layout: 'nt009'`). Os inputs novos (`ajusteBC`, `ibsCbs`) existem só com `layout: 'nt009'`.
+O retorno é `DpsNt004` (`DpsNt009` com `layout: 'nt009'`). Os inputs novos (`destinatario`, `ajusteBC`, `ibsCbs`) existem só com `layout: 'nt009'`.
 
 `BuildDpsParams` deixou de ser `interface` e virou a união `BuildDpsParamsNt004 | BuildDpsParamsNt009` (`BuildDpsParamsFor<L>` escolhe um membro). Como no `EmitirParams`, uma `interface` que estendia `BuildDpsParams` passa a estender `BuildDpsParamsNt004`.
 
@@ -123,6 +123,10 @@ Tipos que mudam entre os layouts — ou que só existem em um deles — ganharam
 | `RtcInfoValoresIbsCbs` | `RtcInfoValoresIbsCbsNt004` / `RtcInfoValoresIbsCbsNt009` |
 | `RtcTotalCIbs` | `RtcTotalCIbsNt004` / `RtcTotalCIbsNt009` |
 | `RtcValoresIbsCbs` | `RtcValoresIbsCbsNt004` / `RtcValoresIbsCbsNt009` |
+| `Serv` | `ServNt004` / `ServNt009` |
+| `ComExterior` | `ComExteriorNt004` / `ComExteriorNt009` |
+| `AtvEvento` | `AtvEventoNt004` / `AtvEventoNt009` |
+| `ModoPrestacao` (enum) | `ModoPrestacaoNt004` / `ModoPrestacaoNt009` (no `nt009`, `3` e `4` mudam de significado e entra o `5`) |
 | `RtcInfoTributosIbsCbs` | `RtcInfoTributosIbsCbsNt004` (no `nt009`, `CST`/`cClassTrib` sobem para `RtcInfoTribIbsCbsNt009`) |
 | `InfoDedRed` | `InfoDedRedNt004` |
 | `DocDedRed` | `DocDedRedNt004` |
@@ -186,13 +190,24 @@ const fake9 = new NfseClientFake({ layout: 'nt009', ambiente: TipoAmbiente.Homol
 - `synthNfse` calcula `infNFSe.valores` pelas fórmulas do Anexo I (`vBC` com os ajustes da BC, `vISSQN = vBC × pAliq`, `vTotalRet`, e `vLiq` subtraindo ISSQN/PIS/COFINS **só quando retidos** — na 0.11 o ISSQN era sempre subtraído) e lança `InvalidLayoutError` para DPS sem `layout`.
 - Os resultados de emissão do fake são estreitados pelo layout como no real (`NfseClientFake<'nt009'>` / `NfseClientLike<'nt009'>` → `NfseNt009`).
 
+## Da `rc.1` para a `rc.2` {#rc1-rc2}
+
+A `0.12.0-rc.2` adota o **release 2 da NT 009** (bundle `esquemas-xsd-producao-restrita-20261124`). Só o `nt009` muda de comportamento; quem ainda não usou a `rc.1` pode pular esta seção — as tabelas acima já estão atualizadas.
+
+- **`destinatario` saiu de `ibsCbs`**: em `buildDps`/`emitir` passe-o na raiz dos params (`{ layout: 'nt009', destinatario, ibsCbs }`). O `indDest` continua derivado e agora é emitido em toda DPS `nt009`, com ou sem `ibsCbs`.
+- **DTO de baixo nível**: `InfDPSNt009.indDest` (obrigatório) e `InfDPSNt009.dest?` substituem `IBSCBS.indDest`/`IBSCBS.dest`. Uma DPS `nt009` montada à mão no formato da `rc.1` lança `LayoutMismatchError` (`field: 'infDPS.IBSCBS.indDest'`).
+- **Renomes**: `Serv` → `ServNt004`/`ServNt009`; `ComExterior` → `ComExteriorNt004`/`ComExteriorNt009`; `AtvEvento` → `AtvEventoNt004`/`AtvEventoNt009`; `ModoPrestacao` → `ModoPrestacaoNt004`/`ModoPrestacaoNt009`.
+- **`ComExteriorNt009`**: sem `vServMoeda`; `nDI`/`nRE` → `nDUIMP`/`nDUE`; novos `nFatura?`, `vFatura?`, `nContCambio?`. Em `ModoPrestacaoNt009`, `'3'` é Movimento Temporário de Pessoas Físicas e `'4'` é Consumo no Exterior.
+- **Pendências `nt009` no `RetryStore`** gravadas pela `rc.1` em Produção Restrita têm o XML no formato antigo e serão rejeitadas por schema no replay; descarte-as (o ambiente não tem efeito fiscal).
+- Caminhos de `collectIdentifiersFromDps`/`collectCepsFromDps` para o destinatário `nt009`: `infDPS.dest…`.
+
 ## 7. Virada para o `nt009`: drenar o `RetryStore` {#virada-retrystore}
 
-O leiaute atual vale até **30/11/2026**; em 01/12 o `nt009` entra em produção. O `RetryStore` guarda o XML **já assinado** de cada emissão pendente, e o replay o reenvia como está: uma DPS `nt004` não tem `infDPS/finNFSe` (obrigatório no `nt009`), então reenviada depois da virada deve ser rejeitada por schema (E1235). Eventos pendentes não são afetados — o leiaute de evento não muda no release 1.
+Pelo cronograma do CGNFS-e de 25/11/2026, o `nt009` entra em produção em **07/12/2026** (a data anterior era 01/12). O `RetryStore` guarda o XML **já assinado** de cada emissão pendente, e o replay o reenvia como está: uma DPS `nt004` não tem `infDPS/finNFSe` (obrigatório no `nt009`), então reenviada depois da virada deve ser rejeitada por schema (E1235). Eventos pendentes não são afetados — o leiaute de evento não muda nos releases 1 e 2.
 
 **Roteiro:**
 
-1. **Antes de 30/11 23:59**, pare de emitir com o cliente `nt004` e drene o store com ele mesmo:
+1. **Antes da virada** (07/12/2026 pelo cronograma atual — a data já foi adiada uma vez; confira o portal da NFS-e), pare de emitir com o cliente `nt004` e drene o store com ele mesmo:
 
    ```ts
    const nt004 = new NfseClient({ layout: 'nt004', ambiente, certificado, retryStore });

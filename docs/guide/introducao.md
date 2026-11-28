@@ -11,7 +11,7 @@ O leiaute do Padrão Nacional muda com a Reforma Tributária, por Notas Técnica
 | `layout`  | Leiaute | Bundle XSD |
 |-----------|---------|------------|
 | `'nt004'` | Vigente em produção (NT 004 + `tpRetPisCofins` da NT 007 + CNPJ alfanumérico) | `20260727` |
-| `'nt009'` | NT 009/2026 release 1 | `esquemas_prod_restrita_20261020` |
+| `'nt009'` | NT 009/2026 releases 1 e 2 | `esquemas-xsd-producao-restrita-20261124` |
 
 `layout` é **obrigatório** e explícito em `new NfseClient`, `new NfseClientFake`, `buildDps` e nos validadores de XSD — sem default e sem seleção automática por data. Detalhes em [Leiautes](./layouts.md).
 

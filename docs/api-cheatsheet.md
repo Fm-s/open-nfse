@@ -91,7 +91,7 @@ Reexportados do pacote raiz. As funções que recebem `httpClient` (`consultarDa
 
 | Função                     | Assinatura                                                                          | Para quê                                                 |
 |----------------------------|-------------------------------------------------------------------------------------|----------------------------------------------------------|
-| `buildDps`                 | `(params: BuildDpsParamsNt004) → DpsNt004` · `(params: BuildDpsParamsNt009) → DpsNt009` | Monta DPS de ~10 campos; `layout` obrigatório; `totTrib` por regime (MEI `indTotTrib` / ME-EPP `pTotTribSN` / Não Optante `vTotTrib`·`pTotTrib`); valida DV CPF/CNPJ; no `nt009` aceita `ajusteBC`/`ibsCbs` com as regras do Anexo I (`RuleViolationError`) |
+| `buildDps`                 | `(params: BuildDpsParamsNt004) → DpsNt004` · `(params: BuildDpsParamsNt009) → DpsNt009` | Monta DPS de ~10 campos; `layout` obrigatório; `totTrib` por regime (MEI `indTotTrib` / ME-EPP `pTotTribSN` / Não Optante `vTotTrib`·`pTotTrib`); valida DV CPF/CNPJ; no `nt009` aceita `destinatario`/`ajusteBC`/`ibsCbs` com as regras do Anexo I (`RuleViolationError`) |
 | `buildDpsId`               | `(params: BuildDpsIdParams) → string`                                               | Gera os 45 chars do `infDPS.Id`                          |
 | `buildDpsXml`              | `(dps: DPS, options?: BuildDpsXmlOptions) → string`                                 | Serializa DPS em XML (sem assinar); `versao="1.01"` nos dois layouts |
 | `signDpsXml`               | `(xml: string, cert: A1Certificate) → string`                                       | XMLDSig (RSA-SHA256 + exc-c14n + enveloped)              |

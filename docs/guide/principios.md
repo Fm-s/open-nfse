@@ -23,7 +23,7 @@ Persistência durável, agendamento do replay e reconciliação com os seus pró
 
 ## 4. Schema-driven, um tipo por leiaute
 
-Tipos em `src/nfse/domain.ts` derivam dos XSDs RTC v1.01 de cada leiaute (`nt004`: bundle `20260727`; `nt009`: `esquemas_prod_restrita_20261020`). Tipo que é igual nos dois XSDs mantém o nome (`InfoPrestador`, `Serv`, …); tipo que mudou entre eles ou só existe em um ganha sufixo — `InfDPSNt004`/`InfDPSNt009`, `TipoDedRedNt004`, `AjusteBCInputNt009` —, sem alias sem sufixo. `DPS` e `NFSe` são uniões discriminadas pelo campo sintético `layout` (nunca serializado); `DpsFor<L>`/`NfseFor<L>` resolvem o tipo de um leiaute.
+Tipos em `src/nfse/domain.ts` derivam dos XSDs RTC v1.01 de cada leiaute (`nt004`: bundle `20260727`; `nt009`: `esquemas-xsd-producao-restrita-20261124`). Tipo que é igual nos dois XSDs mantém o nome (`InfoPrestador`, `CServ`, …); tipo que mudou entre eles ou só existe em um ganha sufixo — `InfDPSNt004`/`InfDPSNt009`, `TipoDedRedNt004`, `AjusteBCInputNt009` —, sem alias sem sufixo. `DPS` e `NFSe` são uniões discriminadas pelo campo sintético `layout` (nunca serializado); `DpsFor<L>`/`NfseFor<L>` resolvem o tipo de um leiaute.
 
 `xs:choice` vira discriminated union — nunca campos opcionais se excluindo:
 

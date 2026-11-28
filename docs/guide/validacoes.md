@@ -39,7 +39,7 @@ try {
 }
 ```
 
-O conjunto de regras depende do layout (Anexo I `20260209` no `nt004`, `20261020` no `nt009`):
+O conjunto de regras depende do layout (Anexo I `20260209` no `nt004`, `20261124` no `nt009`):
 
 - **Nos dois layouts:** regime do Simples (E0162, E0166), `aliqIss` acima de 5% (E0595), `aliqIss` com MEI ou com `tribISSQN` 2/3/4 (E0600, E0602), retenção com `tribISSQN` 2/3/4 (E0580), `vReceb` (E0424), total de tributos por regime (E0710, E0712, E0713), `cTribMun` `'000'` (E0315) e 20.01.01 em águas marítimas (E1402).
 - **Muda por layout:** E0532 (`tribISSQN: '4'` obrigatório) vale só para o 99.01.01 no `nt004` e para todo 99.XX.XX no `nt009`.
@@ -86,7 +86,7 @@ NIF e cNaoNIF são ignorados — não têm DV brasileiro. `skipCpfCnpjValidation
 | `layout` | Bundle                                   | Diretório no repo     |
 |----------|------------------------------------------|-----------------------|
 | `nt004`  | RTC v1.01 `20260727` (produção)           | `schemas/1.01/`       |
-| `nt009`  | NT 009 release 1, `esquemas_prod_restrita_20261020` | `schemas/1.01-nt009/` |
+| `nt009`  | NT 009 release 2, `esquemas-xsd-producao-restrita-20261124` | `schemas/1.01-nt009/` |
 
 Pega erros estruturais que o SEFIN rejeitaria com round-trip:
 

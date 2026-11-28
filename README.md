@@ -15,13 +15,13 @@ Cliente TypeScript/Node.js para o **Padrão Nacional de NFS-e** (nfse.gov.br) �
 
 | Versão | dist-tag | Leiautes | Situação |
 |--------|----------|----------|----------|
-| **0.12.0-rc.1** | `next` | `nt004` + `nt009` (NT 009 release 1) | Release candidate — este README e a documentação descrevem esta versão |
+| **0.12.0-rc.2** | `next` | `nt004` + `nt009` (NT 009 releases 1 e 2) | Release candidate — este README e a documentação descrevem esta versão |
 | 0.11.x | `latest` | só o leiaute vigente (sem opção `layout`) | Estável |
 
 A **0.12** suporta **dois leiautes ao mesmo tempo**, escolhidos explicitamente pela opção **`layout`, obrigatória** em `new NfseClient`, `new NfseClientFake`, `buildDps` e nos validadores de XSD — sem default e sem seleção automática por data:
 
-- **`'nt004'`** — leiaute vigente em produção (RTC v1.01, bundle XSD **20260727**: NT 004 + `tpRetPisCofins` da NT 007 + **CNPJ alfanumérico**). Vale até 30/11/2026.
-- **`'nt009'`** — **NT 009/2026 release 1** (bundle `esquemas_prod_restrita_20261020`), que entra em produção em **01/12/2026**: `vAjusteBC` no lugar de `vDedRed`/`gReeRepRes`, `finNFSe` na raiz da DPS, CST/cClassTrib reposicionados, imóvel reestruturado, bens móveis. Os tipos `*Nt009` e os inputs `ajusteBC`/`ibsCbs` podem mudar entre RCs (uma `0.12.0-rc.N` por novo bundle de Produção Restrita) até a `0.12.0` final.
+- **`'nt004'`** — leiaute vigente em produção (RTC v1.01, bundle XSD **20260727**: NT 004 + `tpRetPisCofins` da NT 007 + **CNPJ alfanumérico**). Vale até a NT 009 entrar em produção (07/12/2026, pelo cronograma do CGNFS-e de 25/11/2026).
+- **`'nt009'`** — **NT 009/2026 releases 1 e 2** (bundle `esquemas-xsd-producao-restrita-20261124`), que entra em produção em **07/12/2026**: `vAjusteBC` no lugar de `vDedRed`/`gReeRepRes`, `finNFSe` e `indDest`/`dest` na raiz da DPS, CST/cClassTrib reposicionados, imóvel reestruturado, bens móveis, `comExt` refatorado, grupo de condomínio. Os tipos `*Nt009` e os inputs `destinatario`/`ajusteBC`/`ibsCbs` podem mudar entre RCs (uma `0.12.0-rc.N` por novo bundle de Produção Restrita) até a `0.12.0` final.
 
 O parser lê NFS-e dos dois leiautes sem perda (detecta pelo `infDPS/finNFSe`), então notas antigas que chegam por consulta/DF-e depois da virada continuam legíveis. Quem vem da 0.11: [migração 0.11 → 0.12](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/migracao-0.12.md) (inclui o roteiro para drenar o `RetryStore` antes de trocar para o `nt009`); detalhes em [Leiautes](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/layouts.md).
 
@@ -31,9 +31,9 @@ Histórico por versão (auditorias de conformidade, breaking renames pré-1.0, d
 
 ### Radar do padrão (nov/2026)
 
-- **NT 009/2026 v1.01 entra em produção em 01/12/2026**; o leiaute atual vale até 30/11/2026. O release 1 está em Produção Restrita desde 20/10/2026 e é o layout `nt009` desta RC; os releases 2 e 3 ainda não têm bundle publicado — cada um vira uma nova `0.12.0-rc.N`.
+- **NT 009/2026 v1.01 entra em produção em 07/12/2026** (adiada de 01/12; cronograma do CGNFS-e de 25/11/2026). O layout `nt009` desta RC segue o **release 2** (bundle `20261124`, em Produção Restrita desde 24/11/2026: `indDest`/`dest` na raiz da DPS, `comExt` refatorado, entre outros). O **release 3** chega a Produção Restrita e Produção no mesmo dia (07/12) e ainda não tem bundle: traz as regras de condomínio e a série da DPS na chave da NFS-e (posições hoje numéricas passam a aceitar letras). O release 4 (Simples Nacional) está previsto para 24/12. Cada bundle vira uma nova `0.12.0-rc.N`.
 - **CNPJ alfanumérico** em produção desde 10/08/2026 (bundle `20260727`, adotado na v0.11.0): validação XSD, builders de Id e consultas por chave aceitam `[0-9A-Z]` na inscrição, nos dois leiautes.
-- **IBS/CBS**: grupos obrigatórios desde 03/08/2026 no leiaute vigente; pelas orientações do CGNFS-e (07/08 e 29/10/2026), a omissão do grupo ainda não rejeita a nota (destaque escalonado: 01/10/2026, 01/12/2026 e 01/01/2027 para optantes do Simples que aderirem). Se o grupo for preenchido, todos os campos obrigatórios dele passam a ser exigidos.
+- **IBS/CBS**: grupos obrigatórios desde 03/08/2026 no leiaute vigente; pelas orientações do CGNFS-e (07/08 e 29/10/2026), a omissão do grupo ainda não rejeita a nota (destaque escalonado: 01/10/2026 para serviços da LC 116 em geral; o Ato Conjunto RFB/CGIBS nº 7, de 11/11/2026, adiou o lote de 01/12/2026 para 01/01/2027 e 01/03/2027, inclusive para o Simples Nacional). Se o grupo for preenchido, todos os campos obrigatórios dele passam a ser exigidos.
 - **Simples Nacional** obrigado ao Emissor Nacional desde **01/11/2026** (Resolução CGSN nº 191; critério: data de competência).
 - **NT 008/2026** (v1.02): a API oficial de geração do DANFSe foi **suspensa em 03/08/2026** — desde a v0.10.1 o default de `gerarDanfse` é `'local'` e o caminho online (`'auto'`/`'online'`/`consultarDanfse`) está deprecated; a adequação do renderer local ao leiaute nacional único da NT 008 está no roadmap.
 
@@ -42,7 +42,7 @@ Acompanhamento e roteiro de verificação em [`specs/standards-watch.md`](./spec
 ## Instalar
 
 ```bash
-npm install open-nfse@next   # 0.12.0-rc.1 — leiautes nt004 + nt009 (o que este README descreve)
+npm install open-nfse@next   # 0.12.0-rc.2 — leiautes nt004 + nt009 (o que este README descreve)
 npm install open-nfse        # 0.11.x estável — só o leiaute vigente, sem a opção `layout`
 ```
 

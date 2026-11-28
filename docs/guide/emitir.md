@@ -103,9 +103,9 @@ await cliente.emitir({
 
 O CEP é validado contra ViaCEP por default. Desligue com `skipCepValidation: true` se estiver emitindo em lote e quiser cache próprio (ou passe um `cepValidator` custom).
 
-## Layout `nt009`: `ajusteBC` e `ibsCbs`
+## Layout `nt009`: `destinatario`, `ajusteBC` e `ibsCbs`
 
-Num cliente `nt009`, `emitir` aceita os mesmos params e mais dois grupos declarativos — `ajusteBC` (`AjusteBCInputNt009`, ajuste da base de cálculo) e `ibsCbs` (`IbsCbsInputNt009`, grupo IBS/CBS). A lib não calcula tributo: os valores vão como informados, e `finNFSe` sai como `'0'` (único valor do release 1).
+Num cliente `nt009`, `emitir` aceita os mesmos params e mais três inputs declarativos — `destinatario` (`DestinatarioInputNt009`, destinatário distinto do tomador), `ajusteBC` (`AjusteBCInputNt009`, ajuste da base de cálculo) e `ibsCbs` (`IbsCbsInputNt009`, grupo IBS/CBS). A lib não calcula tributo: os valores vão como informados, `finNFSe` sai como `'0'` (único valor aceito por ora) e `indDest` — obrigatório em toda DPS `nt009` — é derivado da presença de `destinatario`.
 
 ```typescript
 import {
@@ -141,7 +141,7 @@ const r9 = await cliente9.emitir({
 });
 ```
 
-As regras de rejeição **fechadas** do Anexo I `20261020` — as que dependem só dos inputs — são checadas antes de consumir o `nDPS` e lançam `RuleViolationError` com o código em `err.rule` (`'E0322'`, `'E0532'`…). As que dependem de cadastro, parametrização municipal ou da calculadora do IBS/CBS ficam com a SEFIN. Lista completa e regras de contexto do ajuste de BC: [Leiautes](./layouts.md#inputs-de-alto-nivel-do-nt009).
+As regras de rejeição **fechadas** do Anexo I `20261124` — as que dependem só dos inputs — são checadas antes de consumir o `nDPS` e lançam `RuleViolationError` com o código em `err.rule` (`'E0322'`, `'E0532'`…). As que dependem de cadastro, parametrização municipal ou da calculadora do IBS/CBS ficam com a SEFIN. Lista completa e regras de contexto do ajuste de BC: [Leiautes](./layouts.md#inputs-de-alto-nivel-do-nt009).
 
 ### Locação de imóvel (99.03) — descontos derivados
 

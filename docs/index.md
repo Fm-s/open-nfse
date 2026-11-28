@@ -9,7 +9,7 @@ Suporta os **dois leiautes** que convivem na virada da NT 009/2026: `nt004` (vig
 ## Instalar
 
 ```bash
-npm install open-nfse@next   # 0.12.0-rc.1 — leiautes nt004 + nt009 (o que esta documentação descreve)
+npm install open-nfse@next   # 0.12.0-rc.2 — leiautes nt004 + nt009 (o que esta documentação descreve)
 npm install open-nfse        # 0.11.x estável — só o leiaute vigente, sem a opção `layout`
 ```
 
@@ -99,4 +99,4 @@ No `nt009` o cliente é criado com `layout: 'nt009'` e a emissão aceita também
 
 ## Status
 
-**v0.12.0-rc.1** (dist-tag `next`) — dois leiautes simultâneos, `nt004` e `nt009` (NT 009/2026 release 1, bundle de Produção Restrita `20261020`); a 0.11.x segue como `latest`. Os tipos `*Nt009` e os inputs `ajusteBC`/`ibsCbs` podem mudar entre RCs (uma `0.12.0-rc.N` por novo bundle) até a `0.12.0` final. Ciclo fiscal inteiro coberto nos dois leiautes. Foco até 1.0 é estabilização; a API pública ainda pode receber ajustes, sempre anunciados no CHANGELOG. Não afiliado à Receita Federal.
+**v0.12.0-rc.2** (dist-tag `next`) — dois leiautes simultâneos, `nt004` e `nt009` (NT 009/2026 releases 1 e 2, bundle de Produção Restrita `20261124`); a 0.11.x segue como `latest`. Os tipos `*Nt009` e os inputs `destinatario`/`ajusteBC`/`ibsCbs` podem mudar entre RCs (uma `0.12.0-rc.N` por novo bundle) até a `0.12.0` final. Ciclo fiscal inteiro coberto nos dois leiautes. Foco até 1.0 é estabilização; a API pública ainda pode receber ajustes, sempre anunciados no CHANGELOG. Não afiliado à Receita Federal.
