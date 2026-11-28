@@ -21,7 +21,7 @@ import type {
   RtcInfoImovelNt009,
   RtcInfoTribIbsCbsNt009,
   RtcUnidadeImobiliariaNt009,
-  Serv,
+  ServNt004,
   TribMunicipal,
   TribTotal,
   VDescCondIncond,
@@ -124,7 +124,7 @@ export interface ValoresInput {
    * **Não use com `buildDps`.** Pela regra E0424, o valor recebido não deve ser
    * informado na DPS quando o emitente é o prestador ou o tomador (`nt004`, Anexo
    * I 20260209: `tpEmit` 1 ou 2) — ou também o intermediário (`nt009`, Anexo I
-   * 20261020: `tpEmit` 1, 2 ou 3). `buildDps` sempre emite `tpEmit=1`, então
+   * 20261124: `tpEmit` 1, 2 ou 3). `buildDps` sempre emite `tpEmit=1`, então
    * informá-lo lança `RuleViolationError` (E0424) nos dois layouts.
    */
   readonly vReceb?: number;
@@ -214,7 +214,7 @@ export interface BuildDpsParamsBase {
   readonly tomador?: TomadorInput;
   /**
    * Pula a validação de dígito verificador de CPF/CNPJ (emitente + tomador e,
-   * no nt009, fornecedores de `ajusteBC` + destinatário de `ibsCbs`).
+   * no nt009, fornecedores de `ajusteBC` + `destinatario`).
    * Default `false`. `emitir` repassa esta opção para cá, então o escape hatch
    * documentado continua funcionando no caminho seguro.
    */
@@ -298,9 +298,10 @@ export interface ClassificacaoIbsCbsInputNt009 {
 }
 
 /**
- * Destinatário do serviço (`IBSCBS/dest`), quando distinto do tomador. Mesma
- * forma de {@link TomadorInput}, sem `inscricaoMunicipal` — o `TCRTCInfoDest`
- * não tem IM, então informá-la é erro de compilação.
+ * Destinatário do serviço (`infDPS/dest`, na raiz da DPS desde o bundle
+ * `20261124`), quando distinto do tomador. Mesma forma de {@link TomadorInput},
+ * sem `inscricaoMunicipal` — o `TCRTCInfoDest` não tem IM, então informá-la é
+ * erro de compilação.
  */
 export type DestinatarioInputNt009 = Omit<TomadorInput, 'inscricaoMunicipal'>;
 
@@ -366,9 +367,9 @@ export interface BemMovelInputNt009 {
 }
 
 /**
- * Grupo IBS/CBS da DPS (`IBSCBS`, layout nt009). `indDest` é derivado:
- * `destinatario` presente → `DestinatarioDistinto` + `dest`; ausente →
- * `TomadorEhDestinatario`. A lib não calcula tributo nenhum.
+ * Grupo IBS/CBS da DPS (`IBSCBS`, layout nt009). O destinatário não fica mais
+ * aqui: desde o bundle `20261124` é {@link BuildDpsParamsNt009.destinatario},
+ * na raiz. A lib não calcula tributo nenhum.
  */
 export interface IbsCbsInputNt009 {
   readonly classificacao: ClassificacaoIbsCbsInputNt009;
@@ -379,7 +380,6 @@ export interface IbsCbsInputNt009 {
   /** Chaves das NFS-e referenciadas (`gRefNFSe/refNFSe`; lista vazia equivale a omitir). */
   readonly nfseReferenciadas?: readonly string[];
   readonly tpEnteGov?: TipoEnteGovernamental;
-  readonly destinatario?: DestinatarioInputNt009;
   readonly imovel?: ImovelInputNt009;
   /**
    * Bens móveis (0 a 1000; lista vazia equivale a omitir) — só no cTribNac
@@ -388,10 +388,17 @@ export interface IbsCbsInputNt009 {
   readonly bensMoveis?: readonly BemMovelInputNt009[];
 }
 
-/** Parâmetros de `buildDps` para o layout `nt009` (NT 009 release 1). */
+/** Parâmetros de `buildDps` para o layout `nt009` (NT 009 release 2, bundle `20261124`). */
 export interface BuildDpsParamsNt009 extends BuildDpsParamsBase {
   /** Layout da DPS. Obrigatório — sem default. */
   readonly layout: 'nt009';
+  /**
+   * Destinatário do serviço, quando distinto do tomador (`infDPS/dest`). O
+   * `indDest` — obrigatório em toda DPS nt009, com ou sem `ibsCbs` — é
+   * derivado: `destinatario` presente → `DestinatarioDistinto` + `dest`;
+   * ausente → `TomadorEhDestinatario`.
+   */
+  readonly destinatario?: DestinatarioInputNt009;
   /** Ajuste da base de cálculo (`valores/vAjusteBC`). */
   readonly ajusteBC?: AjusteBCInputNt009;
   /** Grupo IBS/CBS (`IBSCBS`). */
@@ -417,7 +424,7 @@ const DEFAULT_IND_TOT_TRIB: IndicadorTotalTributos = '0' as IndicadorTotalTribut
  *
  * No layout `nt009`, `ajusteBC` (ajuste da base de cálculo) e `ibsCbs` (grupo
  * IBS/CBS, imóvel, bens móveis) também são montados aqui — sem cálculo de
- * tributo. As regras de rejeição **fechadas** do Anexo I 20261020 (que
+ * tributo. As regras de rejeição **fechadas** do Anexo I 20261124 (que
  * dependem só dos inputs) são checadas antes; as que dependem de cadastro,
  * parametrização municipal ou da calculadora do IBS/CBS ficam com a SEFIN.
  *
@@ -436,9 +443,9 @@ export function buildDps(params: BuildDpsParams): DPS {
       // Fora do sistema de tipos (JS, cast): os inputs do nt009 não têm destino
       // no nt004 — rejeita em vez de descartar em silêncio.
       const extra = params as BuildDpsParamsNt004 & {
-        readonly [K in 'ajusteBC' | 'ibsCbs']?: unknown;
+        readonly [K in 'destinatario' | 'ajusteBC' | 'ibsCbs']?: unknown;
       };
-      for (const field of ['ajusteBC', 'ibsCbs'] as const) {
+      for (const field of ['destinatario', 'ajusteBC', 'ibsCbs'] as const) {
         if (extra[field] !== undefined) throw new LayoutMismatchError('nt004', 'nt004', field);
       }
       break;
@@ -501,15 +508,20 @@ export function buildDps(params: BuildDpsParams): DPS {
       return { layout: 'nt004', versao: '1.01', infDPS };
     }
     case 'nt009': {
-      // nt009: mesmos campos + `finNFSe` obrigatório (só "Regular" na release 1)
-      // + os grupos de alto nível do nt009 (ajuste de BC e IBS/CBS). A ordem de
-      // serialização (finNFSe após cMotivoEmisTI, cNBS antes de xDescServ) é
-      // responsabilidade do serializer.
+      // nt009: mesmos campos + `finNFSe` obrigatório (só "Regular" por ora) +
+      // `indDest` obrigatório (derivado de `destinatario`) + os grupos de alto
+      // nível do nt009 (ajuste de BC e IBS/CBS). A ordem de serialização
+      // (finNFSe após cMotivoEmisTI, indDest/dest após toma, cNBS antes de
+      // xDescServ) é responsabilidade do serializer.
       const vAjusteBC = params.ajusteBC && buildAjusteBCNt009(params.ajusteBC);
       const vDescCondIncond = descontosLocacaoNt009(params);
       const infDPS: InfDPSNt009 = {
         ...comum,
         finNFSe: FinalidadeNFSe.Regular,
+        indDest: params.destinatario
+          ? IndicadorDestinatario.DestinatarioDistinto
+          : IndicadorDestinatario.TomadorEhDestinatario,
+        ...(params.destinatario ? { dest: buildDestNt009(params.destinatario) } : {}),
         valores: {
           vServPrest: valores.vServPrest,
           ...(vDescCondIncond ? { vDescCondIncond } : {}),
@@ -606,7 +618,7 @@ function buildDocAjusteBCNt009(d: DocumentoAjusteBCInputNt009): DocAjusteBCNt009
   };
 }
 
-/** `IbsCbsInputNt009` → `IBSCBS`. `indDest` é derivado da presença de `destinatario`. */
+/** `IbsCbsInputNt009` → `IBSCBS`. */
 function buildIbsCbsNt009(i: IbsCbsInputNt009): RtcInfoIbsCbsNt009 {
   const refs = nonEmpty(i.nfseReferenciadas);
   const bens = nonEmpty(i.bensMoveis);
@@ -616,10 +628,6 @@ function buildIbsCbsNt009(i: IbsCbsInputNt009): RtcInfoIbsCbsNt009 {
     ...(i.tpOper !== undefined ? { tpOper: i.tpOper } : {}),
     ...(refs ? { gRefNFSe: { refNFSe: [...refs] } } : {}),
     ...(i.tpEnteGov !== undefined ? { tpEnteGov: i.tpEnteGov } : {}),
-    indDest: i.destinatario
-      ? IndicadorDestinatario.DestinatarioDistinto
-      : IndicadorDestinatario.TomadorEhDestinatario,
-    ...(i.destinatario ? { dest: buildDestNt009(i.destinatario) } : {}),
     ...(i.imovel ? { imovel: buildImovelNt009(i.imovel) } : {}),
     ...(bens
       ? {
@@ -703,7 +711,7 @@ function buildUnidadeImobiliariaNt009(u: UnidadeImobiliariaInputNt009): RtcUnida
 
 /**
  * E0532 — serviço sem incidência de ISSQN exige `tribISSQN=4`. O alcance muda
- * por layout: Anexo I 20260209 (`nt004`) cita só o 99.01.01; Anexo I 20261020
+ * por layout: Anexo I 20260209 (`nt004`) cita só o 99.01.01; Anexo I 20261124
  * (`nt009`) estende a todo 99.XX.XX (inclui locação 99.03 e bens móveis 99.04).
  */
 function assertIncidenciaPorServico(params: BuildDpsParams): void {
@@ -752,7 +760,7 @@ const SUBITEM_LOCACAO_IMOVEL = '9903';
 const CTRIBNAC_BENS_MOVEIS = '990401';
 
 /**
- * Regras de rejeição fechadas do Anexo I 20261020 (só `nt009`, execução
+ * Regras de rejeição fechadas do Anexo I 20261124 (só `nt009`, execução
  * SEFIN) — dependem apenas dos inputs, sem consulta a cadastro,
  * parametrização municipal ou calculadora do IBS/CBS.
  */
@@ -770,6 +778,19 @@ function assertRegrasNt009(params: BuildDpsParamsNt009): void {
   if (params.ajusteBC) assertAjusteBCNt009(params.ajusteBC, params);
   if (params.ibsCbs) assertIbsCbsNt009(params.ibsCbs, params);
 }
+
+/** E0915 — únicos `cIndOp` aceitos com a prestação em águas marítimas (`cLocPrestacao = 0000000`). */
+const CINDOP_AGUAS_MARITIMAS: ReadonlySet<string> = new Set([
+  '100101',
+  '100102',
+  '100201',
+  '100301',
+  '100302',
+  '100401',
+  '100501',
+  '100502',
+  '100601',
+]);
 
 /** Tipos de ajuste de BC que exigem (e são os únicos que admitem) `xTpAjusteBC`. */
 const TIPOS_AJUSTE_BC_COM_DESCRICAO: ReadonlySet<TipoAjusteBCNt009> = new Set([
@@ -821,7 +842,7 @@ const TIPOS_AJUSTE_BC_PARCEIRO_OU_REEMBOLSO: ReadonlySet<TipoAjusteBCNt009> = ne
 const DOC_FISCAL_OUTRO_COMPETENCIA_LIMITE = '2026-01-01';
 
 /**
- * Regras de rejeição fechadas do ajuste de BC (Anexo I 20261020), checáveis
+ * Regras de rejeição fechadas do ajuste de BC (Anexo I 20261124), checáveis
  * offline antes de montar a DPS. Datas comparadas como o serializer as emite
  * (`formatDate`, dia de Brasília) e valores como `comoSerializado`.
  */
@@ -957,7 +978,7 @@ function assertAjusteBCNt009(a: AjusteBCInputNt009, params: BuildDpsParamsNt009)
 const SUBITENS_COM_TP_OPER: ReadonlySet<string> = new Set(['2505', '1509', '1712', '1005']);
 
 /**
- * Regras de rejeição fechadas do grupo IBS/CBS (Anexo I 20261020). Ficam de
+ * Regras de rejeição fechadas do grupo IBS/CBS (Anexo I 20261124). Ficam de
  * fora as que dependem da calculadora do IBS/CBS ou de tabelas externas, e
  * E0855 (IBSCBS obrigatório a partir de 01/10/2026), que o CGNFS-e não aplica
  * até 31/12/2026. As obrigatoriedades por serviço (E0937, E0963) só são
@@ -996,6 +1017,19 @@ function assertIbsCbsNt009(i: IbsCbsInputNt009, params: BuildDpsParamsNt009): vo
     throw new RuleViolationError(
       'ibsCbs.tpOper é obrigatório quando tpEnteGov é informado ou o serviço é 25.05, 15.09, 17.12 ou 10.05 — per E0903',
       'E0903',
+    );
+  }
+  // E0915 (Anexo I 20261124) — em águas marítimas só valem os cIndOp 10XXXX
+  // listados. Checado só com cIndOp informado (o campo é opcional no XSD).
+  const cLocPrestacao = params.servico.codMunicipioPrestacao ?? params.emitente.codMunicipio;
+  if (
+    i.cIndOp !== undefined &&
+    cLocPrestacao === '0000000' &&
+    !CINDOP_AGUAS_MARITIMAS.has(i.cIndOp)
+  ) {
+    throw new RuleViolationError(
+      `ibsCbs.cIndOp=${i.cIndOp} não é aceito com a prestação em águas marítimas (cLocPrestacao=0000000): use 100101, 100102, 100201, 100301, 100302, 100401, 100501, 100502 ou 100601 — per E0915`,
+      'E0915',
     );
   }
   const temRefs = nonEmpty(i.nfseReferenciadas) !== undefined;
@@ -1153,7 +1187,7 @@ function descontosLocacaoNt009(params: BuildDpsParamsNt009): VDescCondIncond | u
   };
 }
 
-function buildServ(serv: ServicoInput, cMunDefault: string): Serv {
+function buildServ(serv: ServicoInput, cMunDefault: string): Pick<ServNt004, 'locPrest' | 'cServ'> {
   const cLocPrestacao = serv.codMunicipioPrestacao ?? cMunDefault;
   // E0315 — '000' não é código de tributação municipal válido (passa no XSD).
   if (serv.cTribMun === '000') {
@@ -1263,7 +1297,7 @@ function buildTotTrib(v: ValoresInput, opSimpNac: OpcaoSimplesNacional): TribTot
 /**
  * Valida o DV de CPF/CNPJ do emitente e do tomador (E0080/E0096/E0188/E0206)
  * — e, no nt009, dos fornecedores de `ajusteBC.documentos` e do
- * `ibsCbs.destinatario` — no próprio builder, para que o caminho offline
+ * `destinatario` — no próprio builder, para que o caminho offline
  * `buildDps` + `buildDpsXml`
  * (dry-run/preview, design principle #5) também rejeite DV inválido — não só o
  * `emitSeguro`. O XSD valida apenas o formato (14 chars alfanuméricos no
@@ -1276,11 +1310,11 @@ function assertIdentifiersDv(params: BuildDpsParams): void {
     case 'nt004':
       return;
     case 'nt009':
-      // nt009: fornecedores do ajuste de BC e destinatário do IBS/CBS.
+      // nt009: fornecedores do ajuste de BC e destinatário.
       for (const d of params.ajusteBC?.documentos ?? []) {
         if (d.fornecedor) validateDocumento(d.fornecedor.documento);
       }
-      if (params.ibsCbs?.destinatario) validateDocumento(params.ibsCbs.destinatario.documento);
+      if (params.destinatario) validateDocumento(params.destinatario.documento);
       return;
     default:
       unknownLayout(params);
@@ -1328,7 +1362,7 @@ function assertSimplesNacionalConsistency(regime: RegimeTributario): void {
 function assertValoresConsistency(v: ValoresInput, regime: RegimeTributario, layout: Layout): void {
   // E0424 — vReceb não deve ser informado quando o emitente é o prestador ou o
   // tomador (nt004, Anexo I 20260209: tpEmit 1 ou 2) ou também o intermediário
-  // (nt009, Anexo I 20261020: tpEmit 1, 2 ou 3). buildDps sempre usa tpEmit=1,
+  // (nt009, Anexo I 20261124: tpEmit 1, 2 ou 3). buildDps sempre usa tpEmit=1,
   // então vReceb aqui é rejeição garantida nos dois layouts; só o texto muda.
   if (v.vReceb !== undefined) {
     throw new RuleViolationError(

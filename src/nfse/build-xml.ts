@@ -5,10 +5,12 @@ import { RuleViolationError } from '../errors/validation.js';
 import { ATTR_PREFIX } from '../xml/parser.js';
 import type {
   AjusteBCIssqnNt009,
-  AtvEvento,
   AtvEventoIdentificacao,
+  AtvEventoNt004,
+  AtvEventoNt009,
   BeneficioMunicipal,
-  ComExterior,
+  ComExteriorNt004,
+  ComExteriorNt009,
   CServ,
   DocAjusteBCNt009,
   DocDedRedNt004,
@@ -41,8 +43,11 @@ import type {
   LocPrest,
   ReferenciaDocDedRedNt004,
   RegTrib,
+  RtcCobrancaCondominioNt009,
+  RtcDescontoCondominioNt009,
   RtcDocumentoReferenciado,
   RtcInfoBensMoveisNt009,
+  RtcInfoCondominiosNt009,
   RtcInfoDest,
   RtcInfoIbsCbsNt004,
   RtcInfoIbsCbsNt009,
@@ -65,7 +70,8 @@ import type {
   RtcLocacaoImovelNt009,
   RtcUnidadeImobiliariaNt009,
   RtcValoresBCImoveisNt009,
-  Serv,
+  ServNt004,
+  ServNt009,
   Signature,
   Substituicao,
   TribFederal,
@@ -149,7 +155,7 @@ function buildInfDPSNt004(inf: InfDPSNt004): object {
     prest: buildInfoPrestador(inf.prest),
     ...onlyDefined('toma', inf.toma && buildInfoPessoaNt004(inf.toma)),
     ...onlyDefined('interm', inf.interm && buildInfoPessoaNt004(inf.interm)),
-    serv: buildServ(inf.serv, 'nt004'),
+    serv: buildServNt004(inf.serv),
     valores: buildInfoValoresNt004(inf.valores),
     ...onlyDefined('IBSCBS', inf.IBSCBS && buildRtcInfoIbsCbsNt004(inf.IBSCBS)),
   };
@@ -172,8 +178,11 @@ function buildInfDPSNt009(inf: InfDPSNt009): object {
     ...onlyDefined('subst', inf.subst && buildSubstituicao(inf.subst)),
     prest: buildInfoPrestador(inf.prest),
     ...onlyDefined('toma', inf.toma && buildInfoPessoaNt009(inf.toma)),
+    // Bundle 20261124: indDest (obrigatório) e dest ficam na raiz, entre toma e interm.
+    indDest: inf.indDest,
+    ...onlyDefined('dest', inf.dest && buildRtcInfoDest(inf.dest)),
     ...onlyDefined('interm', inf.interm && buildInfoPessoaNt009(inf.interm)),
-    serv: buildServ(inf.serv, 'nt009'),
+    serv: buildServNt009(inf.serv),
     valores: buildInfoValoresNt009(inf.valores),
     ...onlyDefined('IBSCBS', inf.IBSCBS && buildRtcInfoIbsCbsNt009(inf.IBSCBS)),
   };
@@ -285,13 +294,24 @@ function buildEnderObraEvento(e: EnderObraEvento): object {
   return buildEnderecoSimples(e);
 }
 
-function buildServ(s: Serv, layout: Layout): object {
+function buildServNt004(s: ServNt004): object {
   return {
     locPrest: buildLocPrest(s.locPrest),
-    cServ: buildCServ(s.cServ, layout),
-    ...onlyDefined('comExt', s.comExt && buildComExterior(s.comExt)),
+    cServ: buildCServ(s.cServ, 'nt004'),
+    ...onlyDefined('comExt', s.comExt && buildComExteriorNt004(s.comExt)),
     ...onlyDefined('obra', s.obra && buildInfoObra(s.obra)),
-    ...onlyDefined('atvEvento', s.atvEvento && buildAtvEvento(s.atvEvento)),
+    ...onlyDefined('atvEvento', s.atvEvento && buildAtvEventoNt004(s.atvEvento)),
+    ...onlyDefined('infoCompl', s.infoCompl && buildInfoCompl(s.infoCompl)),
+  };
+}
+
+function buildServNt009(s: ServNt009): object {
+  return {
+    locPrest: buildLocPrest(s.locPrest),
+    cServ: buildCServ(s.cServ, 'nt009'),
+    ...onlyDefined('comExt', s.comExt && buildComExteriorNt009(s.comExt)),
+    ...onlyDefined('obra', s.obra && buildInfoObra(s.obra)),
+    ...onlyDefined('atvEvento', s.atvEvento && buildAtvEventoNt009(s.atvEvento)),
     ...onlyDefined('infoCompl', s.infoCompl && buildInfoCompl(s.infoCompl)),
   };
 }
@@ -333,7 +353,7 @@ function buildCServNt009(c: CServ): object {
   };
 }
 
-function buildComExterior(c: ComExterior): object {
+function buildComExteriorNt004(c: ComExteriorNt004): object {
   return {
     mdPrestacao: c.mdPrestacao,
     vincPrest: c.vincPrest,
@@ -345,6 +365,24 @@ function buildComExterior(c: ComExterior): object {
     ...onlyDefined('nDI', c.nDI),
     ...onlyDefined('nRE', c.nRE),
     mdic: c.mdic,
+  };
+}
+
+/** `TCComExterior` do bundle 20261124: sem `vServMoeda`; `nContCambio` vai depois de `mdic`. */
+function buildComExteriorNt009(c: ComExteriorNt009): object {
+  return {
+    mdPrestacao: c.mdPrestacao,
+    vincPrest: c.vincPrest,
+    tpMoeda: c.tpMoeda,
+    ...onlyDefined('nFatura', c.nFatura),
+    ...onlyDefined('vFatura', formatOptionalDecimal(c.vFatura)),
+    mecAFComexP: c.mecAFComexP,
+    mecAFComexT: c.mecAFComexT,
+    movTempBens: c.movTempBens,
+    ...onlyDefined('nDUIMP', c.nDUIMP),
+    ...onlyDefined('nDUE', c.nDUE),
+    mdic: c.mdic,
+    ...onlyDefined('nContCambio', c.nContCambio),
   };
 }
 
@@ -361,11 +399,22 @@ function buildInfoObraIdentificacao(i: InfoObraIdentificacao): object {
   return { end: buildEnderObraEvento(i.end) };
 }
 
-function buildAtvEvento(a: AtvEvento): object {
+function buildAtvEventoNt004(a: AtvEventoNt004): object {
   return {
     xNome: a.xNome,
     dtIni: formatDate(a.dtIni),
     dtFim: formatDate(a.dtFim),
+    ...buildAtvEventoIdentificacao(a.identificacao),
+  };
+}
+
+/** nt009: `cMun` (opcional) entre `dtFim` e a identificação do evento. */
+function buildAtvEventoNt009(a: AtvEventoNt009): object {
+  return {
+    xNome: a.xNome,
+    dtIni: formatDate(a.dtIni),
+    dtFim: formatDate(a.dtFim),
+    ...onlyDefined('cMun', a.cMun),
     ...buildAtvEventoIdentificacao(a.identificacao),
   };
 }
@@ -417,6 +466,10 @@ function buildInfoAjusteBCNt009(a: InfoAjusteBCNt009): object | undefined {
       mapIfDefined(nonEmpty(a.documentos?.docAjusteBC), (docs) => ({
         docAjusteBC: docs.map(buildDocAjusteBCNt009),
       })),
+    ),
+    ...onlyDefined(
+      'vAjusteBCIBSCBSComExt',
+      mapIfDefined(a.vAjusteBCIBSCBSComExt, formatSignedDecimal),
     ),
   });
 }
@@ -594,10 +647,9 @@ function buildRtcInfoIbsCbsNt009(r: RtcInfoIbsCbsNt009): object {
     ...onlyDefined('tpOper', r.tpOper),
     ...onlyDefined('gRefNFSe', r.gRefNFSe && buildInfoRefNFSe(r.gRefNFSe)),
     ...onlyDefined('tpEnteGov', r.tpEnteGov),
-    indDest: r.indDest,
-    ...onlyDefined('dest', r.dest && buildRtcInfoDest(r.dest)),
     ...onlyDefined('imovel', r.imovel && buildRtcInfoImovelNt009(r.imovel)),
     ...onlyDefined('bensMoveis', nonEmpty(r.bensMoveis)?.map(buildRtcInfoBensMoveisNt009)),
+    ...onlyDefined('condominios', r.condominios && buildRtcInfoCondominiosNt009(r.condominios)),
     valores: buildRtcInfoValoresIbsCbsNt009(r.valores),
   };
 }
@@ -687,6 +739,38 @@ function buildRtcInfoBensMoveisNt009(b: RtcInfoBensMoveisNt009): object {
     cNCMBemMovel: b.cNCMBemMovel,
     xNCMBemMovel: b.xNCMBemMovel,
     qtdNCMBemMovel: b.qtdNCMBemMovel,
+  };
+}
+
+function buildRtcInfoCondominiosNt009(c: RtcInfoCondominiosNt009): object {
+  return {
+    dVencOrig: formatDate(c.dVencOrig),
+    gCobranca: c.gCobranca.map(buildRtcCobrancaCondominioNt009),
+    ...onlyDefined('gDesconto', nonEmpty(c.gDesconto)?.map(buildRtcDescontoCondominioNt009)),
+  };
+}
+
+function buildRtcCobrancaCondominioNt009(c: RtcCobrancaCondominioNt009): object {
+  return {
+    tpCobranca: c.tpCobranca,
+    ...onlyDefined('xTpCobranca', c.xTpCobranca),
+    vCobranca: formatDecimal(c.vCobranca),
+    ...onlyDefined(
+      'gDetCobranca',
+      nonEmpty(c.gDetCobranca)?.map((d) => ({
+        tpDetCobranca: d.tpDetCobranca,
+        ...onlyDefined('xTpDetCobranca', d.xTpDetCobranca),
+        vDetCobranca: formatDecimal(d.vDetCobranca),
+      })),
+    ),
+  };
+}
+
+function buildRtcDescontoCondominioNt009(d: RtcDescontoCondominioNt009): object {
+  return {
+    tpDesconto: d.tpDesconto,
+    vDesconto: formatDecimal(d.vDesconto),
+    xTpDesconto: d.xTpDesconto,
   };
 }
 
@@ -847,6 +931,21 @@ export function formatDecimal(n: number): string {
   }
   if (Number.isInteger(n)) return n.toString();
   return n.toFixed(2);
+}
+
+/**
+ * Formata um decimal com sinal (`TSDec15V2Neg`): mesmo formato de
+ * {@link formatDecimal}, com `-` na frente para negativos (`-0` vira `0`).
+ */
+function formatSignedDecimal(n: number): string {
+  if (!Number.isFinite(n) || Math.abs(n) >= 1e21) {
+    throw new RuleViolationError(
+      `valor decimal inválido para o XML: ${n} — esperado número finito e de módulo < 1e21 (TSDec15V2Neg)`,
+      'TSDec',
+    );
+  }
+  const abs = formatDecimal(Math.abs(n));
+  return n < 0 && Number(abs) !== 0 ? `-${abs}` : abs;
 }
 
 function formatOptionalDecimal(n: number | undefined): string | undefined {

@@ -281,12 +281,36 @@ export enum MotivoRejeicaoNfse {
   Outros = '9',
 }
 
-export enum ModoPrestacao {
+/**
+ * Modo de prestação no comércio exterior (`TSModoPrestacao`, layout nt004 —
+ * `schemas/1.01/tiposSimples_v1.01.xsd`), campo `serv/comExt/mdPrestacao`. Os
+ * rótulos seguem a documentação do tipo simples do bundle `20260727`; no nt009
+ * os códigos `3` e `4` têm outro significado — ver {@link ModoPrestacaoNt009}.
+ */
+export enum ModoPrestacaoNt004 {
   Desconhecido = '0',
   Transfronteirico = '1',
   ConsumoNoBrasil = '2',
   PresencaComercialExterior = '3',
   MovimentoTemporarioPF = '4',
+}
+
+/**
+ * Modo de prestação no comércio exterior (`TSModoPrestacao`, layout nt009 —
+ * `schemas/1.01-nt009/tiposSimples_v1.01.xsd`, bundle `20261124`), campo
+ * `serv/comExt/mdPrestacao`. Em relação ao nt004: `3` passa a ser Movimento
+ * Temporário de Pessoas Físicas, `4` Consumo no Exterior, e entra o `5`
+ * (consumo concomitante — `vServ` leva só a parcela consumida no país, na
+ * importação, ou só a exportada, na exportação). `0` só vale no
+ * compartilhamento de NFS-e do município com o ADN.
+ */
+export enum ModoPrestacaoNt009 {
+  Desconhecido = '0',
+  Transfronteirico = '1',
+  ConsumoNoBrasil = '2',
+  MovimentoTemporarioPF = '3',
+  ConsumoNoExterior = '4',
+  ConsumoConcomitante = '5',
 }
 
 export enum VinculoPrestacao {
@@ -454,6 +478,74 @@ export enum TipoAjusteBCLocImoveisNt009 {
   Condominio = '03',
   RedutorSocial = '04',
   Outras = '99',
+}
+
+/**
+ * Tipo da cobrança condominial (`TSRTCTpCobranca`, layout nt009), campo
+ * `IBSCBS/condominios/gCobranca/tpCobranca`.
+ */
+export enum TipoCobrancaCondominioNt009 {
+  CondominioOrdinario = '01',
+  CondominioPrivativo = '02',
+  FundoPromocaoPropaganda = '03',
+  ImpostosTaxas = '04',
+  FundoReserva = '05',
+  Outra = '99',
+}
+
+/**
+ * Detalhamento da cobrança condominial (`TSRTCTpDetCobranca`, layout nt009),
+ * campo `IBSCBS/condominios/gCobranca/gDetCobranca/tpDetCobranca`. O XSD
+ * documenta a correlação exigida com `tpCobranca`
+ * ({@link TipoCobrancaCondominioNt009}).
+ */
+export enum TipoDetCobrancaCondominioNt009 {
+  CondominioComumCrd = '001',
+  CondominioComumM2 = '002',
+  CondominioComumFixo = '003',
+  CondominioComumFracao = '004',
+  CondominioComumPercentual = '005',
+  CondominioCmm = '006',
+  EnergiaEletrica = '007',
+  Agua = '008',
+  ArCondicionado = '009',
+  Telefone = '010',
+  Internet = '011',
+  ControlePragas = '012',
+  Exaustao = '013',
+  Gas = '014',
+  Iptu = '015',
+  TaxaArea = '016',
+  Manutencao = '017',
+  Multa = '018',
+  Seguro = '019',
+  TaxaBombeiro = '020',
+  TaxaAdministracao = '021',
+  TaxaForo = '022',
+  Limpeza = '023',
+  TaxaLixo = '024',
+  Tapume = '025',
+  InstalacaoAlarme = '026',
+  Seguranca = '027',
+  FundoPromocaoPropaganda = '028',
+  AnaliseProjeto = '029',
+  FundoReserva = '030',
+  LaudosVistorias = '031',
+  DeteccaoFumaca = '032',
+  ReanaliseProjeto = '033',
+  TaxaExtra = '034',
+  AreaVaga = '035',
+  CondominioIrrecuperavel = '036',
+  Outro = '999',
+}
+
+/**
+ * Tipo do desconto concedido pelo condomínio (`TSRTCTpDesconto`, layout nt009),
+ * campo `IBSCBS/condominios/gDesconto/tpDesconto`.
+ */
+export enum TipoDescontoCondominioNt009 {
+  Incondicionado = '1',
+  Condicionado = '2',
 }
 
 /** Tipo da chave do documento fiscal referenciado (`TSRTCTipoChaveDFe`). */

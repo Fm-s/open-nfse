@@ -294,8 +294,9 @@ describe('FOREIGN_LAYOUT_FIELDS × XSDs', () => {
       const proprio = paths(layout);
       const outro = paths(layout === 'nt004' ? 'nt009' : 'nt004');
       const esperado = [...outro].filter((p) => {
-        const pai = p.slice(0, p.lastIndexOf('/'));
-        return !proprio.has(p) && proprio.has(pai);
+        // Filho direto de infNFSe (sem '/'): o pai é a raiz, que sempre existe.
+        const corte = p.lastIndexOf('/');
+        return !proprio.has(p) && (corte < 0 || proprio.has(p.slice(0, corte)));
       });
       expect(proprio.has('DPS/infDPS/valores')).toBe(true);
       expect(FOREIGN_LAYOUT_FIELDS[layout].map((f) => f.xmlPath.join('/')).sort()).toEqual(

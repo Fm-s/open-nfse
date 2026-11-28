@@ -5,7 +5,7 @@
  * Identificador do leiaute da NFS-e.
  *
  * - `nt004`: leiaute em produção (bundle XSD 20260727).
- * - `nt009`: leiaute da NT 009 release 1 (bundle XSD 20261020).
+ * - `nt009`: leiaute da NT 009 release 2 (bundle XSD 20261124).
  *
  * Ambos serializam `versao="1.01"`; o `layout` é sintético e nunca vai no XML.
  */

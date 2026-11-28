@@ -74,6 +74,12 @@ describe('NfseClient<L> — tipos', () => {
       };
       // @ts-expect-error ajusteBC só existe no nt009
       void c4.emitir(pa9);
+      const pd9: EmitirParams<'nt009'> & { dryRun?: false } = {
+        ...paramsBase,
+        destinatario: { documento: { CPF: '01075595363' }, nome: 'Destinatário' },
+      };
+      // @ts-expect-error destinatario só existe no nt009
+      void c4.emitir(pd9);
       const pUniao: EmitirParams & { dryRun?: false } = p9;
       // @ts-expect-error a união dos layouts não passa por um cliente nt004
       void c4.emitir(pUniao);

@@ -1,7 +1,7 @@
 // Fixture DTO "máxima" do layout nt009 (fora do dist — ver tsconfig.build.json):
 // preenche todo elemento opcional dos tipos que o nt009 serializa com walkers
 // próprios (TCInfDPS, TCInfoPessoa, TCCServ, TCInfoValores, TCInfoAjusteBC,
-// TCRTCInfoIBSCBS, TCRTCLocacaoImovel, TCRTCUnidadesImobiliarias,
+// TCComExterior, TCAtvEvento, TCRTCInfoCondominios, TCRTCInfoIBSCBS, TCRTCLocacaoImovel, TCRTCUnidadesImobiliarias,
 // TCRTCValoresBCImoveis, TCRTCInfoTribIBSCBS/gIBSCBS). Como quase todos são
 // `minOccurs="0"`, um campo descartado pelo serializer ou pelo parser ainda
 // passaria no XSD — os testes comparam `parse(build(x))` com `x` no nível do DTO.
@@ -11,23 +11,32 @@
 // um cenário fiscal real aceito pelas demais regras de negócio do Sistema Nacional.
 import type { DpsNt009 } from '../domain.js';
 import {
+  EnvioMDIC,
   FinalidadeNFSe,
   IndicadorDestinatario,
   IndicadorFinal,
   IndicadorTotalTributos,
   JustificativaSubstituicao,
+  MecanismoApoioComExPrestador,
+  MecanismoApoioComExTomador,
+  ModoPrestacaoNt009,
   MotivoEmissaoTomadorIntermediario,
+  MovimentacaoTemporariaBens,
   OpcaoSimplesNacional,
   RegimeEspecialTributacao,
   TipoAjusteBCLocImoveisNt009,
   TipoAjusteBCNt009,
   TipoAmbienteDps,
   TipoChaveDFe,
+  TipoCobrancaCondominioNt009,
+  TipoDescontoCondominioNt009,
+  TipoDetCobrancaCondominioNt009,
   TipoEmitenteDps,
   TipoEnteGovernamental,
   TipoOperacao,
   TipoRetISSQN,
   TipoTribISSQN,
+  VinculoPrestacao,
 } from '../enums.js';
 
 const CHAVE_A = '21113002200574753000100000000000146726037032711025';
@@ -80,6 +89,19 @@ export function dpsNt009Max(): DpsNt009 {
         fone: '9833334444',
         email: 'tomador@example.com',
       },
+      indDest: IndicadorDestinatario.DestinatarioDistinto,
+      dest: {
+        identificador: { CPF: '98765432100' },
+        xNome: 'Destinatário de Teste',
+        end: {
+          localidade: { endNac: { cMun: '2111300', CEP: '65020000' } },
+          xLgr: 'Rua C',
+          nro: '30',
+          xBairro: 'Cohama',
+        },
+        fone: '9839990000',
+        email: 'dest@example.com',
+      },
       interm: {
         identificador: { CPF: '12345678909' },
         CAEPF: '43210987654321',
@@ -102,6 +124,27 @@ export function dpsNt009Max(): DpsNt009 {
           xDescServ: 'Locação de imóvel',
           cNBS: '123456789',
           cIntContrib: 'INT001',
+        },
+        comExt: {
+          mdPrestacao: ModoPrestacaoNt009.ConsumoConcomitante,
+          vincPrest: VinculoPrestacao.SemVinculo,
+          tpMoeda: '220',
+          nFatura: '12345678901234567890',
+          vFatura: 1500.5,
+          mecAFComexP: MecanismoApoioComExPrestador.Nenhum,
+          mecAFComexT: MecanismoApoioComExTomador.Nenhum,
+          movTempBens: MovimentacaoTemporariaBens.Nao,
+          nDUIMP: '26BR00000012345',
+          nDUE: '26BR0000012345',
+          mdic: EnvioMDIC.NaoEnviar,
+          nContCambio: '987654321',
+        },
+        atvEvento: {
+          xNome: 'Feira de Teste',
+          dtIni: new Date('2026-12-05T03:00:00Z'),
+          dtFim: new Date('2026-12-06T03:00:00Z'),
+          cMun: '2105302',
+          identificacao: { idAtvEvt: 'EVT-2026-001' },
         },
       },
       valores: {
@@ -136,6 +179,7 @@ export function dpsNt009Max(): DpsNt009 {
               },
             ],
           },
+          vAjusteBCIBSCBSComExt: -12.5,
         },
         trib: {
           tribMun: {
@@ -152,19 +196,6 @@ export function dpsNt009Max(): DpsNt009 {
         tpOper: TipoOperacao.FornecimentoComPagamentoPosterior,
         gRefNFSe: { refNFSe: [CHAVE_A, CHAVE_B] },
         tpEnteGov: TipoEnteGovernamental.Municipio,
-        indDest: IndicadorDestinatario.DestinatarioDistinto,
-        dest: {
-          identificador: { CPF: '98765432100' },
-          xNome: 'Destinatário de Teste',
-          end: {
-            localidade: { endNac: { cMun: '2111300', CEP: '65020000' } },
-            xLgr: 'Rua C',
-            nro: '30',
-            xBairro: 'Cohama',
-          },
-          fone: '9839990000',
-          email: 'dest@example.com',
-        },
         imovel: {
           cMun: '2111300',
           gLocacao: {
@@ -195,6 +226,38 @@ export function dpsNt009Max(): DpsNt009 {
         bensMoveis: [
           { cNCMBemMovel: '94036000', xNCMBemMovel: 'Móveis de madeira', qtdNCMBemMovel: '3' },
         ],
+        condominios: {
+          dVencOrig: new Date('2026-12-15T03:00:00Z'),
+          gCobranca: [
+            {
+              tpCobranca: TipoCobrancaCondominioNt009.CondominioOrdinario,
+              vCobranca: 700,
+              gDetCobranca: [
+                {
+                  tpDetCobranca: TipoDetCobrancaCondominioNt009.CondominioComumFixo,
+                  vDetCobranca: 600,
+                },
+                {
+                  tpDetCobranca: TipoDetCobrancaCondominioNt009.Outro,
+                  xTpDetCobranca: 'Rateio extraordinário',
+                  vDetCobranca: 100,
+                },
+              ],
+            },
+            {
+              tpCobranca: TipoCobrancaCondominioNt009.Outra,
+              xTpCobranca: 'Taxa de mudança',
+              vCobranca: 300,
+            },
+          ],
+          gDesconto: [
+            {
+              tpDesconto: TipoDescontoCondominioNt009.Incondicionado,
+              vDesconto: 10,
+              xTpDesconto: 'Pontualidade',
+            },
+          ],
+        },
         valores: {
           trib: {
             CST: '000',

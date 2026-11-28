@@ -590,6 +590,7 @@ export type EmitirParams<L extends Layout = Layout> =
  * `NfseClient<'nt004'>`. Em runtime (JS, cast), `LayoutMismatchError`.
  */
 interface EmitirParamsSemCamposNt009 {
+  readonly destinatario?: never;
   readonly ajusteBC?: never;
   readonly ibsCbs?: never;
 }

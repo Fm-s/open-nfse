@@ -3,13 +3,8 @@ import type { DpsNt009, NfseNt009 } from './domain-nt009.js';
 import type {
   CodigoNaoNif,
   CST,
-  EnvioMDIC,
   IndicadorTotalTributos,
   JustificativaSubstituicao,
-  MecanismoApoioComExPrestador,
-  MecanismoApoioComExTomador,
-  ModoPrestacao,
-  MovimentacaoTemporariaBens,
   OpcaoSimplesNacional,
   RegimeApuracaoSimplesNacional,
   RegimeEspecialTributacao,
@@ -20,7 +15,6 @@ import type {
   TipoRetPisCofins,
   TipoTribISSQN,
   UF,
-  VinculoPrestacao,
 } from './enums.js';
 import type { Layout } from './layout.js';
 
@@ -139,29 +133,9 @@ export type EnderObraEvento = EnderObraEventoLocalidade & {
   readonly xBairro: string;
 };
 
-export interface ComExterior {
-  readonly mdPrestacao: ModoPrestacao;
-  readonly vincPrest: VinculoPrestacao;
-  readonly tpMoeda: string;
-  readonly vServMoeda: number;
-  readonly mecAFComexP: MecanismoApoioComExPrestador;
-  readonly mecAFComexT: MecanismoApoioComExTomador;
-  readonly movTempBens: MovimentacaoTemporariaBens;
-  readonly nDI?: string;
-  readonly nRE?: string;
-  readonly mdic: EnvioMDIC;
-}
-
 export type AtvEventoIdentificacao =
   | { readonly idAtvEvt: string }
   | { readonly end: EnderecoSimples };
-
-export interface AtvEvento {
-  readonly xNome: string;
-  readonly dtIni: Date;
-  readonly dtFim: Date;
-  readonly identificacao: AtvEventoIdentificacao;
-}
 
 export type InfoObraIdentificacao =
   | { readonly cObra: string }
@@ -183,15 +157,6 @@ export interface InfoCompl {
   readonly xPed?: string;
   readonly gItemPed?: InfoItemPed;
   readonly xInfComp?: string;
-}
-
-export interface Serv {
-  readonly locPrest: LocPrest;
-  readonly cServ: CServ;
-  readonly comExt?: ComExterior;
-  readonly obra?: InfoObra;
-  readonly atvEvento?: AtvEvento;
-  readonly infoCompl?: InfoCompl;
 }
 
 export interface VServPrest {

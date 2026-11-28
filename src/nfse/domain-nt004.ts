@@ -1,11 +1,16 @@
 import type {
+  AtvEventoIdentificacao,
+  CServ,
   Emitente,
   Endereco,
   EnderObraEvento,
   IdentificadorPessoa,
+  InfoCompl,
+  InfoObra,
   InfoPrestador,
   InfoRefNFSe,
   InfoTributacao,
+  LocPrest,
   RtcDocumentoReferenciado,
   RtcInfoDest,
   RtcInfoTributosDif,
@@ -18,7 +23,6 @@ import type {
   RtcValoresIbsCbsFed,
   RtcValoresIbsCbsMun,
   RtcValoresIbsCbsUF,
-  Serv,
   Signature,
   Substituicao,
   VDescCondIncond,
@@ -26,10 +30,15 @@ import type {
 } from './domain.js';
 import type {
   AmbienteGerador,
+  EnvioMDIC,
   FinalidadeNFSe,
   IndicadorDestinatario,
   IndicadorFinal,
+  MecanismoApoioComExPrestador,
+  MecanismoApoioComExTomador,
+  ModoPrestacaoNt004,
   MotivoEmissaoTomadorIntermediario,
+  MovimentacaoTemporariaBens,
   ProcessoEmissao,
   SituacaoNfse,
   TipoAmbienteDps,
@@ -40,7 +49,40 @@ import type {
   TipoEnteGovernamental,
   TipoOperacao,
   TipoReembolsoRepasseNt004,
+  VinculoPrestacao,
 } from './enums.js';
+
+/** `TCComExterior` no nt004 (bundle `20260727`). */
+export interface ComExteriorNt004 {
+  readonly mdPrestacao: ModoPrestacaoNt004;
+  readonly vincPrest: VinculoPrestacao;
+  readonly tpMoeda: string;
+  readonly vServMoeda: number;
+  readonly mecAFComexP: MecanismoApoioComExPrestador;
+  readonly mecAFComexT: MecanismoApoioComExTomador;
+  readonly movTempBens: MovimentacaoTemporariaBens;
+  readonly nDI?: string;
+  readonly nRE?: string;
+  readonly mdic: EnvioMDIC;
+}
+
+/** `TCAtvEvento` no nt004. */
+export interface AtvEventoNt004 {
+  readonly xNome: string;
+  readonly dtIni: Date;
+  readonly dtFim: Date;
+  readonly identificacao: AtvEventoIdentificacao;
+}
+
+/** `TCServ` no nt004. */
+export interface ServNt004 {
+  readonly locPrest: LocPrest;
+  readonly cServ: CServ;
+  readonly comExt?: ComExteriorNt004;
+  readonly obra?: InfoObra;
+  readonly atvEvento?: AtvEventoNt004;
+  readonly infoCompl?: InfoCompl;
+}
 
 export interface InfoPessoaNt004 {
   readonly identificador: IdentificadorPessoa;
@@ -203,7 +245,7 @@ export interface InfDPSNt004 {
   readonly prest: InfoPrestador;
   readonly toma?: InfoPessoaNt004;
   readonly interm?: InfoPessoaNt004;
-  readonly serv: Serv;
+  readonly serv: ServNt004;
   readonly valores: InfoValoresNt004;
   readonly IBSCBS?: RtcInfoIbsCbsNt004;
 }

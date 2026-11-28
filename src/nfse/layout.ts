@@ -99,8 +99,13 @@ function inNfse(xmlPath: readonly string[]): ForeignLayoutField {
 export const FOREIGN_LAYOUT_FIELDS: Readonly<Record<Layout, readonly ForeignLayoutField[]>> = {
   // Presentes só no nt004 — estranhos num documento nt009.
   nt009: [
+    inDps(['serv', 'comExt', 'vServMoeda']), // TCComExterior (no nt009: nFatura/vFatura)
+    inDps(['serv', 'comExt', 'nDI']), // no nt009: nDUIMP
+    inDps(['serv', 'comExt', 'nRE']), // no nt009: nDUE
     inDps(['valores', 'vDedRed']), // TCInfoValores
     inDps(['IBSCBS', 'finNFSe']), // TCRTCInfoIBSCBS (no nt009 subiu para infDPS)
+    inDps(['IBSCBS', 'indDest']), // idem (bundle 20261124)
+    inDps(['IBSCBS', 'dest']),
     inDps(['IBSCBS', 'imovel', 'inscImobFisc']), // TCRTCInfoImovel (no nt009 fica em gUnidImob)
     inDps(['IBSCBS', 'imovel', 'cCIB'], ['IBSCBS', 'imovel', 'identificacao']),
     inDps(['IBSCBS', 'imovel', 'end'], ['IBSCBS', 'imovel', 'identificacao']),
@@ -113,13 +118,23 @@ export const FOREIGN_LAYOUT_FIELDS: Readonly<Record<Layout, readonly ForeignLayo
   // Presentes só no nt009 — estranhos num documento nt004.
   nt004: [
     inDps(['finNFSe']), // TCInfDPS
+    inDps(['indDest']), // no nt004 ficam em IBSCBS
+    inDps(['dest']),
+    inDps(['serv', 'comExt', 'nFatura']), // TCComExterior
+    inDps(['serv', 'comExt', 'vFatura']),
+    inDps(['serv', 'comExt', 'nDUIMP']),
+    inDps(['serv', 'comExt', 'nDUE']),
+    inDps(['serv', 'comExt', 'nContCambio']),
+    inDps(['serv', 'atvEvento', 'cMun']), // TCAtvEvento
     inDps(['valores', 'vAjusteBC']), // TCInfoValores
     inDps(['IBSCBS', 'bensMoveis']), // TCRTCInfoIBSCBS
+    inDps(['IBSCBS', 'condominios']),
     inDps(['IBSCBS', 'imovel', 'cMun']), // TCRTCInfoImovel
     inDps(['IBSCBS', 'imovel', 'gLocacao']),
     inDps(['IBSCBS', 'imovel', 'gUnidImob']),
     inDps(['IBSCBS', 'valores', 'trib', 'CST']), // TCRTCInfoTribIBSCBS
     inDps(['IBSCBS', 'valores', 'trib', 'cClassTrib']),
+    inNfse(['verCalcIBSCBS']), // TCInfNFSe
     inNfse(['valores', 'vCalcAjusteBCISSQN']), // TCValoresNFSe
     inNfse(['IBSCBS', 'valores', 'vCalcAjusteBCLocImoveis']), // TCRTCValoresIBSCBS
     inNfse(['IBSCBS', 'valores', 'vCalcAjusteBCIBSCBS']),
@@ -158,7 +173,7 @@ export function assertNoForeignLayoutFields(dps: DPS): void {
 }
 
 /**
- * Regras fechadas (Rej., executadas pela SEFIN) do Anexo I `20261020`
+ * Regras fechadas (Rej., executadas pela SEFIN) do Anexo I `20261124`
  * (`specs/ruleset/nt009/emissao.regras.json`) sobre campos que o XSD nt009
  * ainda aceita:
  * - **E0034** — "Não é permitido informar nenhuma chave de acesso de NFSe" em

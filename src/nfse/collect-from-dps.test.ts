@@ -207,32 +207,27 @@ describe('layout nt009', () => {
     ]);
   });
 
-  it('collectIdentifiersFromDps inclui IBSCBS.dest no nt009', () => {
+  it('collectIdentifiersFromDps inclui infDPS.dest no nt009', () => {
     const base = dpsNt009Completa();
-    const ibscbs = base.infDPS.IBSCBS;
-    if (!ibscbs) throw new Error('fixture sem IBSCBS');
     const ids = collectIdentifiersFromDps({
       ...base,
       infDPS: {
         ...base.infDPS,
-        IBSCBS: {
-          ...ibscbs,
-          indDest: IndicadorDestinatario.DestinatarioDistinto,
-          dest: { identificador: { CNPJ: '33000167000101' }, xNome: 'D' },
-        },
+        indDest: IndicadorDestinatario.DestinatarioDistinto,
+        dest: { identificador: { CNPJ: '33000167000101' }, xNome: 'D' },
       },
     });
     expect(ids).toContainEqual({
-      path: 'infDPS.IBSCBS.dest.CNPJ',
+      path: 'infDPS.dest.CNPJ',
       type: 'CNPJ',
       value: '33000167000101',
     });
   });
 
-  it('collectCepsFromDps inclui IBSCBS.dest.end no nt009', () => {
+  it('collectCepsFromDps inclui infDPS.dest.end no nt009', () => {
     const ceps = collectCepsFromDps(dpsNt009Max());
     expect(ceps).toContainEqual({
-      path: 'infDPS.IBSCBS.dest.end.localidade.endNac.CEP',
+      path: 'infDPS.dest.end.localidade.endNac.CEP',
       cep: '65020000',
     });
   });

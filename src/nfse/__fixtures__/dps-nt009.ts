@@ -1,6 +1,6 @@
 // Fixtures DTO compartilhadas do layout nt009 (fora do dist — ver tsconfig.build.json).
 // Locação de imóvel (99.03.01) que respeita as regras de rejeição fechadas do
-// Anexo I 20261020 (as que dependem só da DPS) — build-dps.test.ts confere que
+// Anexo I 20261124 (as que dependem só da DPS) — build-dps.test.ts confere que
 // buildDps, com seus guards, produz exatamente esta DPS. Única exceção, de
 // propósito: `bensMoveis` (só 99.04.01, E0963/E0967) não cabe numa DPS com
 // `gLocacao` (só 99.03, E0936/E0937), e a fixture cobre os dois grupos.
@@ -53,6 +53,7 @@ function infDPSNt009Completa(): InfDPSNt009 {
         xBairro: 'Centro',
       },
     },
+    indDest: IndicadorDestinatario.TomadorEhDestinatario,
     serv: {
       locPrest: { cLocPrestacao: '2111300' },
       cServ: {
@@ -116,7 +117,6 @@ function infDPSNt009Completa(): InfDPSNt009 {
       // 99.03 exige cIndOp 02XXXX (E0902); 020101 admite imovel (E0928/E0932) e
       // exige gUnidImob (E0938).
       cIndOp: '020101',
-      indDest: IndicadorDestinatario.TomadorEhDestinatario,
       imovel: {
         cMun: '2111300',
         gLocacao: {
@@ -158,7 +158,7 @@ function infDPSNt009Completa(): InfDPSNt009 {
   };
 }
 
-/** DPS nt009 com todos os grupos novos do release 1 preenchidos. */
+/** DPS nt009 com todos os grupos novos do nt009 preenchidos. */
 export function dpsNt009Completa(): DpsNt009 {
   return { layout: 'nt009', versao: '1.01', infDPS: infDPSNt009Completa() };
 }

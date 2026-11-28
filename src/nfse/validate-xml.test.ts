@@ -123,13 +123,17 @@ describe('validateDpsXml', () => {
 
   describe('layouts', () => {
     const xmlNt004 = buildDpsXml(minimalDps());
-    // nt009: finNFSe obrigatório após tpEmit e cNBS ainda é aceito, mas a ordem mudou (cNBS/cIntContrib antes de xDescServ).
+    // nt009: finNFSe obrigatório após tpEmit, indDest obrigatório antes de serv
+    // (bundle 20261124) e cNBS ainda é aceito, mas a ordem mudou (cNBS/cIntContrib
+    // antes de xDescServ).
     const xmlNt009 = xmlNt004
       .replace('</tpEmit>', '</tpEmit><finNFSe>0</finNFSe>')
+      .replace('<serv>', '<indDest>0</indDest><serv>')
       .replace(/<cNBS>[^<]*<\/cNBS>/, '');
 
     it('DPS nt009 é válida no bundle nt009 e inválida no nt004', async () => {
       expect(xmlNt009).toContain('<finNFSe>');
+      expect(xmlNt009).toContain('<indDest>0</indDest><serv>');
       expect(xmlNt009).not.toContain('<cNBS>');
       expect(
         (await validateDpsXml(xmlNt009, { layout: 'nt009', throwOnInvalid: false })).valid,

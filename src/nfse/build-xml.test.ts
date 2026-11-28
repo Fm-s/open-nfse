@@ -317,6 +317,107 @@ describe('buildDpsXml — layout nt009', () => {
     expect(result.violations).toEqual([]);
   });
 
+  it('bundle 20261124: indDest/dest entre toma e interm, fora do IBSCBS', () => {
+    const xml = buildDpsXml(dpsNt009Max());
+    const ordem = [
+      '</toma>',
+      '<indDest>1</indDest>',
+      '<dest>',
+      '</dest>',
+      '<interm>',
+      '<serv>',
+    ].map((tag) => xml.indexOf(tag));
+    expect(ordem.every((pos) => pos >= 0)).toBe(true);
+    expect([...ordem].sort((a, b) => a - b)).toEqual(ordem);
+    const ibscbs = xml.slice(xml.indexOf('<IBSCBS>'));
+    expect(ibscbs).not.toContain('<indDest>');
+    expect(ibscbs).not.toContain('<dest>');
+    // Sem toma nem dest, o indDest continua obrigatório (vem antes de serv).
+    const semToma = dpsNt009Completa();
+    const { toma: _toma, ...infSemToma } = semToma.infDPS;
+    expect(buildDpsXml({ ...semToma, infDPS: infSemToma })).toContain(
+      '</prest><indDest>0</indDest><serv>',
+    );
+  });
+
+  it('bundle 20261124: comExt sem vServMoeda, com nDUIMP/nDUE e nContCambio após mdic', () => {
+    const xml = buildDpsXml(dpsNt009Max());
+    expect(xml).toContain(
+      '<comExt><mdPrestacao>5</mdPrestacao><vincPrest>0</vincPrest><tpMoeda>220</tpMoeda>' +
+        '<nFatura>12345678901234567890</nFatura><vFatura>1500.50</vFatura>' +
+        '<mecAFComexP>01</mecAFComexP><mecAFComexT>01</mecAFComexT><movTempBens>1</movTempBens>' +
+        '<nDUIMP>26BR00000012345</nDUIMP><nDUE>26BR0000012345</nDUE><mdic>0</mdic>' +
+        '<nContCambio>987654321</nContCambio></comExt>',
+    );
+    expect(xml).not.toContain('<vServMoeda>');
+    expect(xml).toContain('<dtFim>2026-12-06</dtFim><cMun>2105302</cMun><idAtvEvt>');
+  });
+
+  it.each([
+    [-12.5, '-12.50'],
+    [-300, '-300'],
+    [0, '0'],
+    [-0, '0'],
+    [7.25, '7.25'],
+  ])(
+    'vAjusteBCIBSCBSComExt=%s é serializado como %s (TSDec15V2Neg), após documentos',
+    async (valor, texto) => {
+      const base = dpsNt009Max();
+      const vAjusteBC = { ...base.infDPS.valores.vAjusteBC, vAjusteBCIBSCBSComExt: valor };
+      const xml = buildDpsXml({
+        ...base,
+        infDPS: { ...base.infDPS, valores: { ...base.infDPS.valores, vAjusteBC } },
+      });
+      expect(xml).toContain(
+        `</documentos><vAjusteBCIBSCBSComExt>${texto}</vAjusteBCIBSCBSComExt></vAjusteBC>`,
+      );
+      const result = await validateDpsXml(xml, { layout: 'nt009', throwOnInvalid: false });
+      expect(result.violations).toEqual([]);
+    },
+  );
+
+  it('vAjusteBCIBSCBSComExt não finito → RuleViolationError', () => {
+    const base = dpsNt009Max();
+    const vAjusteBC = { ...base.infDPS.valores.vAjusteBC, vAjusteBCIBSCBSComExt: Number.NaN };
+    expect(() =>
+      buildDpsXml({
+        ...base,
+        infDPS: { ...base.infDPS, valores: { ...base.infDPS.valores, vAjusteBC } },
+      }),
+    ).toThrow(expect.objectContaining({ rule: 'TSDec' }));
+  });
+
+  it('bundle 20261124: condominios vai entre bensMoveis e valores; listas vazias são omitidas', async () => {
+    const xml = buildDpsXml(dpsNt009Max());
+    expect(xml).toContain('</bensMoveis><condominios><dVencOrig>2026-12-15</dVencOrig><gCobranca>');
+    expect(xml).toContain(
+      '<gDesconto><tpDesconto>1</tpDesconto><vDesconto>10</vDesconto><xTpDesconto>Pontualidade</xTpDesconto></gDesconto></condominios><valores>',
+    );
+    const base = dpsNt009Max();
+    const ibscbs = base.infDPS.IBSCBS;
+    if (!ibscbs?.condominios) throw new Error('fixture sem condominios');
+    const [cobranca] = ibscbs.condominios.gCobranca;
+    if (!cobranca) throw new Error('fixture sem gCobranca');
+    const enxuto = buildDpsXml({
+      ...base,
+      infDPS: {
+        ...base.infDPS,
+        IBSCBS: {
+          ...ibscbs,
+          condominios: {
+            dVencOrig: ibscbs.condominios.dVencOrig,
+            gCobranca: [{ ...cobranca, gDetCobranca: [] }],
+            gDesconto: [],
+          },
+        },
+      },
+    });
+    expect(enxuto).not.toContain('<gDetCobranca>');
+    expect(enxuto).not.toContain('<gDesconto>');
+    const result = await validateDpsXml(enxuto, { layout: 'nt009', throwOnInvalid: false });
+    expect(result.violations).toEqual([]);
+  });
+
   it('DPS nt009 máxima (todo opcional preenchido) valida no XSD nt009', async () => {
     const result = await validateDpsXml(buildDpsXml(dpsNt009Max()), {
       layout: 'nt009',

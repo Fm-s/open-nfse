@@ -9,7 +9,8 @@ import type {
   InfoPessoaNt004,
   RtcInfoIbsCbsNt004,
   RtcInfoIbsCbsNt009,
-  Serv,
+  ServNt004,
+  ServNt009,
 } from './domain.js';
 import { unknownLayout } from './layout.js';
 
@@ -62,6 +63,8 @@ function collectCepsNt004(out: CollectedCep[], inf: InfDPSNt004): void {
 }
 
 function collectCepsNt009(out: CollectedCep[], inf: InfDPSNt009): void {
+  // Bundle 20261124: o destinatário fica na raiz de infDPS.
+  if (inf.dest?.end) pushEndereco(out, 'infDPS.dest.end', inf.dest.end);
   if (inf.IBSCBS) pushRtcIbsCbsNt009(out, 'infDPS.IBSCBS', inf.IBSCBS);
   inf.valores.vAjusteBC?.documentos?.docAjusteBC.forEach((doc, i) => {
     if (doc.fornec?.end) {
@@ -87,10 +90,6 @@ export function collectIdentifiersFromDps(dps: DPS): readonly CollectedIdentifie
   if (inf.toma) pushIdentificador(out, 'infDPS.toma', inf.toma.identificador);
   if (inf.interm) pushIdentificador(out, 'infDPS.interm', inf.interm.identificador);
 
-  if (inf.IBSCBS?.dest) {
-    pushIdentificador(out, 'infDPS.IBSCBS.dest', inf.IBSCBS.dest.identificador);
-  }
-
   switch (dps.layout) {
     case 'nt004':
       collectIdentifiersNt004(out, dps.infDPS);
@@ -106,6 +105,10 @@ export function collectIdentifiersFromDps(dps: DPS): readonly CollectedIdentifie
 }
 
 function collectIdentifiersNt004(out: CollectedIdentifier[], inf: InfDPSNt004): void {
+  if (inf.IBSCBS?.dest) {
+    pushIdentificador(out, 'infDPS.IBSCBS.dest', inf.IBSCBS.dest.identificador);
+  }
+
   if (inf.valores.vDedRed && 'documentos' in inf.valores.vDedRed) {
     inf.valores.vDedRed.documentos.docDedRed.forEach((doc, i) => {
       if (doc.fornec) {
@@ -132,6 +135,8 @@ function collectIdentifiersNt004(out: CollectedIdentifier[], inf: InfDPSNt004): 
 }
 
 function collectIdentifiersNt009(out: CollectedIdentifier[], inf: InfDPSNt009): void {
+  // Bundle 20261124: o destinatário fica na raiz de infDPS.
+  if (inf.dest) pushIdentificador(out, 'infDPS.dest', inf.dest.identificador);
   inf.valores.vAjusteBC?.documentos?.docAjusteBC.forEach((doc, i) => {
     if (doc.fornec) {
       pushIdentificador(
@@ -159,7 +164,7 @@ function pushEnderecoSimples(
   if ('CEP' in endereco) out.push({ path: `${path}.CEP`, cep: endereco.CEP });
 }
 
-function pushServ(out: CollectedCep[], path: string, serv: Serv): void {
+function pushServ(out: CollectedCep[], path: string, serv: ServNt004 | ServNt009): void {
   if (serv.obra) {
     const ident = serv.obra.identificacao;
     if ('end' in ident) pushEnderecoSimples(out, `${path}.obra.end`, ident.end);
@@ -179,7 +184,6 @@ function pushRtcIbsCbsNt004(out: CollectedCep[], path: string, rtc: RtcInfoIbsCb
 }
 
 function pushRtcIbsCbsNt009(out: CollectedCep[], path: string, rtc: RtcInfoIbsCbsNt009): void {
-  if (rtc.dest?.end) pushEndereco(out, `${path}.dest.end`, rtc.dest.end);
   rtc.imovel?.gUnidImob?.forEach((unid, i) => {
     if ('end' in unid.identificacao) {
       out.push({

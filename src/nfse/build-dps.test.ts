@@ -365,7 +365,7 @@ describe('buildDps', () => {
 
   // E0424 — vReceb não deve ser informado quando o emitente é prestador ou tomador
   // (nt004, Anexo I 20260209: tpEmit 1 ou 2) ou também intermediário (nt009,
-  // Anexo I 20261020: tpEmit 1, 2 ou 3); buildDps usa tpEmit=1.
+  // Anexo I 20261124: tpEmit 1, 2 ou 3); buildDps usa tpEmit=1.
   it('throws RuleViolationError (E0424) when vReceb is set (buildDps is always tpEmit=1)', () => {
     expect(() => buildDps({ ...baseParams(), valores: { vServ: 100, vReceb: 50 } })).toThrow(
       RuleViolationError,
@@ -533,7 +533,7 @@ describe('buildDps — incidência por serviço (E0532)', () => {
     ).not.toThrow();
   });
 
-  it('nt009: E0532 cobre todo 99.XX.XX (Anexo I 20261020)', () => {
+  it('nt009: E0532 cobre todo 99.XX.XX (Anexo I 20261124)', () => {
     for (const cTribNac of ['990101', '990301', '990401']) {
       const params: BuildDpsParamsNt009 = {
         ...baseParams(),
@@ -552,7 +552,7 @@ describe('buildDps — incidência por serviço (E0532)', () => {
   });
 });
 
-// E0313 — só existe no Anexo I 20261020 (nt009): MEI não informa cTribMun.
+// E0313 — só existe no Anexo I 20261124 (nt009): MEI não informa cTribMun.
 describe('buildDps — cTribMun de MEI (E0313)', () => {
   const mei = (layout: 'nt004' | 'nt009') =>
     ({
@@ -639,7 +639,7 @@ describe('nt009 inputs de alto nível', () => {
 
   /**
    * Locação de imóvel (99.03.01) mínima e válida pelas regras fechadas do
-   * Anexo I 20261020: tribISSQN=4 (E0532), cNBS (E0322), gLocacao (E0937),
+   * Anexo I 20261124: tribISSQN=4 (E0532), cNBS (E0322), gLocacao (E0937),
    * cIndOp 02XXXX (E0902) com gUnidImob (E0938).
    */
   function paramsNt009Locacao(): BuildDpsParamsNt009 {
@@ -679,7 +679,7 @@ describe('nt009 inputs de alto nível', () => {
 
   /**
    * Todos os inputs de alto nível do nt009 que cabem numa mesma DPS, sem violar
-   * nenhuma regra fechada do Anexo I 20261020 (bensMoveis exige 99.04.01 e
+   * nenhuma regra fechada do Anexo I 20261124 (bensMoveis exige 99.04.01 e
    * gLocacao exige 99.03 — por isso bens móveis ficam em
    * {@link paramsNt009BensMoveis}).
    */
@@ -719,6 +719,18 @@ describe('nt009 inputs de alto nível', () => {
           },
         ],
       },
+      destinatario: {
+        documento: { CNPJ: '11222333000181' },
+        nome: 'Destinatário Ltda',
+        email: 'dest@example.test',
+        endereco: {
+          codMunicipio: '2111300',
+          cep: '65000000',
+          logradouro: 'Rua D',
+          numero: '4',
+          bairro: 'Centro',
+        },
+      },
       ibsCbs: {
         classificacao: {
           CST: '000',
@@ -733,18 +745,6 @@ describe('nt009 inputs de alto nível', () => {
         tpOper: TipoOperacao.FornecimentoComPagamentoJaRealizado,
         nfseReferenciadas: [CHAVE_NFSE],
         tpEnteGov: TipoEnteGovernamental.Municipio,
-        destinatario: {
-          documento: { CNPJ: '11222333000181' },
-          nome: 'Destinatário Ltda',
-          email: 'dest@example.test',
-          endereco: {
-            codMunicipio: '2111300',
-            cep: '65000000',
-            logradouro: 'Rua D',
-            numero: '4',
-            bairro: 'Centro',
-          },
-        },
         imovel: {
           codMunicipio: '2111300',
           locacao: {
@@ -904,24 +904,25 @@ describe('nt009 inputs de alto nível', () => {
         ],
       },
     });
+    // Bundle 20261124: indDest/dest na raiz de infDPS, fora do grupo IBSCBS.
+    expect(dps.infDPS.indDest).toBe(IndicadorDestinatario.DestinatarioDistinto);
+    expect(dps.infDPS.dest).toEqual({
+      identificador: { CNPJ: '11222333000181' },
+      xNome: 'Destinatário Ltda',
+      end: {
+        localidade: { endNac: { cMun: '2111300', CEP: '65000000' } },
+        xLgr: 'Rua D',
+        nro: '4',
+        xBairro: 'Centro',
+      },
+      email: 'dest@example.test',
+    });
     expect(dps.infDPS.IBSCBS).toEqual({
       indFinal: IndicadorFinal.Sim,
       cIndOp: '020101',
       tpOper: TipoOperacao.FornecimentoComPagamentoJaRealizado,
       gRefNFSe: { refNFSe: [CHAVE_NFSE] },
       tpEnteGov: TipoEnteGovernamental.Municipio,
-      indDest: IndicadorDestinatario.DestinatarioDistinto,
-      dest: {
-        identificador: { CNPJ: '11222333000181' },
-        xNome: 'Destinatário Ltda',
-        end: {
-          localidade: { endNac: { cMun: '2111300', CEP: '65000000' } },
-          xLgr: 'Rua D',
-          nro: '4',
-          xBairro: 'Centro',
-        },
-        email: 'dest@example.test',
-      },
       imovel: {
         cMun: '2111300',
         gLocacao: {
@@ -1111,13 +1112,15 @@ describe('nt009 inputs de alto nível', () => {
     );
   });
 
-  it('sem destinatario → indDest TomadorEhDestinatario e sem dest', async () => {
+  it('sem destinatario → indDest TomadorEhDestinatario na raiz e sem dest', async () => {
     const dps = buildDps({
       ...paramsNt009Minimos(),
       ibsCbs: { classificacao: { CST: '000', cClassTrib: '000001' } },
     });
-    expect(dps.infDPS.IBSCBS?.indDest).toBe(IndicadorDestinatario.TomadorEhDestinatario);
-    expect(dps.infDPS.IBSCBS && 'dest' in dps.infDPS.IBSCBS).toBe(false);
+    expect(dps.infDPS.indDest).toBe(IndicadorDestinatario.TomadorEhDestinatario);
+    expect('dest' in dps.infDPS).toBe(false);
+    // Bundle 20261124: indDest/dest saíram do grupo IBSCBS.
+    expect(dps.infDPS.IBSCBS && 'indDest' in dps.infDPS.IBSCBS).toBe(false);
     // Sem nenhum opcional da classificação, gIBSCBS não é gerado.
     expect(dps.infDPS.IBSCBS?.valores).toEqual({ trib: { CST: '000', cClassTrib: '000001' } });
     const xml = buildDpsXml(dps);
@@ -1144,8 +1147,8 @@ describe('nt009 inputs de alto nível', () => {
       },
     });
     expect(dps.infDPS.valores.vAjusteBC).toEqual({ ajusteIssqn: { vAjusteBCISSQN: 25 } });
+    expect(dps.infDPS.indDest).toBe(IndicadorDestinatario.TomadorEhDestinatario);
     expect(dps.infDPS.IBSCBS).toEqual({
-      indDest: IndicadorDestinatario.TomadorEhDestinatario,
       imovel: { cMun: '2111300' },
       valores: { trib: { CST: '000', cClassTrib: '000001' } },
     });
@@ -1227,7 +1230,7 @@ describe('nt009 inputs de alto nível', () => {
     ).not.toThrow();
   });
 
-  describe('regras fechadas do Anexo I 20261020 (só nt009)', () => {
+  describe('regras fechadas do Anexo I 20261124 (só nt009)', () => {
     const MEI = {
       opSimpNac: OpcaoSimplesNacional.Mei,
       regEspTrib: RegimeEspecialTributacao.Nenhum,
@@ -1606,6 +1609,18 @@ describe('nt009 inputs de alto nível', () => {
       ).not.toThrow();
     });
 
+    it('E0915: em águas marítimas (cLocPrestacao 0000000) só os cIndOp 10XXXX listados', () => {
+      const maritimo = comServico(paramsNt009Minimos(), { codMunicipioPrestacao: '0000000' });
+      expect(() => buildDps(comIbsCbs(maritimo, { cIndOp: '020101' }))).toThrow(
+        expect.objectContaining({ rule: 'E0915' }),
+      );
+      expect(() => buildDps(comIbsCbs(maritimo, { cIndOp: '100301' }))).not.toThrow();
+      // cIndOp é opcional no XSD: ausente não dispara a regra.
+      expect(() => buildDps(comIbsCbs(maritimo, {}))).not.toThrow();
+      // Fora de águas marítimas a lista não se aplica.
+      expect(() => buildDps(comIbsCbs(paramsNt009Minimos(), { cIndOp: '020101' }))).not.toThrow();
+    });
+
     it('E0937/E0963 só valem com ibsCbs (E0855 não é aplicado — tolerância CGNFS-e até 31/12/2026)', () => {
       const { ibsCbs: _l, ...locacaoSemIbsCbs } = paramsNt009Locacao();
       const { ibsCbs: _b, ...bensSemIbsCbs } = paramsNt009BensMoveis();
@@ -1690,6 +1705,30 @@ describe('nt009 inputs de alto nível', () => {
     });
   });
 
+  it('destinatario sem ibsCbs → indDest 1 + dest na raiz, XML válido no XSD nt009', async () => {
+    const dps = buildDps({
+      ...paramsNt009Minimos(),
+      destinatario: { documento: { CPF: '01075595363' }, nome: 'Destinatário' },
+    });
+    expect(dps.infDPS.indDest).toBe(IndicadorDestinatario.DestinatarioDistinto);
+    expect(dps.infDPS.dest).toEqual({
+      identificador: { CPF: '01075595363' },
+      xNome: 'Destinatário',
+    });
+    expect(dps.infDPS.IBSCBS).toBeUndefined();
+    const r = await validateDpsXml(buildDpsXml(dps), { layout: 'nt009', throwOnInvalid: false });
+    expect(r.violations).toEqual([]);
+  });
+
+  it('destinatario num params nt004 (fora do sistema de tipos) → LayoutMismatchError', () => {
+    expect(() =>
+      buildDps({
+        ...baseParams(),
+        destinatario: { documento: { CPF: '01075595363' }, nome: 'Destinatário' },
+      } as never),
+    ).toThrow(expect.objectContaining({ field: 'destinatario' }));
+  });
+
   it('ajusteBC/ibsCbs num params nt004 (fora do sistema de tipos) → LayoutMismatchError', () => {
     expect(() =>
       buildDps({ ...baseParams(), ajusteBC: { issqn: { percentual: 10 } } } as never),
@@ -1728,13 +1767,10 @@ describe('nt009 inputs de alto nível', () => {
     ).not.toThrow();
   });
 
-  it('DV inválido do destinatário de ibsCbs → InvalidCpfError (salvo skipCpfCnpjValidation)', () => {
+  it('DV inválido do destinatário → InvalidCpfError (salvo skipCpfCnpjValidation)', () => {
     const params = (cpf: string): BuildDpsParamsNt009 => ({
       ...paramsNt009Minimos(),
-      ibsCbs: {
-        classificacao: { CST: '000', cClassTrib: '000001' },
-        destinatario: { documento: { CPF: cpf }, nome: 'Destinatário' },
-      },
+      destinatario: { documento: { CPF: cpf }, nome: 'Destinatário' },
     });
     expect(() => buildDps(params('01075595363'))).not.toThrow();
     expect(() => buildDps(params('01075595300'))).toThrow(InvalidCpfError);
@@ -1763,9 +1799,7 @@ describe('nt009 inputs de alto nível', () => {
     const nfse = r.nfse.nfse;
     if (nfse.layout !== 'nt009') throw new Error('esperava nt009');
     expect(nfse.infNFSe.DPS.infDPS.valores.vAjusteBC?.ajusteIssqn).toEqual({ pAjusteBCISSQN: 10 });
-    expect(nfse.infNFSe.DPS.infDPS.IBSCBS?.indDest).toBe(
-      IndicadorDestinatario.DestinatarioDistinto,
-    );
+    expect(nfse.infNFSe.DPS.infDPS.indDest).toBe(IndicadorDestinatario.DestinatarioDistinto);
 
     // Os guards também rodam no caminho do client.
     await expect(

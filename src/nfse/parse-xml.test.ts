@@ -564,6 +564,15 @@ describe('parseNfseXml — NFS-e nt009 máxima (todos os opcionais)', () => {
     expect(nfse.infNFSe.DPS).toEqual(dpsNt009Max());
   });
 
+  it('lê verCalcIBSCBS (TCInfNFSe do bundle 20261124)', () => {
+    expect(nfse.infNFSe.verCalcIBSCBS).toBe('CalcIBSCBS_1.3.0');
+    // Opcional: a fixture sintética (sem o elemento) não ganha a chave.
+    const semCampo = parseNfseXml(
+      fixtureNt009Max().replace(/<verCalcIBSCBS>[^<]*<\/verCalcIBSCBS>/, ''),
+    );
+    expect('verCalcIBSCBS' in semCampo.infNFSe).toBe(false);
+  });
+
   it('lê os valores da NFS-e (TCValoresNFSe do nt009)', () => {
     expect(nfse.infNFSe.valores).toEqual({
       vCalcAjusteBCISSQN: 30,
@@ -631,8 +640,9 @@ describe('parseNfseXml — NFS-e nt009 máxima (todos os opcionais)', () => {
  * do DPS é o do DPS etc.).
  */
 function injectChild(xml: string, path: readonly string[], leaf: string): string {
-  let pos = xml.indexOf('<infNFSe');
-  for (const name of path) {
+  let pos = 0;
+  // Começa dentro de <infNFSe>: com `path` vazio o filho entra direto nele.
+  for (const name of ['infNFSe', ...path]) {
     const re = new RegExp(`<${name}(?=[\\s>])[^>]*>`, 'g');
     re.lastIndex = pos;
     const m = re.exec(xml);
