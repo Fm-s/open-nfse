@@ -5,6 +5,36 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.0-rc.2] — 2026-11-27
+
+Release candidate (dist-tag `next`). O layout `nt009` passa a seguir o **release 2 da NT 009/2026** — bundle `esquemas-xsd-producao-restrita-20261124` e Anexo I `v1-01-20261124`, em Produção Restrita desde 24/11/2026. A produção da NT 009 foi adiada de 01/12 para **07/12/2026** (cronograma do CGNFS-e de 25/11/2026). O `nt004` não muda de comportamento; só três tipos e um enum dele foram renomeados. Uma DPS `nt009` gerada pela `rc.1` é rejeitada pelo XSD deste bundle (falta o `indDest` na raiz) — veja o [guia de migração](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/migracao-0.12.md).
+
+### Changed (breaking — só em relação à `0.12.0-rc.1`, exceto os renomes)
+
+- **`indDest`/`dest` saíram do grupo `IBSCBS` e foram para a raiz da DPS `nt009`** (NT 009 item 2.11): `InfDPSNt009.indDest` é **obrigatório** em toda DPS (com ou sem `IBSCBS`), serializado após `toma`; `InfDPSNt009.dest?` vem em seguida. `RtcInfoIbsCbsNt009` não tem mais os dois campos.
+- **`buildDps`/`emitir` (`nt009`): `destinatario` saiu de `ibsCbs` e foi para a raiz dos params** (`BuildDpsParamsNt009.destinatario`). O `indDest` continua derivado da presença dele e agora é emitido sempre. Num cliente/params `nt004`, `destinatario` é `never` no tipo e `LayoutMismatchError` em runtime.
+- **`Serv`, `ComExterior` e `AtvEvento` ganharam sufixo** (passaram a diferir entre os XSDs): `ServNt004`/`ServNt009`, `ComExteriorNt004`/`ComExteriorNt009`, `AtvEventoNt004`/`AtvEventoNt009`. Sem alias sem sufixo.
+- **`ModoPrestacao` → `ModoPrestacaoNt004` / `ModoPrestacaoNt009`.** No `nt009` o `TSModoPrestacao` ganhou o `5` (consumo concomitante) e os códigos `3`/`4` mudaram de significado: `3` = Movimento Temporário de Pessoas Físicas, `4` = Consumo no Exterior.
+- **`ComExteriorNt009`** (NT 009 item 2.12): sem `vServMoeda`; `nDI`/`nRE` → `nDUIMP` (15 chars) / `nDUE` (14 chars); novos `nFatura?`, `vFatura?` e `nContCambio?`.
+- `collectIdentifiersFromDps`/`collectCepsFromDps`: no `nt009` o destinatário sai com o caminho `infDPS.dest…` (antes `infDPS.IBSCBS.dest…`).
+
+### Added
+
+- **`schemas/1.01-nt009/`** atualizado para o bundle `20261124` (só `tiposComplexos` e `tiposSimples` mudaram); validador WASM regenerado.
+- **Campos novos do `nt009`**: `AtvEventoNt009.cMun?` (item 2.14), `InfoAjusteBCNt009.vAjusteBCIBSCBSComExt?` (item 2.13 — `TSDec15V2Neg`, aceita negativo), `InfNFSeNt009.verCalcIBSCBS?` (item 2.9, gerado pela Sefin) e o grupo `RtcInfoIbsCbsNt009.condominios?` (`RtcInfoCondominiosNt009`, `RtcCobrancaCondominioNt009`, `RtcDetCobrancaCondominioNt009`, `RtcDescontoCondominioNt009`; enums `TipoCobrancaCondominioNt009`, `TipoDetCobrancaCondominioNt009`, `TipoDescontoCondominioNt009`). O grupo de condomínio já está no XSD, mas suas regras de negócio (item 2.15) são do release 3 — por isso não há input de alto nível para ele em `buildDps`.
+- **Guard E0915** em `buildDps`/`emitir` (`nt009`): com a prestação em águas marítimas (`cLocPrestacao = 0000000`), `ibsCbs.cIndOp` informado precisa ser um dos nove códigos `10XXXX` listados na regra.
+- Parser e guard de emissão conhecem os campos novos como exclusivos de cada layout (`nfse.parse.unexpected_field` / `LayoutMismatchError` com `field`), inclusive `IBSCBS/indDest` e `IBSCBS/dest` num documento `nt009`.
+- **Ruleset `specs/ruleset/nt009/`** regenerado do Anexo I `20261124`: 17 regras novas (E0163, E0179, E0244, E0245, E0295, E0335, E0393–E0395, E0500, E0501, E0641, E0915, E0921, E0922, E0924, E1293) e 7 removidas (E0423, E0656, E0659, E0661, E0663, E0665, E0960). As regras que a lib checa não mudaram de conteúdo.
+
+### Dependencies
+
+- `fast-xml-parser` ≥ 5.12.1 (GHSA-474x-hrwr-fgx4) e `node-forge` ≥ 1.4.4 (GHSA-6889-vf6x-f3g5, GHSA-w4xr-hqv8-ch44, GHSA-6cv4-p8m7-4r25, GHSA-j8rw-jp99-435v). A lib não usa os caminhos afetados (`stopNodes`; Ed25519/TLS/HTTP do forge); a faixa mínima subiu para que instalações novas já venham corrigidas.
+
+### Não coberto (fica com a SEFIN)
+
+- E0393/E0394 (`atvEvento/cMun`) e E0500/E0501 (`vAjusteBCIBSCBSComExt`): os campos só existem nos tipos de baixo nível (`InfDPSNt009`), sem input em `buildDps`.
+- E0244/E0245/E0921/E0922/E0924 (município/CEP × cadastro CNPJ/CPF) e E0335 (moeda × tabela do BCB): dependem de cadastros externos.
+
 ## [0.12.0-rc.1] — 2026-11-03
 
 Release candidate (dist-tag `next`). Suporte a **dois leiautes simultâneos**: `nt004` (produção atual, bundle 20260727) e `nt009` (**NT 009/2026 release 1**, bundle `esquemas_prod_restrita_20261020`, produção em 01/12/2026). Os tipos e inputs `nt009` podem mudar entre RCs até a `0.12.0` final. Quem fica no `nt004` envia os mesmos XMLs da 0.11, mas recebe os pré-checks, resultados e mudanças do fake marcados como breaking abaixo — veja o [guia de migração](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/migracao-0.12.md).
