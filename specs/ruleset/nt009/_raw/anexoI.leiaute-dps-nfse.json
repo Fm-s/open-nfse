@@ -1,8 +1,8 @@
 {
-  "source": "anexo_i-sefin_adn-dps_nfse-snnfse_prodrest-v1-01-20261020.xlsx",
+  "source": "anexo_i-sefin_adn-dps_nfse-snnfse_prodrest-v1-01-20261124.xlsx",
   "sheet": "LEIAUTE DPS_NFS-e 1.01",
   "dims": {
-    "rows": 404,
+    "rows": 409,
     "cols": 27
   },
   "hiddenCols": [],
@@ -492,6 +492,38 @@
       "cells": [
         "15",
         "NFSe/infNFSe/",
+        "verCalcIBSCBS",
+        "E",
+        "C",
+        "0-1",
+        "1-20",
+        "Versão da Calculadora de Tributos (IBS/CBS) que gerou a NFS-e.",
+        "Este campo não deve ser informado nas NFS-e compartilhadas pelos entes municipais. (ambGer = 1).\n\nTrata-se de campo gerado pela SEFIN Nacional da NFS-e, ou seja, notas autorizadas/geradas a partir dos emissores públicos nacionais. (ambGer = 2).",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 17,
+      "cells": [
+        "16",
+        "NFSe/infNFSe/",
         "tpEmis",
         "E",
         "N",
@@ -520,9 +552,9 @@
       ]
     },
     {
-      "r": 17,
+      "r": 18,
       "cells": [
-        "16",
+        "17",
         "NFSe/infNFSe/",
         "procEmi",
         "E",
@@ -552,9 +584,9 @@
       ]
     },
     {
-      "r": 18,
+      "r": 19,
       "cells": [
-        "17",
+        "18",
         "NFSe/infNFSe/",
         "cStat",
         "E",
@@ -584,9 +616,9 @@
       ]
     },
     {
-      "r": 19,
+      "r": 20,
       "cells": [
-        "18",
+        "19",
         "NFSe/infNFSe/",
         "dhProc",
         "E",
@@ -616,9 +648,9 @@
       ]
     },
     {
-      "r": 20,
+      "r": 21,
       "cells": [
-        "19",
+        "20",
         "NFSe/infNFSe/",
         "nDFSe",
         "E",
@@ -648,9 +680,9 @@
       ]
     },
     {
-      "r": 21,
+      "r": 22,
       "cells": [
-        "20",
+        "21",
         "NFSe/infNFSe/",
         "emit",
         "G",
@@ -680,9 +712,9 @@
       ]
     },
     {
-      "r": 22,
+      "r": 23,
       "cells": [
-        "21",
+        "22",
         "NFSe/infNFSe/emit/",
         "CNPJ",
         "CE",
@@ -712,9 +744,9 @@
       ]
     },
     {
-      "r": 23,
+      "r": 24,
       "cells": [
-        "22",
+        "23",
         "NFSe/infNFSe/emit/",
         "CPF",
         "CE",
@@ -744,9 +776,9 @@
       ]
     },
     {
-      "r": 24,
+      "r": 25,
       "cells": [
-        "23",
+        "24",
         "NFSe/infNFSe/emit/",
         "IM",
         "E",
@@ -776,9 +808,9 @@
       ]
     },
     {
-      "r": 25,
+      "r": 26,
       "cells": [
-        "24",
+        "25",
         "NFSe/infNFSe/emit/",
         "xNome",
         "E",
@@ -808,9 +840,9 @@
       ]
     },
     {
-      "r": 26,
+      "r": 27,
       "cells": [
-        "25",
+        "26",
         "NFSe/infNFSe/emit/",
         "xFant",
         "E",
@@ -840,9 +872,9 @@
       ]
     },
     {
-      "r": 27,
+      "r": 28,
       "cells": [
-        "26",
+        "27",
         "NFSe/infNFSe/emit/",
         "enderNac",
         "G",
@@ -872,9 +904,9 @@
       ]
     },
     {
-      "r": 28,
+      "r": 29,
       "cells": [
-        "27",
+        "28",
         "NFSe/infNFSe/emit/enderNac/",
         "xLgr",
         "E",
@@ -904,9 +936,9 @@
       ]
     },
     {
-      "r": 29,
+      "r": 30,
       "cells": [
-        "28",
+        "29",
         "NFSe/infNFSe/emit/enderNac/",
         "nro",
         "E",
@@ -936,9 +968,9 @@
       ]
     },
     {
-      "r": 30,
+      "r": 31,
       "cells": [
-        "29",
+        "30",
         "NFSe/infNFSe/emit/enderNac/",
         "xCpl",
         "E",
@@ -968,9 +1000,9 @@
       ]
     },
     {
-      "r": 31,
+      "r": 32,
       "cells": [
-        "30",
+        "31",
         "NFSe/infNFSe/emit/enderNac/",
         "xBairro",
         "E",
@@ -1000,9 +1032,9 @@
       ]
     },
     {
-      "r": 32,
+      "r": 33,
       "cells": [
-        "31",
+        "32",
         "NFSe/infNFSe/emit/enderNac/",
         "cMun",
         "E",
@@ -1032,9 +1064,9 @@
       ]
     },
     {
-      "r": 33,
+      "r": 34,
       "cells": [
-        "32",
+        "33",
         "NFSe/infNFSe/emit/enderNac/",
         "UF",
         "E",
@@ -1064,9 +1096,9 @@
       ]
     },
     {
-      "r": 34,
+      "r": 35,
       "cells": [
-        "33",
+        "34",
         "NFSe/infNFSe/emit/enderNac/",
         "CEP",
         "E",
@@ -1096,9 +1128,9 @@
       ]
     },
     {
-      "r": 35,
+      "r": 36,
       "cells": [
-        "34",
+        "35",
         "NFSe/infNFSe/emit/",
         "fone",
         "E",
@@ -1128,9 +1160,9 @@
       ]
     },
     {
-      "r": 36,
+      "r": 37,
       "cells": [
-        "35",
+        "36",
         "NFSe/infNFSe/emit/",
         "email",
         "E",
@@ -1160,9 +1192,9 @@
       ]
     },
     {
-      "r": 37,
+      "r": 38,
       "cells": [
-        "36",
+        "37",
         "NFSe/infNFSe/",
         "valores",
         "G",
@@ -1192,9 +1224,9 @@
       ]
     },
     {
-      "r": 38,
+      "r": 39,
       "cells": [
-        "37",
+        "38",
         "NFSe/infNFSe/valores/",
         "vCalcAjusteBCISSQN",
         "E",
@@ -1202,7 +1234,7 @@
         "0-1",
         "1-15V2",
         "Valor monetário (R$) do ajuste (dedução/redução) da base de cálculo (BC) do\nISSQN.",
-        "vCalcAjusteBCISSQN é:\n\no valor monetário calculado a partir do percentual de dedução/redução da BC do ISSQN, informado pelo emitente no campo pAjusteBCISSQN da DPS. Este percentual é calculado sobre valor do serviço informado na DPS e o resultado calculado é o valor deste campo do leiaute NFS-e;\nou\na soma dos valores de ajuste da BC do ISSQN, quando um ou mais documentos são informados nos campos vAjuteAplic pelo emitente na DPS. Neste caso, o resultado do somatório é o valor deste campo do leiaute NFS-e;",
+        "vCalcAjusteBCISSQN é:\n\no valor monetário calculado a partir do percentual de dedução/redução da BC do ISSQN, informado pelo emitente no campo pAjusteBCISSQN da DPS. Este percentual é calculado sobre valor do serviço informado na DPS e o resultado calculado é o valor deste campo do leiaute NFS-e;\nou\na soma dos valores de ajuste da BC do ISSQN, quando um ou mais documentos são informados nos campos vAjusteAplic pelo emitente na DPS. Neste caso, o resultado do somatório é o valor deste campo do leiaute NFS-e;",
         null,
         null,
         null,
@@ -1224,9 +1256,9 @@
       ]
     },
     {
-      "r": 39,
+      "r": 40,
       "cells": [
-        "38",
+        "39",
         "NFSe/infNFSe/valores/",
         "tpBM",
         "E",
@@ -1256,9 +1288,9 @@
       ]
     },
     {
-      "r": 40,
+      "r": 41,
       "cells": [
-        "39",
+        "40",
         "NFSe/infNFSe/valores/",
         "vCalcBM",
         "E",
@@ -1288,9 +1320,9 @@
       ]
     },
     {
-      "r": 41,
+      "r": 42,
       "cells": [
-        "40",
+        "41",
         "NFSe/infNFSe/valores/",
         "vBC",
         "E",
@@ -1320,9 +1352,9 @@
       ]
     },
     {
-      "r": 42,
+      "r": 43,
       "cells": [
-        "41",
+        "42",
         "NFSe/infNFSe/valores/",
         "pAliqAplic",
         "E",
@@ -1352,9 +1384,9 @@
       ]
     },
     {
-      "r": 43,
+      "r": 44,
       "cells": [
-        "42",
+        "43",
         "NFSe/infNFSe/valores/",
         "vISSQN",
         "E",
@@ -1384,9 +1416,9 @@
       ]
     },
     {
-      "r": 44,
+      "r": 45,
       "cells": [
-        "43",
+        "44",
         "NFSe/infNFSe/valores/",
         "vTotalRet",
         "E",
@@ -1416,9 +1448,9 @@
       ]
     },
     {
-      "r": 45,
+      "r": 46,
       "cells": [
-        "44",
+        "45",
         "NFSe/infNFSe/valores/",
         "vLiq",
         "E",
@@ -1448,9 +1480,9 @@
       ]
     },
     {
-      "r": 46,
+      "r": 47,
       "cells": [
-        "45",
+        "46",
         "NFSe/infNFSe/",
         "xOutInf",
         "E",
@@ -1458,7 +1490,7 @@
         "0-1",
         "2000",
         "Uso da Administração Tributária Municipal.",
-        "O Sistema Nacional NFS-e deverá incluir estas mensagens quando:\n\n1) ocorrer os cenários 28 e 34, conforme a planilha \"COMEX - EXPORTAÇÃO DE SERVIÇO\" do AnexoI-LeiautesRN_DPS_NFSe-SNNFSe.\n\n\"Por não se tratar de um caso de Exportação de serviço ou Imunidade tributária, então, para este cenário em que foi informado que o tomador do serviço está no exterior e o serviço prestado é devido no local do estabelecimento do tomador, o sujeito passivo será o prestador do serviço e o local de incidência do ISSQN será o local da prestação do serviço, conforme os parágrafos 1º e 2º do Art. 127 do CTN.\"",
+        "O Sistema Nacional NFS-e deverá incluir estas mensagens quando:\n\n1) ocorrer os cenários 28 e 34, conforme a planilha \"COMEX - EXPORTAÇÃO DE SERVIÇO\" do AnexoI-LeiautesRN_DPS_NFSe-SNNFSe.\n\n\"Por não se tratar de um caso de Exportação de serviço ou Imunidade tributária, então, para este cenário em que foi informado que o destdor do serviço está no exterior e o serviço prestado é devido no local do estabelecimento do destdor, o sujeito passivo será o prestador do serviço e o local de incidência do ISSQN será o local da prestação do serviço, conforme os parágrafos 1º e 2º do Art. 127 do CTN.\"",
         null,
         null,
         null,
@@ -1480,9 +1512,9 @@
       ]
     },
     {
-      "r": 47,
+      "r": 48,
       "cells": [
-        "46",
+        "47",
         "NFSe/infNFSe/",
         "IBSCBS",
         "G",
@@ -1512,9 +1544,9 @@
       ]
     },
     {
-      "r": 48,
+      "r": 49,
       "cells": [
-        "47",
+        "48",
         "NFSe/infNFSe/IBSCBS/",
         "cLocalidadeIncid",
         "E",
@@ -1544,9 +1576,9 @@
       ]
     },
     {
-      "r": 49,
+      "r": 50,
       "cells": [
-        "48",
+        "49",
         "NFSe/infNFSe/IBSCBS/",
         "xLocalidadeIncid",
         "E",
@@ -1576,9 +1608,9 @@
       ]
     },
     {
-      "r": 50,
+      "r": 51,
       "cells": [
-        "49",
+        "50",
         "NFSe/infNFSe/IBSCBS/",
         "pRedutor",
         "E",
@@ -1608,9 +1640,9 @@
       ]
     },
     {
-      "r": 51,
+      "r": 52,
       "cells": [
-        "50",
+        "51",
         "NFSe/infNFSe/IBSCBS/",
         "valores",
         "G",
@@ -1640,16 +1672,16 @@
       ]
     },
     {
-      "r": 52,
+      "r": 53,
       "cells": [
-        "51",
+        "52",
         "NFSe/infNFSe/IBSCBS/valores/",
         "vBC",
         "E",
         "N",
         "0-1",
         "1-15V2",
-        "Valor da base de cálculo (BC) do IBS/CBS antes das reduções para cálculo do tributo bruto.\n\nPara os Código de Tributação Nacional (cTribNac) igual a 99.03.XX, o valor da base de cálculo deve ser calculado da seguinte forma:\n\nvBC = vServ - descIncond – vCalcAjusteBCLocImoveis – vISSQN – vPIS - vCOFINS (até 2026)\n\nou\n\nvBC = vServ - descIncond – vCalcAjusteBCLocImoveis – vISSQN (a partir de 2027 até 2032)",
+        "Valor da base de cálculo (BC) do IBS/CBS antes das reduções para cálculo do tributo bruto.\n\nvBC = vServ - descIncond – (vCalcAjusteBCIBSCBS ou vCalcAjusteBCLocImoveis) – vISSQN + (vAjusteBCIBSCBSComExt) – vPIS - vCOFINS (até 2026)\n\nou\n\nvBC = vServ - descIncond – (vCalcAjusteBCIBSCBS ou vCalcAjusteBCLocImoveis) – vISSQN + (vAjusteBCIBSCBSComExt) (a partir de 2027 até 2032)",
         "-",
         null,
         null,
@@ -1672,9 +1704,9 @@
       ]
     },
     {
-      "r": 53,
+      "r": 54,
       "cells": [
-        "52",
+        "53",
         "NFSe/infNFSe/IBSCBS/valores/",
         "vCalcAjusteBCLocImoveis",
         "E",
@@ -1704,9 +1736,9 @@
       ]
     },
     {
-      "r": 54,
+      "r": 55,
       "cells": [
-        "53",
+        "54",
         "NFSe/infNFSe/IBSCBS/valores/",
         "vCalcAjusteBCIBSCBS",
         "E",
@@ -1714,7 +1746,7 @@
         "0-1",
         "1-15V2",
         "Valor monetário (R$) total relativo a glosa de serviços de saúde ou a operações de terceiros, objeto de reembolso, repasse ou ressarcimento pelo recebedor, devidamente referenciados, e que não integram da base de cálculo (BC) do IBS e da CBS.",
-        "vCalcAjusteBCIBSCBS é:\n\nA soma dos valores dos fornecimento próprio de bens materiais ou relacionados a operações de terceiros, objeto de reembolso, repasse ou ressarcimento pelo recebedor que não integram da base de cálculo (BC) do ISSQN, do IBS e da CBS, quando um ou mais documentos são informados pelo emitente na DPS. A soma dos valores de ajuste da BC do ISSQN, quando um ou mais documentos são informados nos campos vAjuteAplic pelo emitente na DPS. Neste caso, o resultado do somatório é o valor deste campo do leiaute NFS-e;",
+        "vCalcAjusteBCIBSCBS é:\n\nA soma dos valores dos fornecimento próprio de bens materiais ou relacionados a operações de terceiros, objeto de reembolso, repasse ou ressarcimento pelo recebedor que não integram da base de cálculo (BC) do ISSQN, do IBS e da CBS, quando um ou mais documentos são informados pelo emitente na DPS. A soma dos valores de ajuste da BC do ISSQN, quando um ou mais documentos são informados nos campos vAjusteAplic pelo emitente na DPS. Neste caso, o resultado do somatório é o valor deste campo do leiaute NFS-e;",
         null,
         null,
         null,
@@ -1736,9 +1768,9 @@
       ]
     },
     {
-      "r": 55,
+      "r": 56,
       "cells": [
-        "54",
+        "55",
         "NFSe/infNFSe/IBSCBS/valores/",
         "uf",
         "G",
@@ -1768,9 +1800,9 @@
       ]
     },
     {
-      "r": 56,
+      "r": 57,
       "cells": [
-        "55",
+        "56",
         "NFSe/infNFSe/IBSCBS/valores/uf/",
         "pIBSUF",
         "E",
@@ -1800,9 +1832,9 @@
       ]
     },
     {
-      "r": 57,
+      "r": 58,
       "cells": [
-        "56",
+        "57",
         "NFSe/infNFSe/IBSCBS/valores/uf/",
         "pRedAliqUF",
         "E",
@@ -1832,9 +1864,9 @@
       ]
     },
     {
-      "r": 58,
+      "r": 59,
       "cells": [
-        "57",
+        "58",
         "NFSe/infNFSe/IBSCBS/valores/uf/",
         "pAliqEfetUF",
         "E",
@@ -1864,9 +1896,9 @@
       ]
     },
     {
-      "r": 59,
+      "r": 60,
       "cells": [
-        "58",
+        "59",
         "NFSe/infNFSe/IBSCBS/valores/",
         "mun",
         "G",
@@ -1896,9 +1928,9 @@
       ]
     },
     {
-      "r": 60,
+      "r": 61,
       "cells": [
-        "59",
+        "60",
         "NFSe/infNFSe/IBSCBS/valores/mun/",
         "pIBSMun",
         "E",
@@ -1928,9 +1960,9 @@
       ]
     },
     {
-      "r": 61,
+      "r": 62,
       "cells": [
-        "60",
+        "61",
         "NFSe/infNFSe/IBSCBS/valores/mun/",
         "pRedAliqMun",
         "E",
@@ -1960,9 +1992,9 @@
       ]
     },
     {
-      "r": 62,
+      "r": 63,
       "cells": [
-        "61",
+        "62",
         "NFSe/infNFSe/IBSCBS/valores/mun/",
         "pAliqEfetMun",
         "E",
@@ -1992,9 +2024,9 @@
       ]
     },
     {
-      "r": 63,
+      "r": 64,
       "cells": [
-        "62",
+        "63",
         "NFSe/infNFSe/IBSCBS/valores/",
         "fed",
         "G",
@@ -2024,9 +2056,9 @@
       ]
     },
     {
-      "r": 64,
+      "r": 65,
       "cells": [
-        "63",
+        "64",
         "NFSe/infNFSe/IBSCBS/valores/fed/",
         "pCBS",
         "E",
@@ -2056,9 +2088,9 @@
       ]
     },
     {
-      "r": 65,
+      "r": 66,
       "cells": [
-        "64",
+        "65",
         "NFSe/infNFSe/IBSCBS/valores/fed/",
         "pRedAliqCBS",
         "E",
@@ -2088,9 +2120,9 @@
       ]
     },
     {
-      "r": 66,
+      "r": 67,
       "cells": [
-        "65",
+        "66",
         "NFSe/infNFSe/IBSCBS/valores/fed/",
         "pAliqEfetCBS",
         "E",
@@ -2120,9 +2152,9 @@
       ]
     },
     {
-      "r": 67,
+      "r": 68,
       "cells": [
-        "66",
+        "67",
         "NFSe/infNFSe/IBSCBS/",
         "totCIBS",
         "G",
@@ -2152,9 +2184,9 @@
       ]
     },
     {
-      "r": 68,
+      "r": 69,
       "cells": [
-        "67",
+        "68",
         "NFSe/infNFSe/IBSCBS/totCIBS/",
         "vTotNF",
         "E",
@@ -2184,9 +2216,9 @@
       ]
     },
     {
-      "r": 69,
+      "r": 70,
       "cells": [
-        "68",
+        "69",
         "NFSe/infNFSe/IBSCBS/totCIBS/",
         "gIBS",
         "G",
@@ -2216,9 +2248,9 @@
       ]
     },
     {
-      "r": 70,
+      "r": 71,
       "cells": [
-        "69",
+        "70",
         "NFSe/infNFSe/IBSCBS/totCIBS/gIBS/",
         "vIBSTot",
         "E",
@@ -2248,9 +2280,9 @@
       ]
     },
     {
-      "r": 71,
+      "r": 72,
       "cells": [
-        "70",
+        "71",
         "NFSe/infNFSe/IBSCBS/totCIBS/gIBS/",
         "gIBSCredPres",
         "G",
@@ -2280,9 +2312,9 @@
       ]
     },
     {
-      "r": 72,
+      "r": 73,
       "cells": [
-        "71",
+        "72",
         "NFSe/infNFSe/IBSCBS/totCIBS/gIBS/gIBSCredPres/",
         "pCredPresIBS",
         "E",
@@ -2312,9 +2344,9 @@
       ]
     },
     {
-      "r": 73,
+      "r": 74,
       "cells": [
-        "72",
+        "73",
         "NFSe/infNFSe/IBSCBS/totCIBS/gIBS/gIBSCredPres/",
         "vCredPresIBS",
         "E",
@@ -2344,9 +2376,9 @@
       ]
     },
     {
-      "r": 74,
+      "r": 75,
       "cells": [
-        "73",
+        "74",
         "NFSe/infNFSe/IBSCBS/totCIBS/gIBS/",
         "gIBSUFTot",
         "G",
@@ -2376,9 +2408,9 @@
       ]
     },
     {
-      "r": 75,
+      "r": 76,
       "cells": [
-        "74",
+        "75",
         "NFSe/infNFSe/IBSCBS/totCIBS/gIBS/gIBSUFTot/",
         "vDifUF",
         "E",
@@ -2408,9 +2440,9 @@
       ]
     },
     {
-      "r": 76,
+      "r": 77,
       "cells": [
-        "75",
+        "76",
         "NFSe/infNFSe/IBSCBS/totCIBS/gIBS/gIBSUFTot/",
         "vIBSUF",
         "E",
@@ -2440,9 +2472,9 @@
       ]
     },
     {
-      "r": 77,
+      "r": 78,
       "cells": [
-        "76",
+        "77",
         "NFSe/infNFSe/IBSCBS/totCIBS/gIBS/",
         "gIBSMunTot",
         "G",
@@ -2472,9 +2504,9 @@
       ]
     },
     {
-      "r": 78,
+      "r": 79,
       "cells": [
-        "77",
+        "78",
         "NFSe/infNFSe/IBSCBS/totCIBS/gIBS/gIBSMunTot/",
         "vDifMun",
         "E",
@@ -2504,9 +2536,9 @@
       ]
     },
     {
-      "r": 79,
+      "r": 80,
       "cells": [
-        "78",
+        "79",
         "NFSe/infNFSe/IBSCBS/totCIBS/gIBS/gIBSMunTot/",
         "vIBSMun",
         "E",
@@ -2536,9 +2568,9 @@
       ]
     },
     {
-      "r": 80,
+      "r": 81,
       "cells": [
-        "79",
+        "80",
         "NFSe/infNFSe/IBSCBS/totCIBS/",
         "gCBS",
         "G",
@@ -2568,9 +2600,9 @@
       ]
     },
     {
-      "r": 81,
+      "r": 82,
       "cells": [
-        "80",
+        "81",
         "NFSe/infNFSe/IBSCBS/totCIBS/gCBS/",
         "gCBSCredPres",
         "G",
@@ -2600,9 +2632,9 @@
       ]
     },
     {
-      "r": 82,
+      "r": 83,
       "cells": [
-        "81",
+        "82",
         "NFSe/infNFSe/IBSCBS/totCIBS/gCBS/gCBSCredPres/",
         "pCredPresCBS",
         "E",
@@ -2632,9 +2664,9 @@
       ]
     },
     {
-      "r": 83,
+      "r": 84,
       "cells": [
-        "82",
+        "83",
         "NFSe/infNFSe/IBSCBS/totCIBS/gCBS/gCBSCredPres/",
         "vCredPresCBS",
         "E",
@@ -2664,9 +2696,9 @@
       ]
     },
     {
-      "r": 84,
+      "r": 85,
       "cells": [
-        "83",
+        "84",
         "NFSe/infNFSe/IBSCBS/totCIBS/gCBS/",
         "vDifCBS",
         "E",
@@ -2696,9 +2728,9 @@
       ]
     },
     {
-      "r": 85,
+      "r": 86,
       "cells": [
-        "84",
+        "85",
         "NFSe/infNFSe/IBSCBS/totCIBS/gCBS/",
         "vCBS",
         "E",
@@ -2728,9 +2760,9 @@
       ]
     },
     {
-      "r": 86,
+      "r": 87,
       "cells": [
-        "85",
+        "86",
         "NFSe/infNFSe/IBSCBS/totCIBS/",
         "gTribRegular",
         "G",
@@ -2760,9 +2792,9 @@
       ]
     },
     {
-      "r": 87,
+      "r": 88,
       "cells": [
-        "86",
+        "87",
         "NFSe/infNFSe/IBSCBS/totCIBS/gTribRegular/",
         "pAliqEfeRegIBSUF",
         "E",
@@ -2792,9 +2824,9 @@
       ]
     },
     {
-      "r": 88,
+      "r": 89,
       "cells": [
-        "87",
+        "88",
         "NFSe/infNFSe/IBSCBS/totCIBS/gTribRegular/",
         "vTribRegIBSUF",
         "E",
@@ -2824,9 +2856,9 @@
       ]
     },
     {
-      "r": 89,
+      "r": 90,
       "cells": [
-        "88",
+        "89",
         "NFSe/infNFSe/IBSCBS/totCIBS/gTribRegular/",
         "pAliqEfeRegIBSMun",
         "E",
@@ -2856,9 +2888,9 @@
       ]
     },
     {
-      "r": 90,
+      "r": 91,
       "cells": [
-        "89",
+        "90",
         "NFSe/infNFSe/IBSCBS/totCIBS/gTribRegular/",
         "vTribRegIBSMun",
         "E",
@@ -2888,9 +2920,9 @@
       ]
     },
     {
-      "r": 91,
+      "r": 92,
       "cells": [
-        "90",
+        "91",
         "NFSe/infNFSe/IBSCBS/totCIBS/gTribRegular/",
         "pAliqEfeRegCBS",
         "E",
@@ -2920,9 +2952,9 @@
       ]
     },
     {
-      "r": 92,
+      "r": 93,
       "cells": [
-        "91",
+        "92",
         "NFSe/infNFSe/IBSCBS/totCIBS/gTribRegular/",
         "vTribRegCBS",
         "E",
@@ -2952,9 +2984,9 @@
       ]
     },
     {
-      "r": 93,
+      "r": 94,
       "cells": [
-        "92",
+        "93",
         "NFSe/infNFSe/IBSCBS/totCIBS/",
         "gTribCompraGov",
         "G",
@@ -2984,9 +3016,9 @@
       ]
     },
     {
-      "r": 94,
+      "r": 95,
       "cells": [
-        "93",
+        "94",
         "NFSe/infNFSe/IBSCBS/totCIBS/gTribCompraGov",
         "pIBSUF",
         "E",
@@ -3016,9 +3048,9 @@
       ]
     },
     {
-      "r": 95,
+      "r": 96,
       "cells": [
-        "94",
+        "95",
         "NFSe/infNFSe/IBSCBS/totCIBS/gTribCompraGov",
         "vIBSUF",
         "E",
@@ -3048,9 +3080,9 @@
       ]
     },
     {
-      "r": 96,
+      "r": 97,
       "cells": [
-        "95",
+        "96",
         "NFSe/infNFSe/IBSCBS/totCIBS/gTribCompraGov",
         "pIBSMun",
         "E",
@@ -3080,9 +3112,9 @@
       ]
     },
     {
-      "r": 97,
+      "r": 98,
       "cells": [
-        "96",
+        "97",
         "NFSe/infNFSe/IBSCBS/totCIBS/gTribCompraGov",
         "vIBSMun",
         "E",
@@ -3112,9 +3144,9 @@
       ]
     },
     {
-      "r": 98,
+      "r": 99,
       "cells": [
-        "97",
+        "98",
         "NFSe/infNFSe/IBSCBS/totCIBS/gTribCompraGov",
         "pCBS",
         "E",
@@ -3144,9 +3176,9 @@
       ]
     },
     {
-      "r": 99,
+      "r": 100,
       "cells": [
-        "98",
+        "99",
         "NFSe/infNFSe/IBSCBS/totCIBS/gTribCompraGov",
         "vCBS",
         "E",
@@ -3176,9 +3208,9 @@
       ]
     },
     {
-      "r": 100,
+      "r": 101,
       "cells": [
-        "99",
+        "100",
         "NFSe/infNFSe/",
         "DPS",
         "G",
@@ -3208,9 +3240,9 @@
       ]
     },
     {
-      "r": 101,
+      "r": 102,
       "cells": [
-        "100",
+        "101",
         "NFSe/infNFSe/DPS/",
         "versao",
         "A",
@@ -3240,9 +3272,9 @@
       ]
     },
     {
-      "r": 102,
+      "r": 103,
       "cells": [
-        "101",
+        "102",
         "NFSe/infNFSe/DPS/",
         "infDPS",
         "G",
@@ -3272,9 +3304,9 @@
       ]
     },
     {
-      "r": 103,
+      "r": 104,
       "cells": [
-        "102",
+        "103",
         "NFSe/infNFSe/DPS/infDPS/",
         "id",
         "ID",
@@ -3304,9 +3336,9 @@
       ]
     },
     {
-      "r": 104,
+      "r": 105,
       "cells": [
-        "103",
+        "104",
         "NFSe/infNFSe/DPS/infDPS/",
         "tpAmb",
         "E",
@@ -3336,9 +3368,9 @@
       ]
     },
     {
-      "r": 105,
+      "r": 106,
       "cells": [
-        "104",
+        "105",
         "NFSe/infNFSe/DPS/infDPS/",
         "dhEmi",
         "E",
@@ -3368,9 +3400,9 @@
       ]
     },
     {
-      "r": 106,
+      "r": 107,
       "cells": [
-        "105",
+        "106",
         "NFSe/infNFSe/DPS/infDPS/",
         "verAplic",
         "E",
@@ -3400,9 +3432,9 @@
       ]
     },
     {
-      "r": 107,
+      "r": 108,
       "cells": [
-        "106",
+        "107",
         "NFSe/infNFSe/DPS/infDPS/",
         "serie",
         "E",
@@ -3432,9 +3464,9 @@
       ]
     },
     {
-      "r": 108,
+      "r": 109,
       "cells": [
-        "107",
+        "108",
         "NFSe/infNFSe/DPS/infDPS/",
         "nDPS",
         "E",
@@ -3464,9 +3496,9 @@
       ]
     },
     {
-      "r": 109,
+      "r": 110,
       "cells": [
-        "108",
+        "109",
         "NFSe/infNFSe/DPS/infDPS/",
         "dCompet",
         "E",
@@ -3496,9 +3528,9 @@
       ]
     },
     {
-      "r": 110,
+      "r": 111,
       "cells": [
-        "109",
+        "110",
         "NFSe/infNFSe/DPS/infDPS/",
         "tpEmit",
         "E",
@@ -3528,17 +3560,17 @@
       ]
     },
     {
-      "r": 111,
+      "r": 112,
       "cells": [
-        "110",
+        "111",
         "NFSe/infNFSe/DPS/infDPS/",
         "cMotivoEmisTI",
         "E",
         "N",
         "0-1",
         "1",
-        "Motivo da Emissão da DPS pelo Tomador/Intermediário:\n\n1 - Importação de Serviço;\n2 - Tomador/Intermediário obrigado a emitir NFS-e por legislação municipal;\n3 - Tomador/Intermediário emitindo NFS-e por recusa de emissão pelo prestador;\n4 - Tomador/Intermediário emitindo por rejeitar a NFS-e emitida pelo prestador;",
-        "Se o município de incidência não for o do tomador, o sistema deve rejeitar eventuais retenções.",
+        "Motivo da Emissão da DPS pelo destdor/Intermediário:\n\n1 - Importação de Serviço;\n2 - destdor/Intermediário obrigado a emitir NFS-e por legislação municipal;\n3 - destdor/Intermediário emitindo NFS-e por recusa de emissão pelo prestador;\n4 - destdor/Intermediário emitindo por rejeitar a NFS-e emitida pelo prestador;",
+        "Se o município de incidência não for o do destdor, o sistema deve rejeitar eventuais retenções.",
         null,
         null,
         null,
@@ -3560,10 +3592,10 @@
       ]
     },
     {
-      "r": 112,
+      "r": 113,
       "cells": [
-        "111",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/",
+        "112",
+        "NFSe/infNFSe/DPS/infDPS/",
         "finNFSe",
         "E",
         "N",
@@ -3592,17 +3624,17 @@
       ]
     },
     {
-      "r": 113,
+      "r": 114,
       "cells": [
-        "112",
+        "113",
         "NFSe/infNFSe/DPS/infDPS/",
         "chNFSeRej",
         "E",
         "C",
         "0-1",
         "50",
-        "Chave de Acesso da NFS-e rejeitada pelo Tomador/Intermediário.",
-        "O tomador deve referenciar neste campo a nota do prestador, utilizando-se da chave da NFS-e emitida pelo prestador e previamente rejeitada pelo tomador, ou seja, o Tomador/Intermediário antes de emitir sua NFS-e pelo motivo 4 do campo cMotivoEmisTI deverá emitir um Evento de Manifestação de NFS-e de rejeição para a NFS-e emitida pelo prestador, cuja chave de acesso será informada neste campo chNFSeRej.",
+        "Chave de Acesso da NFS-e rejeitada pelo destdor/Intermediário.",
+        "O destdor deve referenciar neste campo a nota do prestador, utilizando-se da chave da NFS-e emitida pelo prestador e previamente rejeitada pelo destdor, ou seja, o destdor/Intermediário antes de emitir sua NFS-e pelo motivo 4 do campo cMotivoEmisTI deverá emitir um Evento de Manifestação de NFS-e de rejeição para a NFS-e emitida pelo prestador, cuja chave de acesso será informada neste campo chNFSeRej.",
         null,
         null,
         null,
@@ -3624,9 +3656,9 @@
       ]
     },
     {
-      "r": 114,
+      "r": 115,
       "cells": [
-        "113",
+        "114",
         "NFSe/infNFSe/DPS/infDPS/",
         "cLocEmi",
         "E",
@@ -3656,9 +3688,9 @@
       ]
     },
     {
-      "r": 115,
+      "r": 116,
       "cells": [
-        "114",
+        "115",
         "NFSe/infNFSe/DPS/infDPS/",
         "subst",
         "G",
@@ -3688,9 +3720,9 @@
       ]
     },
     {
-      "r": 116,
+      "r": 117,
       "cells": [
-        "115",
+        "116",
         "NFSe/infNFSe/DPS/infDPS/subst",
         "chSubstda",
         "E",
@@ -3698,39 +3730,7 @@
         "1-1",
         "50",
         "Chave de Acesso da NFS-e a ser substituída.",
-        "O município conveniado ao Sistema Nacional NFS-e deverá parametrizar o prazo máximo permitido para que o emitente da NFS-e possa substituir uma NFS-e que o município tenha gerado.\n\nPrazo máximo parametrizável é 2 anos.\n\nO município conveniado ao Sistema Nacional NFS-e deverá parametrizar se impede ou não a substituição de nota caso a nota Substuída não tenha as informações do NI do tomador\n\nUm evento de bloqueio de ofício para qualquer outro tipo de evento é considerado vigente se não há um correspondente evento de desbloqueio de ofício que contemple o tipo de evento bloqueado.",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 117,
-      "cells": [
-        "116",
-        "NFSe/infNFSe/DPS/infDPS/subst",
-        "cMotivo",
-        "E",
-        "N",
-        "1-1",
-        "2",
-        "Código de justificativa para substituição de NFS-e:\n\n01 - Desenquadramento de NFS-e do Simples Nacional;\n02 - Enquadramento de NFS-e no Simples Nacional;\n03 - Inclusão Retroativa de Imunidade/Isenção para NFS-e;\n04 - Exclusão Retroativa de Imunidade/Isenção para NFS-e;\n05 - Rejeição de NFS-e pelo tomador ou pelo intermediário se responsável pelo recolhimento do tributo;\n99 - Outros;",
-        "Rejeição de NFS-e pelo tomador ou pelo intermediário se responsável pelo recolhimento do tributo.",
+        "O município conveniado ao Sistema Nacional NFS-e deverá parametrizar o prazo máximo permitido para que o emitente da NFS-e possa substituir uma NFS-e que o município tenha gerado.\n\nPrazo máximo parametrizável é 2 anos.\n\nO município conveniado ao Sistema Nacional NFS-e deverá parametrizar se impede ou não a substituição de nota caso a nota Substuída não tenha as informações do NI do destdor\n\nUm evento de bloqueio de ofício para qualquer outro tipo de evento é considerado vigente se não há um correspondente evento de desbloqueio de ofício que contemple o tipo de evento bloqueado.",
         null,
         null,
         null,
@@ -3755,6 +3755,38 @@
       "r": 118,
       "cells": [
         "117",
+        "NFSe/infNFSe/DPS/infDPS/subst",
+        "cMotivo",
+        "E",
+        "N",
+        "1-1",
+        "2",
+        "Código de justificativa para substituição de NFS-e:\n\n01 - Desenquadramento de NFS-e do Simples Nacional;\n02 - Enquadramento de NFS-e no Simples Nacional;\n03 - Inclusão Retroativa de Imunidade/Isenção para NFS-e;\n04 - Exclusão Retroativa de Imunidade/Isenção para NFS-e;\n05 - Rejeição de NFS-e pelo destdor ou pelo intermediário se responsável pelo recolhimento do tributo;\n99 - Outros;",
+        "Rejeição de NFS-e pelo destdor ou pelo intermediário se responsável pelo recolhimento do tributo.",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 119,
+      "cells": [
+        "118",
         "NFSe/infNFSe/DPS/infDPS/subst",
         "xMotivo",
         "E",
@@ -3784,9 +3816,9 @@
       ]
     },
     {
-      "r": 119,
+      "r": 120,
       "cells": [
-        "118",
+        "119",
         "NFSe/infNFSe/DPS/infDPS/",
         "prest",
         "G",
@@ -3816,9 +3848,9 @@
       ]
     },
     {
-      "r": 120,
+      "r": 121,
       "cells": [
-        "119",
+        "120",
         "NFSe/infNFSe/DPS/infDPS/prest/",
         "CNPJ",
         "CE",
@@ -3848,9 +3880,9 @@
       ]
     },
     {
-      "r": 121,
+      "r": 122,
       "cells": [
-        "120",
+        "121",
         "NFSe/infNFSe/DPS/infDPS/prest/",
         "CPF",
         "CE",
@@ -3880,9 +3912,9 @@
       ]
     },
     {
-      "r": 122,
+      "r": 123,
       "cells": [
-        "121",
+        "122",
         "NFSe/infNFSe/DPS/infDPS/prest/",
         "NIF",
         "CE",
@@ -3912,9 +3944,9 @@
       ]
     },
     {
-      "r": 123,
+      "r": 124,
       "cells": [
-        "122",
+        "123",
         "NFSe/infNFSe/DPS/infDPS/prest/",
         "cNaoNIF",
         "CE",
@@ -3944,9 +3976,9 @@
       ]
     },
     {
-      "r": 124,
+      "r": 125,
       "cells": [
-        "123",
+        "124",
         "NFSe/infNFSe/DPS/infDPS/prest/",
         "CAEPF",
         "E",
@@ -3976,9 +4008,9 @@
       ]
     },
     {
-      "r": 125,
+      "r": 126,
       "cells": [
-        "124",
+        "125",
         "NFSe/infNFSe/DPS/infDPS/prest/",
         "IM",
         "E",
@@ -4008,9 +4040,9 @@
       ]
     },
     {
-      "r": 126,
+      "r": 127,
       "cells": [
-        "125",
+        "126",
         "NFSe/infNFSe/DPS/infDPS/prest/",
         "xNome",
         "E",
@@ -4040,9 +4072,9 @@
       ]
     },
     {
-      "r": 127,
+      "r": 128,
       "cells": [
-        "126",
+        "127",
         "NFSe/infNFSe/DPS/infDPS/prest/",
         "end",
         "G",
@@ -4072,9 +4104,9 @@
       ]
     },
     {
-      "r": 128,
+      "r": 129,
       "cells": [
-        "127",
+        "128",
         "NFSe/infNFSe/DPS/infDPS/prest/end/",
         "endNac",
         "CG",
@@ -4104,9 +4136,9 @@
       ]
     },
     {
-      "r": 129,
+      "r": 130,
       "cells": [
-        "128",
+        "129",
         "NFSe/infNFSe/DPS/infDPS/prest/end/endNac/",
         "cMun",
         "E",
@@ -4136,9 +4168,9 @@
       ]
     },
     {
-      "r": 130,
+      "r": 131,
       "cells": [
-        "129",
+        "130",
         "NFSe/infNFSe/DPS/infDPS/prest/end/endNac/",
         "CEP",
         "E",
@@ -4168,9 +4200,9 @@
       ]
     },
     {
-      "r": 131,
+      "r": 132,
       "cells": [
-        "130",
+        "131",
         "NFSe/infNFSe/DPS/infDPS/prest/end/",
         "endExt",
         "CG",
@@ -4200,9 +4232,9 @@
       ]
     },
     {
-      "r": 132,
+      "r": 133,
       "cells": [
-        "131",
+        "132",
         "NFSe/infNFSe/DPS/infDPS/prest/end/endExt/",
         "cPais",
         "E",
@@ -4232,9 +4264,9 @@
       ]
     },
     {
-      "r": 133,
+      "r": 134,
       "cells": [
-        "132",
+        "133",
         "NFSe/infNFSe/DPS/infDPS/prest/end/endExt/",
         "cEndPost",
         "E",
@@ -4264,9 +4296,9 @@
       ]
     },
     {
-      "r": 134,
+      "r": 135,
       "cells": [
-        "133",
+        "134",
         "NFSe/infNFSe/DPS/infDPS/prest/end/endExt/",
         "xCidade",
         "E",
@@ -4296,9 +4328,9 @@
       ]
     },
     {
-      "r": 135,
+      "r": 136,
       "cells": [
-        "134",
+        "135",
         "NFSe/infNFSe/DPS/infDPS/prest/end/endExt/",
         "xEstProvReg",
         "E",
@@ -4328,9 +4360,9 @@
       ]
     },
     {
-      "r": 136,
+      "r": 137,
       "cells": [
-        "135",
+        "136",
         "NFSe/infNFSe/DPS/infDPS/prest/end/",
         "xLgr",
         "E",
@@ -4360,9 +4392,9 @@
       ]
     },
     {
-      "r": 137,
+      "r": 138,
       "cells": [
-        "136",
+        "137",
         "NFSe/infNFSe/DPS/infDPS/prest/end/",
         "nro",
         "E",
@@ -4392,9 +4424,9 @@
       ]
     },
     {
-      "r": 138,
+      "r": 139,
       "cells": [
-        "137",
+        "138",
         "NFSe/infNFSe/DPS/infDPS/prest/end/",
         "xCpl",
         "E",
@@ -4424,9 +4456,9 @@
       ]
     },
     {
-      "r": 139,
+      "r": 140,
       "cells": [
-        "138",
+        "139",
         "NFSe/infNFSe/DPS/infDPS/prest/end/",
         "xBairro",
         "E",
@@ -4456,9 +4488,9 @@
       ]
     },
     {
-      "r": 140,
+      "r": 141,
       "cells": [
-        "139",
+        "140",
         "NFSe/infNFSe/DPS/infDPS/prest/",
         "fone",
         "E",
@@ -4488,9 +4520,9 @@
       ]
     },
     {
-      "r": 141,
+      "r": 142,
       "cells": [
-        "140",
+        "141",
         "NFSe/infNFSe/DPS/infDPS/prest/",
         "email",
         "E",
@@ -4520,9 +4552,9 @@
       ]
     },
     {
-      "r": 142,
+      "r": 143,
       "cells": [
-        "141",
+        "142",
         "NFSe/infNFSe/DPS/infDPS/prest/",
         "regTrib",
         "G",
@@ -4552,9 +4584,9 @@
       ]
     },
     {
-      "r": 143,
+      "r": 144,
       "cells": [
-        "142",
+        "143",
         "NFSe/infNFSe/DPS/infDPS/prest/regTrib/",
         "opSimpNac",
         "E",
@@ -4584,9 +4616,9 @@
       ]
     },
     {
-      "r": 144,
+      "r": 145,
       "cells": [
-        "143",
+        "144",
         "NFSe/infNFSe/DPS/infDPS/prest/regTrib/",
         "regApTribSN",
         "E",
@@ -4616,9 +4648,9 @@
       ]
     },
     {
-      "r": 145,
+      "r": 146,
       "cells": [
-        "144",
+        "145",
         "NFSe/infNFSe/DPS/infDPS/prest/regTrib/",
         "regEspTrib",
         "E",
@@ -4648,9 +4680,9 @@
       ]
     },
     {
-      "r": 146,
+      "r": 147,
       "cells": [
-        "145",
+        "146",
         "NFSe/infNFSe/DPS/infDPS/",
         "toma",
         "G",
@@ -4680,9 +4712,9 @@
       ]
     },
     {
-      "r": 147,
+      "r": 148,
       "cells": [
-        "146",
+        "147",
         "NFSe/infNFSe/DPS/infDPS/toma/",
         "CNPJ",
         "CE",
@@ -4712,9 +4744,9 @@
       ]
     },
     {
-      "r": 148,
+      "r": 149,
       "cells": [
-        "147",
+        "148",
         "NFSe/infNFSe/DPS/infDPS/toma/",
         "CPF",
         "CE",
@@ -4744,9 +4776,9 @@
       ]
     },
     {
-      "r": 149,
+      "r": 150,
       "cells": [
-        "148",
+        "149",
         "NFSe/infNFSe/DPS/infDPS/toma/",
         "NIF",
         "CE",
@@ -4776,9 +4808,9 @@
       ]
     },
     {
-      "r": 150,
+      "r": 151,
       "cells": [
-        "149",
+        "150",
         "NFSe/infNFSe/DPS/infDPS/toma/",
         "cNaoNIF",
         "CE",
@@ -4808,9 +4840,9 @@
       ]
     },
     {
-      "r": 151,
+      "r": 152,
       "cells": [
-        "150",
+        "151",
         "NFSe/infNFSe/DPS/infDPS/toma/",
         "CAEPF",
         "E",
@@ -4840,9 +4872,9 @@
       ]
     },
     {
-      "r": 152,
+      "r": 153,
       "cells": [
-        "151",
+        "152",
         "NFSe/infNFSe/DPS/infDPS/toma/",
         "IM",
         "E",
@@ -4872,9 +4904,9 @@
       ]
     },
     {
-      "r": 153,
+      "r": 154,
       "cells": [
-        "152",
+        "153",
         "NFSe/infNFSe/DPS/infDPS/toma/",
         "xNome",
         "E",
@@ -4904,9 +4936,9 @@
       ]
     },
     {
-      "r": 154,
+      "r": 155,
       "cells": [
-        "153",
+        "154",
         "NFSe/infNFSe/DPS/infDPS/toma/",
         "end",
         "G",
@@ -4936,9 +4968,9 @@
       ]
     },
     {
-      "r": 155,
+      "r": 156,
       "cells": [
-        "154",
+        "155",
         "NFSe/infNFSe/DPS/infDPS/toma/end/",
         "endNac",
         "CG",
@@ -4968,9 +5000,9 @@
       ]
     },
     {
-      "r": 156,
+      "r": 157,
       "cells": [
-        "155",
+        "156",
         "NFSe/infNFSe/DPS/infDPS/toma/end/endNac/",
         "cMun",
         "E",
@@ -5000,9 +5032,9 @@
       ]
     },
     {
-      "r": 157,
+      "r": 158,
       "cells": [
-        "156",
+        "157",
         "NFSe/infNFSe/DPS/infDPS/toma/end/endNac/",
         "CEP",
         "E",
@@ -5032,9 +5064,9 @@
       ]
     },
     {
-      "r": 158,
+      "r": 159,
       "cells": [
-        "157",
+        "158",
         "NFSe/infNFSe/DPS/infDPS/toma/end/",
         "endExt",
         "CG",
@@ -5064,9 +5096,9 @@
       ]
     },
     {
-      "r": 159,
+      "r": 160,
       "cells": [
-        "158",
+        "159",
         "NFSe/infNFSe/DPS/infDPS/toma/end/endExt/",
         "cPais",
         "E",
@@ -5096,9 +5128,9 @@
       ]
     },
     {
-      "r": 160,
+      "r": 161,
       "cells": [
-        "159",
+        "160",
         "NFSe/infNFSe/DPS/infDPS/toma/end/endExt/",
         "cEndPost",
         "E",
@@ -5128,9 +5160,9 @@
       ]
     },
     {
-      "r": 161,
+      "r": 162,
       "cells": [
-        "160",
+        "161",
         "NFSe/infNFSe/DPS/infDPS/toma/end/endExt/",
         "xCidade",
         "E",
@@ -5160,9 +5192,9 @@
       ]
     },
     {
-      "r": 162,
+      "r": 163,
       "cells": [
-        "161",
+        "162",
         "NFSe/infNFSe/DPS/infDPS/toma/end/endExt/",
         "xEstProvReg",
         "E",
@@ -5192,9 +5224,9 @@
       ]
     },
     {
-      "r": 163,
+      "r": 164,
       "cells": [
-        "162",
+        "163",
         "NFSe/infNFSe/DPS/infDPS/toma/end/",
         "xLgr",
         "E",
@@ -5224,9 +5256,9 @@
       ]
     },
     {
-      "r": 164,
+      "r": 165,
       "cells": [
-        "163",
+        "164",
         "NFSe/infNFSe/DPS/infDPS/toma/end/",
         "nro",
         "E",
@@ -5256,9 +5288,9 @@
       ]
     },
     {
-      "r": 165,
+      "r": 166,
       "cells": [
-        "164",
+        "165",
         "NFSe/infNFSe/DPS/infDPS/toma/end/",
         "xCpl",
         "E",
@@ -5288,9 +5320,9 @@
       ]
     },
     {
-      "r": 166,
+      "r": 167,
       "cells": [
-        "165",
+        "166",
         "NFSe/infNFSe/DPS/infDPS/toma/end/",
         "xBairro",
         "E",
@@ -5320,9 +5352,9 @@
       ]
     },
     {
-      "r": 167,
+      "r": 168,
       "cells": [
-        "166",
+        "167",
         "NFSe/infNFSe/DPS/infDPS/toma/",
         "fone",
         "E",
@@ -5352,9 +5384,9 @@
       ]
     },
     {
-      "r": 168,
+      "r": 169,
       "cells": [
-        "167",
+        "168",
         "NFSe/infNFSe/DPS/infDPS/toma/",
         "email",
         "E",
@@ -5362,38 +5394,6 @@
         "0-1",
         "1-80",
         "E-mail do tomador.",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 169,
-      "cells": [
-        "168",
-        "NFSe/infNFSe/DPS/infDPS/",
-        "interm",
-        "G",
-        "-",
-        "0-1",
-        "-",
-        "Grupo de informações relativas ao intermediário do serviço",
         "-",
         null,
         null,
@@ -5419,13 +5419,13 @@
       "r": 170,
       "cells": [
         "169",
-        "NFSe/infNFSe/DPS/infDPS/interm/",
-        "CNPJ",
-        "CE",
-        "C",
+        "NFSe/infNFSe/DPS/infDPS/",
+        "indDest",
+        "E",
+        "N",
         "1-1",
-        "14",
-        "Código da inscrição federal (CNPJ - pode ser alfanumérico) do intermediário de serviço",
+        "1",
+        "A respeito do Destinatário dos serviços:\n\n0 – O destinatário é o próprio destdor/adquirente identificado na NFS-e (destdor=adquirente=destinatário);\n1 – O destinatário não é o próprio adquirente, podendo ser outra pessoa, física ou jurídica (ou equiparada), ou um estabelecimento diferente do indicado como destdor (destdor=adquirente≠destinatário);",
         "-",
         null,
         null,
@@ -5451,13 +5451,13 @@
       "r": 171,
       "cells": [
         "170",
-        "NFSe/infNFSe/DPS/infDPS/interm/",
-        "CPF",
-        "CE",
-        "N",
-        "1-1",
-        "11",
-        "Número da inscrição federal (CPF) do intermediário do serviço",
+        "NFSe/infNFSe/DPS/infDPS/",
+        "dest",
+        "G",
+        "-",
+        "0-1",
+        "-",
+        "Grupo de informações relativas ao Destinatário",
         "-",
         null,
         null,
@@ -5483,7 +5483,71 @@
       "r": 172,
       "cells": [
         "171",
-        "NFSe/infNFSe/DPS/infDPS/interm/",
+        "NFSe/infNFSe/DPS/infDPS/dest/",
+        "CNPJ",
+        "CE",
+        "C",
+        "1-1",
+        "14",
+        "Número Código da inscrição no Cadastro Nacional de Pessoa Jurídica (CNPJ) do destinatário de serviço",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 173,
+      "cells": [
+        "172",
+        "NFSe/infNFSe/DPS/infDPS/dest/",
+        "CPF",
+        "CE",
+        "N",
+        "1-1",
+        "11",
+        "Número da inscrição no Cadastro Nacional de Pessoa Física (CPF) do destinatário do serviço",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 174,
+      "cells": [
+        "173",
+        "NFSe/infNFSe/DPS/infDPS/dest/",
         "NIF",
         "CE",
         "C",
@@ -5512,80 +5576,16 @@
       ]
     },
     {
-      "r": 173,
+      "r": 175,
       "cells": [
-        "172",
-        "NFSe/infNFSe/DPS/infDPS/interm/",
+        "174",
+        "NFSe/infNFSe/DPS/infDPS/dest/",
         "cNaoNIF",
         "CE",
         "N",
         "1-1",
         "1",
         "Motivo para não informação do NIF:\n\n0 - Não informado na nota de origem;\n1 - Dispensado do NIF;\n2 - Não exigência do NIF;",
-        "O valor 0 deve ser utilizado como opção de preenchimento do campo somente no compartilhamento de NFS-e pelo municipio com o ADN NFS-e.",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 174,
-      "cells": [
-        "173",
-        "NFSe/infNFSe/DPS/infDPS/interm/",
-        "CAEPF",
-        "E",
-        "N",
-        "0-1",
-        "14",
-        "Número do Cadastro de Atividade Econômica da Pessoa Física (CAEPF).",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 175,
-      "cells": [
-        "174",
-        "NFSe/infNFSe/DPS/infDPS/interm/",
-        "IM",
-        "E",
-        "C",
-        "0-1",
-        "15",
-        "Número do indicador municipal do intermediário do serviço",
         "-",
         null,
         null,
@@ -5611,13 +5611,13 @@
       "r": 176,
       "cells": [
         "175",
-        "NFSe/infNFSe/DPS/infDPS/interm/",
+        "NFSe/infNFSe/DPS/infDPS/dest/",
         "xNome",
         "E",
         "C",
-        "0-1",
-        "150",
-        "Nome / Nomer Empresarial do intermediário",
+        "1-1",
+        "1-150",
+        "Nome / Nome Empresarial do destinatário",
         "-",
         null,
         null,
@@ -5643,13 +5643,13 @@
       "r": 177,
       "cells": [
         "176",
-        "NFSe/infNFSe/DPS/infDPS/interm/",
+        "NFSe/infNFSe/DPS/infDPS/dest/",
         "end",
         "G",
         "-",
         "0-1",
         "-",
-        "Grupo de informações do endereço do intermediário do serviço.",
+        "Grupo de informações do endereço do destinatário do serviço.",
         "-",
         null,
         null,
@@ -5675,7 +5675,7 @@
       "r": 178,
       "cells": [
         "177",
-        "NFSe/infNFSe/DPS/infDPS/interm/end/",
+        "NFSe/infNFSe/DPS/infDPS/dest/end/",
         "endNac",
         "CG",
         "-",
@@ -5707,13 +5707,13 @@
       "r": 179,
       "cells": [
         "178",
-        "NFSe/infNFSe/DPS/infDPS/interm/end/endNac/",
+        "NFSe/infNFSe/DPS/infDPS/dest/end/endNac/",
         "cMun",
         "E",
         "N",
         "1-1",
         "7",
-        "Código do município do endereço do intermediário do serviço.\n(Tabela do IBGE)",
+        "Código do município do endereço do destinatário do serviço.\n(Tabela do IBGE)",
         "-",
         null,
         null,
@@ -5739,13 +5739,13 @@
       "r": 180,
       "cells": [
         "179",
-        "NFSe/infNFSe/DPS/infDPS/interm/end/endNac/",
+        "NFSe/infNFSe/DPS/infDPS/dest/end/endNac/",
         "CEP",
         "E",
         "N",
         "1-1",
         "8",
-        "Código numérico do Endereçamento Postal nacional (CEP) do endereço do intermediário do serviço.\n(Informar os zeros não significativos)",
+        "Código numérico do Endereçamento Postal nacional (CEP) do endereço do destinatário do serviço.\n(Informar os zeros não significativos)",
         "-",
         null,
         null,
@@ -5771,7 +5771,7 @@
       "r": 181,
       "cells": [
         "180",
-        "NFSe/infNFSe/DPS/infDPS/interm/end/",
+        "NFSe/infNFSe/DPS/infDPS/dest/end/",
         "endExt",
         "CG",
         "-",
@@ -5803,6 +5803,742 @@
       "r": 182,
       "cells": [
         "181",
+        "NFSe/infNFSe/DPS/infDPS/dest/end/endExt/",
+        "cPais",
+        "E",
+        "C",
+        "1-1",
+        "2",
+        "Código do país do endereço do destinatário do serviço.\n(Tabela de Países ISO)",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 183,
+      "cells": [
+        "182",
+        "NFSe/infNFSe/DPS/infDPS/dest/end/endExt/",
+        "cEndPost",
+        "E",
+        "C",
+        "1-1",
+        "1-11",
+        "Código alfanumérico do Endereçamento Postal no exterior do destinatário do serviço.",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 184,
+      "cells": [
+        "183",
+        "NFSe/infNFSe/DPS/infDPS/dest/end/endExt/",
+        "xCidade",
+        "E",
+        "C",
+        "1-1",
+        "1-60",
+        "Nome da cidade no exterior do destinatário do serviço.",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 185,
+      "cells": [
+        "184",
+        "NFSe/infNFSe/DPS/infDPS/dest/end/endExt/",
+        "xEstProvReg",
+        "E",
+        "C",
+        "1-1",
+        "1-60",
+        "Estado, província ou região da cidade no exterior do destinatário do serviço.",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 186,
+      "cells": [
+        "185",
+        "NFSe/infNFSe/DPS/infDPS/dest/end/",
+        "xLgr",
+        "E",
+        "C",
+        "1-1",
+        "1-255",
+        "Tipo e nome do logradouro do endereço do destinatário do serviço.",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 187,
+      "cells": [
+        "186",
+        "NFSe/infNFSe/DPS/infDPS/dest/end/",
+        "nro",
+        "E",
+        "C",
+        "1-1",
+        "1-60",
+        "Número no logradouro do endereço do destinatário do serviço.",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 188,
+      "cells": [
+        "187",
+        "NFSe/infNFSe/DPS/infDPS/dest/end/",
+        "xCpl",
+        "E",
+        "C",
+        "0-1",
+        "1-156",
+        "Complemento do endereço do destinatário do serviço.",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 189,
+      "cells": [
+        "188",
+        "NFSe/infNFSe/DPS/infDPS/dest/end/",
+        "xBairro",
+        "E",
+        "C",
+        "1-1",
+        "1-60",
+        "Bairro do endereço do destinatário do serviço.",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 190,
+      "cells": [
+        "189",
+        "NFSe/infNFSe/DPS/infDPS/dest/",
+        "fone",
+        "E",
+        "N",
+        "0-1",
+        "6-20",
+        "Número do telefone do destinatário.\n(Preencher com o Código DDD + número do telefone. Nas operações com exterior é permitido informar o código do país + código da localidade + número do telefone)",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 191,
+      "cells": [
+        "190",
+        "NFSe/infNFSe/DPS/infDPS/dest/",
+        "email",
+        "E",
+        "C",
+        "0-1",
+        "1-80",
+        "E-mail do destinatário.",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 192,
+      "cells": [
+        "191",
+        "NFSe/infNFSe/DPS/infDPS/",
+        "interm",
+        "G",
+        "-",
+        "0-1",
+        "-",
+        "Grupo de informações relativas ao intermediário do serviço",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 193,
+      "cells": [
+        "192",
+        "NFSe/infNFSe/DPS/infDPS/interm/",
+        "CNPJ",
+        "CE",
+        "C",
+        "1-1",
+        "14",
+        "Código da inscrição federal (CNPJ - pode ser alfanumérico) do intermediário de serviço",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 194,
+      "cells": [
+        "193",
+        "NFSe/infNFSe/DPS/infDPS/interm/",
+        "CPF",
+        "CE",
+        "N",
+        "1-1",
+        "11",
+        "Número da inscrição federal (CPF) do intermediário do serviço",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 195,
+      "cells": [
+        "194",
+        "NFSe/infNFSe/DPS/infDPS/interm/",
+        "NIF",
+        "CE",
+        "C",
+        "1-1",
+        "40",
+        "Número de identificação fiscal fornecido por órgão de administração tributária no exterior",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 196,
+      "cells": [
+        "195",
+        "NFSe/infNFSe/DPS/infDPS/interm/",
+        "cNaoNIF",
+        "CE",
+        "N",
+        "1-1",
+        "1",
+        "Motivo para não informação do NIF:\n\n0 - Não informado na nota de origem;\n1 - Dispensado do NIF;\n2 - Não exigência do NIF;",
+        "O valor 0 deve ser utilizado como opção de preenchimento do campo somente no compartilhamento de NFS-e pelo municipio com o ADN NFS-e.",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 197,
+      "cells": [
+        "196",
+        "NFSe/infNFSe/DPS/infDPS/interm/",
+        "CAEPF",
+        "E",
+        "N",
+        "0-1",
+        "14",
+        "Número do Cadastro de Atividade Econômica da Pessoa Física (CAEPF).",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 198,
+      "cells": [
+        "197",
+        "NFSe/infNFSe/DPS/infDPS/interm/",
+        "IM",
+        "E",
+        "C",
+        "0-1",
+        "15",
+        "Número do indicador municipal do intermediário do serviço",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 199,
+      "cells": [
+        "198",
+        "NFSe/infNFSe/DPS/infDPS/interm/",
+        "xNome",
+        "E",
+        "C",
+        "0-1",
+        "150",
+        "Nome / Nomer Empresarial do intermediário",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 200,
+      "cells": [
+        "199",
+        "NFSe/infNFSe/DPS/infDPS/interm/",
+        "end",
+        "G",
+        "-",
+        "0-1",
+        "-",
+        "Grupo de informações do endereço do intermediário do serviço.",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 201,
+      "cells": [
+        "200",
+        "NFSe/infNFSe/DPS/infDPS/interm/end/",
+        "endNac",
+        "CG",
+        "-",
+        "1-1",
+        "-",
+        "Grupo de informações do endereço nacional.",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 202,
+      "cells": [
+        "201",
+        "NFSe/infNFSe/DPS/infDPS/interm/end/endNac/",
+        "cMun",
+        "E",
+        "N",
+        "1-1",
+        "7",
+        "Código do município do endereço do intermediário do serviço.\n(Tabela do IBGE)",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 203,
+      "cells": [
+        "202",
+        "NFSe/infNFSe/DPS/infDPS/interm/end/endNac/",
+        "CEP",
+        "E",
+        "N",
+        "1-1",
+        "8",
+        "Código numérico do Endereçamento Postal nacional (CEP) do endereço do intermediário do serviço.\n(Informar os zeros não significativos)",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 204,
+      "cells": [
+        "203",
+        "NFSe/infNFSe/DPS/infDPS/interm/end/",
+        "endExt",
+        "CG",
+        "-",
+        "1-1",
+        "-",
+        "Grupo de informações do endereço no exterior.",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 205,
+      "cells": [
+        "204",
         "NFSe/infNFSe/DPS/infDPS/interm/end/endExt/",
         "cPais",
         "E",
@@ -5832,9 +6568,9 @@
       ]
     },
     {
-      "r": 183,
+      "r": 206,
       "cells": [
-        "182",
+        "205",
         "NFSe/infNFSe/DPS/infDPS/interm/end/endExt/",
         "cEndPost",
         "E",
@@ -5864,9 +6600,9 @@
       ]
     },
     {
-      "r": 184,
+      "r": 207,
       "cells": [
-        "183",
+        "206",
         "NFSe/infNFSe/DPS/infDPS/interm/end/endExt/",
         "xCidade",
         "E",
@@ -5896,9 +6632,9 @@
       ]
     },
     {
-      "r": 185,
+      "r": 208,
       "cells": [
-        "184",
+        "207",
         "NFSe/infNFSe/DPS/infDPS/interm/end/endExt/",
         "xEstProvReg",
         "E",
@@ -5928,9 +6664,9 @@
       ]
     },
     {
-      "r": 186,
+      "r": 209,
       "cells": [
-        "185",
+        "208",
         "NFSe/infNFSe/DPS/infDPS/interm/end/",
         "xLgr",
         "E",
@@ -5960,9 +6696,9 @@
       ]
     },
     {
-      "r": 187,
+      "r": 210,
       "cells": [
-        "186",
+        "209",
         "NFSe/infNFSe/DPS/infDPS/interm/end/",
         "nro",
         "E",
@@ -5992,9 +6728,9 @@
       ]
     },
     {
-      "r": 188,
+      "r": 211,
       "cells": [
-        "187",
+        "210",
         "NFSe/infNFSe/DPS/infDPS/interm/end/",
         "xCpl",
         "E",
@@ -6024,9 +6760,9 @@
       ]
     },
     {
-      "r": 189,
+      "r": 212,
       "cells": [
-        "188",
+        "211",
         "NFSe/infNFSe/DPS/infDPS/interm/end/",
         "xBairro",
         "E",
@@ -6056,9 +6792,9 @@
       ]
     },
     {
-      "r": 190,
+      "r": 213,
       "cells": [
-        "189",
+        "212",
         "NFSe/infNFSe/DPS/infDPS/interm/",
         "fone",
         "E",
@@ -6088,9 +6824,9 @@
       ]
     },
     {
-      "r": 191,
+      "r": 214,
       "cells": [
-        "190",
+        "213",
         "NFSe/infNFSe/DPS/infDPS/interm/",
         "email",
         "E",
@@ -6120,9 +6856,9 @@
       ]
     },
     {
-      "r": 192,
+      "r": 215,
       "cells": [
-        "191",
+        "214",
         "NFSe/infNFSe/DPS/infDPS/",
         "serv",
         "G",
@@ -6152,9 +6888,9 @@
       ]
     },
     {
-      "r": 193,
+      "r": 216,
       "cells": [
-        "192",
+        "215",
         "NFSe/infNFSe/DPS/infDPS/serv/",
         "locPrest",
         "G",
@@ -6184,9 +6920,9 @@
       ]
     },
     {
-      "r": 194,
+      "r": 217,
       "cells": [
-        "193",
+        "216",
         "NFSe/infNFSe/DPS/infDPS/serv/locPrest/",
         "cLocPrestacao",
         "CE",
@@ -6216,9 +6952,9 @@
       ]
     },
     {
-      "r": 195,
+      "r": 218,
       "cells": [
-        "194",
+        "217",
         "NFSe/infNFSe/DPS/infDPS/serv/locPrest/",
         "cPaisPrestacao",
         "CE",
@@ -6248,9 +6984,9 @@
       ]
     },
     {
-      "r": 196,
+      "r": 219,
       "cells": [
-        "195",
+        "218",
         "NFSe/infNFSe/DPS/infDPS/serv/",
         "cServ",
         "G",
@@ -6280,9 +7016,9 @@
       ]
     },
     {
-      "r": 197,
+      "r": 220,
       "cells": [
-        "196",
+        "219",
         "NFSe/infNFSe/DPS/infDPS/serv/cServ/",
         "cTribNac",
         "E",
@@ -6312,9 +7048,9 @@
       ]
     },
     {
-      "r": 198,
+      "r": 221,
       "cells": [
-        "197",
+        "220",
         "NFSe/infNFSe/DPS/infDPS/serv/cServ/",
         "cTribMun",
         "E",
@@ -6344,9 +7080,9 @@
       ]
     },
     {
-      "r": 199,
+      "r": 222,
       "cells": [
-        "198",
+        "221",
         "NFSe/infNFSe/DPS/infDPS/serv/cServ/",
         "cNBS",
         "E",
@@ -6376,9 +7112,9 @@
       ]
     },
     {
-      "r": 200,
+      "r": 223,
       "cells": [
-        "199",
+        "222",
         "NFSe/infNFSe/DPS/infDPS/serv/cServ/",
         "cIntContrib",
         "E",
@@ -6408,9 +7144,9 @@
       ]
     },
     {
-      "r": 201,
+      "r": 224,
       "cells": [
-        "200",
+        "223",
         "NFSe/infNFSe/DPS/infDPS/serv/cServ/",
         "xDescServ",
         "E",
@@ -6440,9 +7176,9 @@
       ]
     },
     {
-      "r": 202,
+      "r": 225,
       "cells": [
-        "201",
+        "224",
         "NFSe/infNFSe/DPS/infDPS/serv/",
         "comExt",
         "G",
@@ -6472,17 +7208,17 @@
       ]
     },
     {
-      "r": 203,
+      "r": 226,
       "cells": [
-        "202",
+        "225",
         "NFSe/infNFSe/DPS/infDPS/serv/comExt/",
-        "mdPrestacao",
+        "codigoLocalFornecimento",
         "E",
         "N",
         "1-1",
         "1",
-        "Modo de Prestação:\n\n0 - Desconhecido (tipo não informado na nota de origem);\n1 - Transfronteiriço;\n2 - Consumo no Brasil;\n3 - Movimento Temporário de Pessoas Físicas;\n4 - Consumo no Exterior;",
-        "O valor 0 deve ser utilizado como opção de preenchimento do campo somente no compartilhamento de NFS-e pelo municipio com o ADN NFS-e.",
+        "Modo de Prestação:\n\n0 - Desconhecido (tipo não informado na nota de origem);\n1 - Transfronteiriço;\n2 - Consumo no Brasil;\n3 - Movimento Temporário de Pessoas Físicas;\n4 - Consumo no Exterior;\n5 - Consumo concomitante no território nacional e exterior;",
+        "O tipo \"0 - Desconhecido\" deve ser utilizado como opção de preenchimento do campo somente no compartilhamento de NFS-e pelo município com o ADN NFS-e.\n\nNo caso do tipo \"5 - Consumo concomitante no território nacional e exterior\":\n\nNa Importação: informar no campo vServ da DPS apenas a parcela consumida no país;\nNa Exportação: informar no campo vServ da DPS apenas a parcela exportada. Nesse caso, uma NFS-e regular deve ser emitida para a parcela consumida no país (não se enquadrando como exportação).",
         null,
         null,
         null,
@@ -6504,9 +7240,9 @@
       ]
     },
     {
-      "r": 204,
+      "r": 227,
       "cells": [
-        "203",
+        "226",
         "NFSe/infNFSe/DPS/infDPS/serv/comExt/",
         "vincPrest",
         "E",
@@ -6514,70 +7250,6 @@
         "1-1",
         "1",
         "Vínculo entre as partes no negócio:\n\n0 - Sem vínculo com o Tomador/Prestador\n1 - Controlada;\n2 - Controladora;\n3 - Coligada;\n4 - Matriz;\n5 - Filial ou sucursal;\n6 - Outro vínculo;\n9 - Desconhecido (tipo não informado na nota de origem);",
-        "Adicionar ao Hint do campo: O adquirente/ Prestador do serviço é pessoa considerada vinculada ao prestador/ adquirente, nos termos do art. 23 da Lei nº 9.430, de 1996",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 205,
-      "cells": [
-        "204",
-        "NFSe/infNFSe/DPS/infDPS/serv/comExt/",
-        "tpMoeda",
-        "E",
-        "N",
-        "1-1",
-        "3",
-        "Identifica a moeda da transação comercial.\nO usuário deve informar o código da moeda.",
-        "inclusão, no Emissor Público, da tabela de moedas do Banco Central do Brasil para seleção pelo emitente da NFS-e.\nNo Painel Nacional deverá haver função para atualização da tabela de Moedas.",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 206,
-      "cells": [
-        "205",
-        "NFSe/infNFSe/DPS/infDPS/serv/comExt/",
-        "vServMoeda",
-        "E",
-        "N",
-        "1-1",
-        "1-15V2",
-        "Valor do serviço prestado expresso em moeda estrangeira especificada em tpmoeda.",
         "-",
         null,
         null,
@@ -6600,9 +7272,105 @@
       ]
     },
     {
-      "r": 207,
+      "r": 228,
       "cells": [
-        "206",
+        "227",
+        "NFSe/infNFSe/DPS/infDPS/serv/comExt/",
+        "tpMoeda",
+        "E",
+        "N",
+        "1-1",
+        "3",
+        "Identifica a moeda da transação comercial.\nO usuário deve informar o código da moeda.",
+        "O código da moeda informado deve ser válido e estar vigente na data de competência da emissão da NFS-e, conforme tabela de moedas do Banco Central do Brasil.",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 229,
+      "cells": [
+        "228",
+        "NFSe/infNFSe/DPS/infDPS/serv/comExt/",
+        "nFatura",
+        "E",
+        "N",
+        "0-1",
+        "1-20",
+        "Número da identificação da fatura de serviços ou do documento que comprove a transação (DECRETO Nº 12.955, DE 29 DE ABRIL DE 2026, Art. 74 § 1º )",
+        "Preencher apenas quando exigido documento fiscal para acobertar a importação do serviço, nos termos do Art. 74, §1º, do Decreto nº 12.955/2026 (aguarda ato conjunto RFB/CGIBS que definirá o escopo exato da exigência).",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 230,
+      "cells": [
+        "229",
+        "NFSe/infNFSe/DPS/infDPS/serv/comExt/",
+        "vFatura",
+        "E",
+        "N",
+        "0-1",
+        "1-15V2",
+        "Valor total da fatura de serviços ou do documento que comprove a transação, expresso na moeda identificada em tpMoeda (DECRETO Nº 12.955, DE 29 DE ABRIL DE 2026, Art. 74, §1º).",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 231,
+      "cells": [
+        "230",
         "NFSe/infNFSe/DPS/infDPS/serv/comExt/",
         "mecAFComexP",
         "E",
@@ -6610,7 +7378,7 @@
         "1-1",
         "2",
         "Mecanismo de apoio/fomento ao Comércio Exterior utilizado pelo prestador do serviço:\n\n00 - Desconhecido (tipo não informado na nota de origem);\n01 - Nenhum;\n02 - ACC - Adiantamento sobre Contrato de Câmbio – Redução a Zero do IR e do IOF;\n03 - ACE – Adiantamento sobre Cambiais Entregues - Redução a Zero do IR e do IOF;\n04 - BNDES-Exim Pós-Embarque – Serviços;\n05 - BNDES-Exim Pré-Embarque - Serviços;\n06 - FGE - Fundo de Garantia à Exportação;\n07 - PROEX - EQUALIZAÇÃO\n08 - PROEX - Financiamento;",
-        "Campo disponível na nota do prestador.\n\nO valor 0 deve ser utilizado como opção de preenchimento do campo somente no compartilhamento de NFS-e pelo municipio com o ADN NFS-e.",
+        "Campo disponível na nota do prestador.\n\nO tipo \"0 - Desconhecido\" deve ser utilizado como opção de preenchimento do campo somente no compartilhamento de NFS-e pelo município com o ADN NFS-e.",
         null,
         null,
         null,
@@ -6632,17 +7400,17 @@
       ]
     },
     {
-      "r": 208,
+      "r": 232,
       "cells": [
-        "207",
+        "231",
         "NFSe/infNFSe/DPS/infDPS/serv/comExt/",
         "mecAFComexT",
         "E",
         "N",
         "1-1",
         "2",
-        "Mecanismo de apoio/fomento ao Comércio Exterior utilizado pelo tomador do serviço:\n\n00 - Desconhecido (tipo não informado na nota de origem);\n01 - Nenhum;\n02 - Adm. Pública e Repr. Internacional;\n03 - Alugueis e Arrend. Mercantil de maquinas, equip., embarc. e aeronaves;\n04 - Arrendamento Mercantil de aeronave para empresa de transporte aéreo público;\n05 - Comissão a agentes externos na exportação;\n06 - Despesas de armazenagem, mov. e transporte de carga no exterior;\n07 - Eventos FIFA (subsidiária);\n08 - Eventos FIFA;\n09 - Fretes, arrendamentos de embarcações ou aeronaves e outros;\n10 - Material Aeronáutico;\n11 - Promoção de Bens no Exterior;\n12 - Promoção de Dest. Turísticos Brasileiros;\n13 - Promoção do Brasil no Exterior;\n14 - Promoção Serviços no Exterior;\n15 - RECINE;\n16 - RECOPA;\n17 - Registro e Manutenção de marcas, patentes e cultivares;\n18 - REICOMP;\n19 - REIDI;\n20 - REPENEC;\n21 - REPES;\n22 - RETAERO;\n23 - RETID;\n24 - Royalties, Assistência Técnica, Científica e Assemelhados;\n25 - Serviços de avaliação da conformidade vinculados aos Acordos da OMC;\n26 - ZPE;",
-        "Campo disponível na nota do tomador.\n\nO valor 0 deve ser utilizado como opção de preenchimento do campo somente no compartilhamento de NFS-e pelo municipio com o ADN NFS-e.",
+        "Mecanismo de apoio/fomento ao Comércio Exterior utilizado pelo tomador do serviço:\n\n00 - Desconhecido (tipo não informado na nota de origem);\n01 - Nenhum;\n02 - Adm. Pública e Repr. Internacional;\n03 - Aluguéis e Arrend. Mercantil de maquinas, equip., embarc. e aeronaves;\n04 - Arrendamento Mercantil de aeronave para empresa de transporte aéreo público;\n05 - Comissão a agentes externos na exportação;\n06 - Despesas de armazenagem, mov. e transporte de carga no exterior;\n07 - Eventos FIFA (subsidiária);\n08 - Eventos FIFA;\n09 - Fretes, arrendamentos de embarcações ou aeronaves e outros;\n10 - Material Aeronáutico;\n11 - Promoção de Bens no Exterior;\n12 - Promoção de Dest. Turísticos Brasileiros;\n13 - Promoção do Brasil no Exterior;\n14 - Promoção Serviços no Exterior;\n15 - RECINE;\n16 - RECOPA;\n17 - Registro e Manutenção de marcas, patentes e cultivares;\n18 - REICOMP;\n19 - REIDI;\n20 - REPENEC;\n21 - REPES;\n22 - RETAERO;\n23 - RETID;\n24 - Royalties, Assistência Técnica, Científica e Assemelhados;\n25 - Serviços de avaliação da conformidade vinculados aos Acordos da OMC;\n26 - ZPE;",
+        "Campo disponível na nota do destdor.\n\nO valor 0 deve ser utilizado como opção de preenchimento do campo somente no compartilhamento de NFS-e pelo municipio com o ADN NFS-e.",
         null,
         null,
         null,
@@ -6664,16 +7432,16 @@
       ]
     },
     {
-      "r": 209,
+      "r": 233,
       "cells": [
-        "208",
+        "232",
         "NFSe/infNFSe/DPS/infDPS/serv/comExt/",
         "movTempBens",
         "E",
         "N",
         "1-1",
         "1",
-        "Vínculo da Operação à Movimentação Temporária de Bens:\n\n0 - Desconhecido (tipo não informado na nota de origem);\n1 - Não;\n2 - Vinculada - Declaração de Importação;\n3 - Vinculada - Declaração de Exportação;",
+        "Vínculo da Operação à Movimentação Temporária de Bens:\n\n0 - Desconhecido (tipo não informado na nota de origem);\n1 - Não;\n2 - Vinculada - Declaração Única de Importação;\n3 - Vinculada - Declaração Única de Exportação;",
         "O valor 0 deve ser utilizado como opção de preenchimento do campo somente no compartilhamento de NFS-e pelo municipio com o ADN NFS-e.",
         null,
         null,
@@ -6696,17 +7464,17 @@
       ]
     },
     {
-      "r": 210,
+      "r": 234,
       "cells": [
-        "209",
+        "233",
         "NFSe/infNFSe/DPS/infDPS/serv/comExt/",
-        "nDI",
+        "nDUIMP",
         "E",
         "C",
         "0-1",
-        "1-12",
-        "Número da Declaração de Importação (DI/DSI/DA/DRI-E) averbado.",
-        "-",
+        "15",
+        "Número da Declaração Única de Importação (DUIMP)",
+        "Este campo deve ser preenchido se for a prestação de serviço relacionado à cobrança do serviço de importação de um bem material.",
         null,
         null,
         null,
@@ -6728,17 +7496,17 @@
       ]
     },
     {
-      "r": 211,
+      "r": 235,
       "cells": [
-        "210",
+        "234",
         "NFSe/infNFSe/DPS/infDPS/serv/comExt/",
-        "nRE",
+        "nDUE",
         "E",
         "C",
         "0-1",
-        "12",
-        "Número do Registro de Exportação (RE) averbado.",
-        "-",
+        "14",
+        "Número da Declaração Única de Exportação (DU-E)",
+        "Este campo deve ser preenchido se for a prestação de serviço relacionado à cobrança do serviço de exportação de um bem material.",
         null,
         null,
         null,
@@ -6760,9 +7528,9 @@
       ]
     },
     {
-      "r": 212,
+      "r": 236,
       "cells": [
-        "211",
+        "235",
         "NFSe/infNFSe/DPS/infDPS/serv/comExt/",
         "mdic",
         "E",
@@ -6792,9 +7560,41 @@
       ]
     },
     {
-      "r": 213,
+      "r": 237,
       "cells": [
-        "212",
+        "236",
+        "NFSe/infNFSe/DPS/infDPS/serv/comExt/",
+        "nContCambio",
+        "E",
+        "N",
+        "0-1",
+        "1-20",
+        "Número da identificação do contrato de câmbio ou do documento que comprove o pagamento (Art. 74, § 1º, do DECRETO Nº 12.955, DE 29 DE ABRIL DE 2026, que Regulamenta a Contribuição Social sobre Bens e Serviços – CBS e dá outras providências.)",
+        "-",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 238,
+      "cells": [
+        "237",
         "NFSe/infNFSe/DPS/infDPS/serv",
         "obra",
         "G",
@@ -6824,9 +7624,9 @@
       ]
     },
     {
-      "r": 214,
+      "r": 239,
       "cells": [
-        "213",
+        "238",
         "NFSe/infNFSe/DPS/infDPS/serv/obra/",
         "inscImobFisc",
         "E",
@@ -6856,9 +7656,9 @@
       ]
     },
     {
-      "r": 215,
+      "r": 240,
       "cells": [
-        "214",
+        "239",
         "NFSe/infNFSe/DPS/infDPS/serv/obra/",
         "cObra",
         "CE",
@@ -6888,9 +7688,9 @@
       ]
     },
     {
-      "r": 216,
+      "r": 241,
       "cells": [
-        "215",
+        "240",
         "NFSe/infNFSe/DPS/infDPS/serv/obra/",
         "cCIB",
         "CE",
@@ -6920,9 +7720,9 @@
       ]
     },
     {
-      "r": 217,
+      "r": 242,
       "cells": [
-        "216",
+        "241",
         "NFSe/infNFSe/DPS/infDPS/serv/obra/",
         "end",
         "CG",
@@ -6952,9 +7752,9 @@
       ]
     },
     {
-      "r": 218,
+      "r": 243,
       "cells": [
-        "217",
+        "242",
         "NFSe/infNFSe/DPS/infDPS/serv/obra/end/",
         "CEP",
         "CE",
@@ -6984,9 +7784,9 @@
       ]
     },
     {
-      "r": 219,
+      "r": 244,
       "cells": [
-        "218",
+        "243",
         "NFSe/infNFSe/DPS/infDPS/serv/obra/end/",
         "endExt",
         "CG",
@@ -7016,9 +7816,9 @@
       ]
     },
     {
-      "r": 220,
+      "r": 245,
       "cells": [
-        "219",
+        "244",
         "NFSe/infNFSe/DPS/infDPS/serv/obra/end/endExt/",
         "cEndPost",
         "E",
@@ -7048,9 +7848,9 @@
       ]
     },
     {
-      "r": 221,
+      "r": 246,
       "cells": [
-        "220",
+        "245",
         "NFSe/infNFSe/DPS/infDPS/serv/obra/end/endExt/",
         "xCidade",
         "E",
@@ -7080,9 +7880,9 @@
       ]
     },
     {
-      "r": 222,
+      "r": 247,
       "cells": [
-        "221",
+        "246",
         "NFSe/infNFSe/DPS/infDPS/serv/obra/end/endExt/",
         "xEstProvReg",
         "E",
@@ -7112,9 +7912,9 @@
       ]
     },
     {
-      "r": 223,
+      "r": 248,
       "cells": [
-        "222",
+        "247",
         "NFSe/infNFSe/DPS/infDPS/serv/obra/end/",
         "xLgr",
         "E",
@@ -7144,9 +7944,9 @@
       ]
     },
     {
-      "r": 224,
+      "r": 249,
       "cells": [
-        "223",
+        "248",
         "NFSe/infNFSe/DPS/infDPS/serv/obra/end/",
         "nro",
         "E",
@@ -7176,9 +7976,9 @@
       ]
     },
     {
-      "r": 225,
+      "r": 250,
       "cells": [
-        "224",
+        "249",
         "NFSe/infNFSe/DPS/infDPS/serv/obra/end/",
         "xCpl",
         "E",
@@ -7208,9 +8008,9 @@
       ]
     },
     {
-      "r": 226,
+      "r": 251,
       "cells": [
-        "225",
+        "250",
         "NFSe/infNFSe/DPS/infDPS/serv/obra/end/",
         "xBairro",
         "E",
@@ -7240,9 +8040,9 @@
       ]
     },
     {
-      "r": 227,
+      "r": 252,
       "cells": [
-        "226",
+        "251",
         "NFSe/infNFSe/DPS/infDPS/serv/",
         "atvEvento",
         "G",
@@ -7272,9 +8072,9 @@
       ]
     },
     {
-      "r": 228,
+      "r": 253,
       "cells": [
-        "227",
+        "252",
         "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/",
         "xNome",
         "E",
@@ -7304,9 +8104,9 @@
       ]
     },
     {
-      "r": 229,
+      "r": 254,
       "cells": [
-        "228",
+        "253",
         "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/",
         "dtIni",
         "E",
@@ -7336,9 +8136,9 @@
       ]
     },
     {
-      "r": 230,
+      "r": 255,
       "cells": [
-        "229",
+        "254",
         "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/",
         "dtFim",
         "E",
@@ -7368,9 +8168,41 @@
       ]
     },
     {
-      "r": 231,
+      "r": 256,
       "cells": [
-        "230",
+        "255",
+        "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/",
+        "cMun",
+        "E",
+        "N",
+        "0-1",
+        "7",
+        "Código do município da localidade do evento.\n(Tabela do IBGE)",
+        "Essa informação só deve ser fornecida pelo emitente quando:\n\n1) Forem serviços dos subitens 12.13 e 17.10; e\n2) O local do evento for diverso do local da prestação do serviço.\n\nPara os demais casos, o local do evento será o próprio local da prestação do serviço e, portanto, esse campo não deverá ser informado.",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 257,
+      "cells": [
+        "256",
         "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/",
         "idAtvEvt",
         "CE",
@@ -7400,9 +8232,9 @@
       ]
     },
     {
-      "r": 232,
+      "r": 258,
       "cells": [
-        "231",
+        "257",
         "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/",
         "end",
         "CG",
@@ -7432,9 +8264,9 @@
       ]
     },
     {
-      "r": 233,
+      "r": 259,
       "cells": [
-        "232",
+        "258",
         "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/",
         "CEP",
         "CE",
@@ -7464,9 +8296,9 @@
       ]
     },
     {
-      "r": 234,
+      "r": 260,
       "cells": [
-        "233",
+        "259",
         "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/",
         "endExt",
         "CG",
@@ -7496,9 +8328,9 @@
       ]
     },
     {
-      "r": 235,
+      "r": 261,
       "cells": [
-        "234",
+        "260",
         "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/endExt/",
         "cEndPost",
         "E",
@@ -7528,9 +8360,9 @@
       ]
     },
     {
-      "r": 236,
+      "r": 262,
       "cells": [
-        "235",
+        "261",
         "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/endExt/",
         "xCidade",
         "E",
@@ -7560,9 +8392,9 @@
       ]
     },
     {
-      "r": 237,
+      "r": 263,
       "cells": [
-        "236",
+        "262",
         "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/endExt/",
         "xEstProvReg",
         "E",
@@ -7592,9 +8424,9 @@
       ]
     },
     {
-      "r": 238,
+      "r": 264,
       "cells": [
-        "237",
+        "263",
         "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/",
         "xLgr",
         "E",
@@ -7624,9 +8456,9 @@
       ]
     },
     {
-      "r": 239,
+      "r": 265,
       "cells": [
-        "238",
+        "264",
         "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/",
         "nro",
         "E",
@@ -7656,9 +8488,9 @@
       ]
     },
     {
-      "r": 240,
+      "r": 266,
       "cells": [
-        "239",
+        "265",
         "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/",
         "xCpl",
         "E",
@@ -7688,9 +8520,9 @@
       ]
     },
     {
-      "r": 241,
+      "r": 267,
       "cells": [
-        "240",
+        "266",
         "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/",
         "xBairro",
         "E",
@@ -7720,10 +8552,10 @@
       ]
     },
     {
-      "r": 242,
+      "r": 268,
       "cells": [
-        "241",
-        "NFSe/infNFSe/DPS/infDPS/serv",
+        "267",
+        "NFSe/infNFSe/DPS/infDPS/serv/",
         "infoCompl",
         "G",
         "-",
@@ -7752,9 +8584,9 @@
       ]
     },
     {
-      "r": 243,
+      "r": 269,
       "cells": [
-        "242",
+        "268",
         "NFSe/infNFSe/DPS/infDPS/serv/infoCompl/",
         "idDocTec",
         "E",
@@ -7784,16 +8616,16 @@
       ]
     },
     {
-      "r": 244,
+      "r": 270,
       "cells": [
-        "243",
+        "269",
         "NFSe/infNFSe/DPS/infDPS/serv/infoCompl/",
         "docRef",
         "E",
         "C",
         "0-1",
         "1-255",
-        "Chave da nota, número identificador da nota, número do contrato ou outro identificador de documento emitido pelo prestador de serviços, que subsidia a emissão dessa nota pelo tomador do serviço ou intermediário (preenchimento obrigatório caso a nota esteja sendo emitida pelo Tomador ou intermediário do serviço).",
+        "Chave da nota, número identificador da nota, número do contrato ou outro identificador de documento emitido pelo prestador de serviços, que subsidia a emissão dessa nota pelo destdor do serviço ou intermediário (preenchimento obrigatório caso a nota esteja sendo emitida pelo destdor ou intermediário do serviço).",
         null,
         null,
         null,
@@ -7816,16 +8648,16 @@
       ]
     },
     {
-      "r": 245,
+      "r": 271,
       "cells": [
-        "244",
+        "270",
         "NFSe/infNFSe/DPS/infDPS/serv/infoCompl/",
         "xPed",
         "E",
         "C",
         "0-1",
         "1-60",
-        "Número do pedido/ordem de compra/ordem de serviço/projeto que autorize a prestação do serviço em operações B2B - Informação de interesse do tomador do serviço para controle e gestão da Negociação.",
+        "Número do pedido/ordem de compra/ordem de serviço/projeto que autorize a prestação do serviço em operações B2B - Informação de interesse do destdor do serviço para controle e gestão da Negociação.",
         null,
         null,
         null,
@@ -7848,9 +8680,9 @@
       ]
     },
     {
-      "r": 246,
+      "r": 272,
       "cells": [
-        "245",
+        "271",
         "NFSe/infNFSe/DPS/infDPS/serv/infoCompl/",
         "gItemPed",
         "G",
@@ -7880,9 +8712,9 @@
       ]
     },
     {
-      "r": 247,
+      "r": 273,
       "cells": [
-        "246",
+        "272",
         "NFSe/infNFSe/DPS/infDPS/serv/infoCompl/gItemPed/",
         "xItemPed",
         "E",
@@ -7912,9 +8744,9 @@
       ]
     },
     {
-      "r": 248,
+      "r": 274,
       "cells": [
-        "247",
+        "273",
         "NFSe/infNFSe/DPS/infDPS/serv/infoCompl/",
         "xInfComp",
         "E",
@@ -7944,9 +8776,9 @@
       ]
     },
     {
-      "r": 249,
+      "r": 275,
       "cells": [
-        "248",
+        "274",
         "NFSe/infNFSe/DPS/infDPS/",
         "valores",
         "G",
@@ -7976,9 +8808,9 @@
       ]
     },
     {
-      "r": 250,
+      "r": 276,
       "cells": [
-        "249",
+        "275",
         "NFSe/infNFSe/DPS/infDPS/valores/",
         "vServPrest",
         "G",
@@ -8008,9 +8840,9 @@
       ]
     },
     {
-      "r": 251,
+      "r": 277,
       "cells": [
-        "250",
+        "276",
         "NFSe/infNFSe/DPS/infDPS/valores/vServPrest/",
         "vReceb",
         "E",
@@ -8040,16 +8872,16 @@
       ]
     },
     {
-      "r": 252,
+      "r": 278,
       "cells": [
-        "251",
+        "277",
         "NFSe/infNFSe/DPS/infDPS/valores/vServPrest/",
         "vServ",
         "E",
         "N",
         "1-1",
         "1-15V2",
-        "Valor monetário do serviço (R$).\n\n(Para os códigos de tributação nacional do subitem 99.03, vServ = pCopropriedade x vTotOper)",
+        "Valor monetário do serviço (R$).\n\nOBS1: Para os códigos de tributação nacional do subitem 99.03 (locações e equiparados), vServ = pCopropriedade x vTotOper\n\nOBS2: Para os códigos de tributação nacional do subitem 99.05 (condomínios), vServ = ∑ vCobranca.",
         "half even com tolerância de R$0,01",
         null,
         null,
@@ -8072,9 +8904,9 @@
       ]
     },
     {
-      "r": 253,
+      "r": 279,
       "cells": [
-        "252",
+        "278",
         "NFSe/infNFSe/DPS/infDPS/valores/",
         "vDescCondIncond",
         "G",
@@ -8104,16 +8936,16 @@
       ]
     },
     {
-      "r": 254,
+      "r": 280,
       "cells": [
-        "253",
+        "279",
         "NFSe/infNFSe/DPS/infDPS/valores/vDescCondIncond/",
         "vDescIncond",
         "E",
         "N",
         "0-1",
         "1-15V2",
-        "Valor monetário do desconto incondicionado (R$).\n\nPara os códigos de tributação nacional do subitem 99.03, vDescIncond = pCopropriedade x vDescIncondTot, obrigatoriamente.",
+        "Valor monetário do desconto incondicionado (R$).\n\nOBS1: Para os códigos de tributação nacional do subitem 99.03, vDescIncond = pCopropriedade x vDescIncondTot\n\nOBS2: Para os códigos de tributação nacional do subitem 99.05 (condomínios), vDescIncond = ∑ vDesconto do tipo (tpDesconto) 1 - Desconto Incondicionado.",
         "half even com tolerância de R$0,01",
         null,
         null,
@@ -8136,16 +8968,16 @@
       ]
     },
     {
-      "r": 255,
+      "r": 281,
       "cells": [
-        "254",
+        "280",
         "NFSe/infNFSe/DPS/infDPS/valores/vDescCondIncond/",
         "vDescCond",
         "E",
         "N",
         "0-1",
         "1-15V2",
-        "Valor monetário do desconto condicionado (R$).\n\nPara os códigos de tributação nacional do subitem 99.03, vDescCond = pCopropriedade x vDescCondTot, obrigatoriamente.",
+        "Valor monetário do desconto condicionado (R$).\n\nOBS1: Para os códigos de tributação nacional do subitem 99.03, vDescCond = pCopropriedade x vDescCondTot)\n\nOBS2: Para os códigos de tributação nacional do subitem 99.05 (condomínios), vDescCond = ∑ vDesconto do tipo (tpDesconto) 2 - Desconto Condicionado.",
         "half even com tolerância de R$0,01",
         null,
         null,
@@ -8168,9 +9000,9 @@
       ]
     },
     {
-      "r": 256,
+      "r": 282,
       "cells": [
-        "255",
+        "281",
         "NFSe/infNFSe/DPS/infDPS/valores/",
         "vAjusteBC",
         "G",
@@ -8200,9 +9032,9 @@
       ]
     },
     {
-      "r": 257,
+      "r": 283,
       "cells": [
-        "256",
+        "282",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/",
         "pAjusteBCISSQN",
         "CE",
@@ -8232,9 +9064,9 @@
       ]
     },
     {
-      "r": 258,
+      "r": 284,
       "cells": [
-        "257",
+        "283",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/",
         "vAjusteBCISSQN",
         "CE",
@@ -8264,9 +9096,9 @@
       ]
     },
     {
-      "r": 259,
+      "r": 285,
       "cells": [
-        "258",
+        "284",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/",
         "documentos",
         "G",
@@ -8296,9 +9128,9 @@
       ]
     },
     {
-      "r": 260,
+      "r": 286,
       "cells": [
-        "259",
+        "285",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/",
         "docAjusteBC",
         "G",
@@ -8328,9 +9160,9 @@
       ]
     },
     {
-      "r": 261,
+      "r": 287,
       "cells": [
-        "260",
+        "286",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/",
         "tpAjusteBC",
         "E",
@@ -8338,7 +9170,7 @@
         "1-1",
         "1-3",
         "Tipo de Ajuste de Base de Cálculo:\n\n2 – Materiais;\n5 – Repasse consorciado;\n6 – Repasse plano de saúde;\n7 – Serviços;\n8 – Subempreitada de mão de obra;\n9 - Profissional parceiro;\n99 – Outras deduções exclusivas do ISSQN;\n101 – Repasse de remuneração por intermediação de imóveis a demais corretores envolvidos na operação;\n102 – Repasse de valores a fornecedor relativo a fornecimento intermediado por agência de turismo;\n103 – Reembolso ou ressarcimento recebido por agência de propaganda e publicidade por valores pagos relativos a serviços de produção externa por conta e ordem de terceiro;\n104 – Reembolso ou ressarcimento recebido por agência de propaganda e publicidade por valores pagos relativos a serviços de mídia por conta e ordem de terceiro;\n105 – Glosa de Serviços de Saúde;\n199 – Outros reembolsos ou ressarcimentos recebidos por valores pagos relativos a operações por conta e ordem de terceiro;",
-        "Verificar a planilha AJUSTE_BC_REPERCUSSÃO com os tipos de ajuste e as respectivas repercussões nas bases de cálculo do ISSQN, do IBS/CBS e da Receita Bruta do Simples Nacional.\n\nOs tipos de ajuste a seguir, presentes anteriormente foram descontinuados na unificação em “vAjusteBC”, pelas seguintes razões:\n\n1 – Alimentação e bebidas/frigobar: nos serviços de hotéis e motéis, quando esses valores não integram o valor do serviço da diária ou hospedagem (base de cálculo do ISSQN), alguns Municípios permitiam sua inclusão junto com o valor do serviço propriamente dito, com “vServ” representando o valor total da operação (valor total recebido) para entrega do documento ao tomador, com sua respectiva dedução da base de cálculo do tributo municipal (ainda assim, evidentemente, era necessária a emissão dos documentos de fornecimento de mercadorias). Ocorre que essa inclusão, por conta do IBS e da CBS, não pode se dar na NFS-e, pois, afetariam a operacionalização do cálculo desses tributos para esses fornecimentos (repita-se: de alimentos e bebidas), já registrados em outros documentos fiscais eletrônicos de emissão desse mesmo fornecedor;\n\n3 - Produção Externa: para ter reflexo também no IBS e na CBS, esse tipo de operação deve ser registrado pelo valor de ajuste “103”, que melhor o descreve, logo, foi suprimido por estar redundante;\n\n4 - Reembolso de despesas: os tipos que possuem reflexo também no IBS e na CBS estão refletidos nos tipos ajuste “103”, “104” ou “199”, logo, foram suprimidos por estarem redundantes e melhor representados nesses outros tipos. Caso algum outro reembolso seja admitido pelo Município e não compreendido nos tipos acima descritos, deve-se utilizar, com autorização municipal e apenas com reflexo na base de cálculo do ISSQN, o tipo de ajuste “99”;",
+        "Verificar a planilha AJUSTE_BC_REPERCUSSÃO com os tipos de ajuste e as respectivas repercussões nas bases de cálculo do ISSQN, do IBS/CBS e da Receita Bruta do Simples Nacional.\n\nOs tipos de ajuste a seguir, presentes anteriormente foram descontinuados na unificação em “vAjusteBC”, pelas seguintes razões:\n\n1 – Alimentação e bebidas/frigobar: nos serviços de hotéis e motéis, quando esses valores não integram o valor do serviço da diária ou hospedagem (base de cálculo do ISSQN), alguns Municípios permitiam sua inclusão junto com o valor do serviço propriamente dito, com “vServ” representando o valor total da operação (valor total recebido) para entrega do documento ao destdor, com sua respectiva dedução da base de cálculo do tributo municipal (ainda assim, evidentemente, era necessária a emissão dos documentos de fornecimento de mercadorias). Ocorre que essa inclusão, por conta do IBS e da CBS, não pode se dar na NFS-e, pois, afetariam a operacionalização do cálculo desses tributos para esses fornecimentos (repita-se: de alimentos e bebidas), já registrados em outros documentos fiscais eletrônicos de emissão desse mesmo fornecedor;\n\n3 - Produção Externa: para ter reflexo também no IBS e na CBS, esse tipo de operação deve ser registrado pelo valor de ajuste “103”, que melhor o descreve, logo, foi suprimido por estar redundante;\n\n4 - Reembolso de despesas: os tipos que possuem reflexo também no IBS e na CBS estão refletidos nos tipos ajuste “103”, “104” ou “199”, logo, foram suprimidos por estarem redundantes e melhor representados nesses outros tipos. Caso algum outro reembolso seja admitido pelo Município e não compreendido nos tipos acima descritos, deve-se utilizar, com autorização municipal e apenas com reflexo na base de cálculo do ISSQN, o tipo de ajuste “99”;",
         null,
         null,
         null,
@@ -8360,9 +9192,9 @@
       ]
     },
     {
-      "r": 262,
+      "r": 288,
       "cells": [
-        "261",
+        "287",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/",
         "xTpAjusteBC",
         "E",
@@ -8392,9 +9224,9 @@
       ]
     },
     {
-      "r": 263,
+      "r": 289,
       "cells": [
-        "262",
+        "288",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/",
         "vTotDoc",
         "E",
@@ -8424,9 +9256,9 @@
       ]
     },
     {
-      "r": 264,
+      "r": 290,
       "cells": [
-        "263",
+        "289",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/",
         "vAjusteAplic",
         "E",
@@ -8456,9 +9288,9 @@
       ]
     },
     {
-      "r": 265,
+      "r": 291,
       "cells": [
-        "264",
+        "290",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/",
         "dtEmiDoc",
         "E",
@@ -8488,9 +9320,9 @@
       ]
     },
     {
-      "r": 266,
+      "r": 292,
       "cells": [
-        "265",
+        "291",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/",
         "dtCompDoc",
         "E",
@@ -8520,9 +9352,9 @@
       ]
     },
     {
-      "r": 267,
+      "r": 293,
       "cells": [
-        "266",
+        "292",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/",
         "dFeNacional",
         "CG",
@@ -8552,9 +9384,9 @@
       ]
     },
     {
-      "r": 268,
+      "r": 294,
       "cells": [
-        "267",
+        "293",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/dFeNacional/",
         "tipoChaveDFe",
         "E",
@@ -8584,9 +9416,9 @@
       ]
     },
     {
-      "r": 269,
+      "r": 295,
       "cells": [
-        "268",
+        "294",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/dFeNacional/",
         "xTipoChaveDFe",
         "E",
@@ -8616,9 +9448,9 @@
       ]
     },
     {
-      "r": 270,
+      "r": 296,
       "cells": [
-        "269",
+        "295",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/dFeNacional/",
         "chaveDFe",
         "E",
@@ -8648,9 +9480,9 @@
       ]
     },
     {
-      "r": 271,
+      "r": 297,
       "cells": [
-        "270",
+        "296",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/",
         "docFiscalOutro",
         "CG",
@@ -8680,9 +9512,9 @@
       ]
     },
     {
-      "r": 272,
+      "r": 298,
       "cells": [
-        "271",
+        "297",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/docFiscalOutro/",
         "cMunDocFiscal",
         "E",
@@ -8712,9 +9544,9 @@
       ]
     },
     {
-      "r": 273,
+      "r": 299,
       "cells": [
-        "272",
+        "298",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/docFiscalOutro/",
         "nDocFiscal",
         "E",
@@ -8744,9 +9576,9 @@
       ]
     },
     {
-      "r": 274,
+      "r": 300,
       "cells": [
-        "273",
+        "299",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/docFiscalOutro/",
         "xDocFiscal",
         "E",
@@ -8776,9 +9608,9 @@
       ]
     },
     {
-      "r": 275,
+      "r": 301,
       "cells": [
-        "274",
+        "300",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/",
         "docOutro",
         "CG",
@@ -8808,9 +9640,9 @@
       ]
     },
     {
-      "r": 276,
+      "r": 302,
       "cells": [
-        "275",
+        "301",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/docOutro/",
         "nDoc",
         "E",
@@ -8840,9 +9672,9 @@
       ]
     },
     {
-      "r": 277,
+      "r": 303,
       "cells": [
-        "276",
+        "302",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/docOutro/",
         "xDoc",
         "E",
@@ -8872,9 +9704,9 @@
       ]
     },
     {
-      "r": 278,
+      "r": 304,
       "cells": [
-        "277",
+        "303",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/",
         "fornec",
         "G",
@@ -8904,9 +9736,9 @@
       ]
     },
     {
-      "r": 279,
+      "r": 305,
       "cells": [
-        "278",
+        "304",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/",
         "CNPJ",
         "CE",
@@ -8936,9 +9768,9 @@
       ]
     },
     {
-      "r": 280,
+      "r": 306,
       "cells": [
-        "279",
+        "305",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/",
         "CPF",
         "CE",
@@ -8968,9 +9800,9 @@
       ]
     },
     {
-      "r": 281,
+      "r": 307,
       "cells": [
-        "280",
+        "306",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/",
         "NIF",
         "CE",
@@ -9000,9 +9832,9 @@
       ]
     },
     {
-      "r": 282,
+      "r": 308,
       "cells": [
-        "281",
+        "307",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/",
         "cNaoNIF",
         "CE",
@@ -9032,9 +9864,9 @@
       ]
     },
     {
-      "r": 283,
+      "r": 309,
       "cells": [
-        "282",
+        "308",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/",
         "xNome",
         "E",
@@ -9064,9 +9896,9 @@
       ]
     },
     {
-      "r": 284,
+      "r": 310,
       "cells": [
-        "283",
+        "309",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/",
         "end",
         "G",
@@ -9096,9 +9928,9 @@
       ]
     },
     {
-      "r": 285,
+      "r": 311,
       "cells": [
-        "284",
+        "310",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/end/",
         "endNac",
         "CG",
@@ -9128,9 +9960,9 @@
       ]
     },
     {
-      "r": 286,
+      "r": 312,
       "cells": [
-        "285",
+        "311",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/end/endNac/",
         "cMun",
         "E",
@@ -9160,9 +9992,9 @@
       ]
     },
     {
-      "r": 287,
+      "r": 313,
       "cells": [
-        "286",
+        "312",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/end/endNac/",
         "CEP",
         "E",
@@ -9192,9 +10024,9 @@
       ]
     },
     {
-      "r": 288,
+      "r": 314,
       "cells": [
-        "287",
+        "313",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/end/",
         "endExt",
         "CG",
@@ -9224,9 +10056,9 @@
       ]
     },
     {
-      "r": 289,
+      "r": 315,
       "cells": [
-        "288",
+        "314",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/end/endExt/",
         "cPais",
         "E",
@@ -9256,9 +10088,9 @@
       ]
     },
     {
-      "r": 290,
+      "r": 316,
       "cells": [
-        "289",
+        "315",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/end/endExt/",
         "cEndPost",
         "E",
@@ -9288,9 +10120,9 @@
       ]
     },
     {
-      "r": 291,
+      "r": 317,
       "cells": [
-        "290",
+        "316",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/end/endExt/",
         "xCidade",
         "E",
@@ -9320,9 +10152,9 @@
       ]
     },
     {
-      "r": 292,
+      "r": 318,
       "cells": [
-        "291",
+        "317",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/end/endExt/",
         "xEstProvReg",
         "E",
@@ -9352,9 +10184,9 @@
       ]
     },
     {
-      "r": 293,
+      "r": 319,
       "cells": [
-        "292",
+        "318",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/",
         "xLgr",
         "E",
@@ -9384,9 +10216,9 @@
       ]
     },
     {
-      "r": 294,
+      "r": 320,
       "cells": [
-        "293",
+        "319",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/",
         "nro",
         "E",
@@ -9416,9 +10248,9 @@
       ]
     },
     {
-      "r": 295,
+      "r": 321,
       "cells": [
-        "294",
+        "320",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/",
         "xCpl",
         "E",
@@ -9448,9 +10280,9 @@
       ]
     },
     {
-      "r": 296,
+      "r": 322,
       "cells": [
-        "295",
+        "321",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/",
         "xBairro",
         "E",
@@ -9480,9 +10312,9 @@
       ]
     },
     {
-      "r": 297,
+      "r": 323,
       "cells": [
-        "296",
+        "322",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/",
         "fone",
         "E",
@@ -9512,9 +10344,9 @@
       ]
     },
     {
-      "r": 298,
+      "r": 324,
       "cells": [
-        "297",
+        "323",
         "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/",
         "email",
         "E",
@@ -9544,9 +10376,41 @@
       ]
     },
     {
-      "r": 299,
+      "r": 325,
       "cells": [
-        "298",
+        "324",
+        "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/",
+        "vAjusteBCIBSCBSComExt",
+        "E",
+        "N",
+        "0-1",
+        "1-15V2",
+        "Valor monetário padrão para ajuste dos valores de base de cálculo do IBS/CBS nos casos de Comércio Exterior.",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "r": 326,
+      "cells": [
+        "325",
         "NFSe/infNFSe/DPS/infDPS/valores/",
         "trib",
         "G",
@@ -9576,9 +10440,9 @@
       ]
     },
     {
-      "r": 300,
+      "r": 327,
       "cells": [
-        "299",
+        "326",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/",
         "tribMun",
         "G",
@@ -9608,9 +10472,9 @@
       ]
     },
     {
-      "r": 301,
+      "r": 328,
       "cells": [
-        "300",
+        "327",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/",
         "tribISSQN",
         "E",
@@ -9640,9 +10504,9 @@
       ]
     },
     {
-      "r": 302,
+      "r": 329,
       "cells": [
-        "301",
+        "328",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/",
         "cPaisResult",
         "E",
@@ -9672,9 +10536,9 @@
       ]
     },
     {
-      "r": 303,
+      "r": 330,
       "cells": [
-        "302",
+        "329",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/",
         "tpImunidade",
         "E",
@@ -9704,9 +10568,9 @@
       ]
     },
     {
-      "r": 304,
+      "r": 331,
       "cells": [
-        "303",
+        "330",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/",
         "exigSusp",
         "G",
@@ -9736,9 +10600,9 @@
       ]
     },
     {
-      "r": 305,
+      "r": 332,
       "cells": [
-        "304",
+        "331",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/exigSusp/",
         "tpSusp",
         "E",
@@ -9768,9 +10632,9 @@
       ]
     },
     {
-      "r": 306,
+      "r": 333,
       "cells": [
-        "305",
+        "332",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/exigSusp/",
         "nProcesso",
         "E",
@@ -9800,9 +10664,9 @@
       ]
     },
     {
-      "r": 307,
+      "r": 334,
       "cells": [
-        "306",
+        "333",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/",
         "BM",
         "G",
@@ -9832,9 +10696,9 @@
       ]
     },
     {
-      "r": 308,
+      "r": 335,
       "cells": [
-        "307",
+        "334",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/BM/",
         "nBM",
         "E",
@@ -9864,9 +10728,9 @@
       ]
     },
     {
-      "r": 309,
+      "r": 336,
       "cells": [
-        "308",
+        "335",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/BM/",
         "vRedBCBM",
         "E",
@@ -9896,9 +10760,9 @@
       ]
     },
     {
-      "r": 310,
+      "r": 337,
       "cells": [
-        "309",
+        "336",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/BM/",
         "pRedBCBM",
         "E",
@@ -9928,16 +10792,16 @@
       ]
     },
     {
-      "r": 311,
+      "r": 338,
       "cells": [
-        "310",
+        "337",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/",
         "tpRetISSQN",
         "E",
         "N",
         "1-1",
         "1",
-        "Tipo de retencao do ISSQN:\n\n1 - Não Retido;\n2 - Retido pelo Tomador;\n3 - Retido pelo Intermediario;",
+        "Tipo de retencao do ISSQN:\n\n1 - Não Retido;\n2 - Retido pelo destdor;\n3 - Retido pelo Intermediario;",
         "-",
         null,
         null,
@@ -9960,9 +10824,9 @@
       ]
     },
     {
-      "r": 312,
+      "r": 339,
       "cells": [
-        "311",
+        "338",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/",
         "pAliq",
         "E",
@@ -9992,9 +10856,9 @@
       ]
     },
     {
-      "r": 313,
+      "r": 340,
       "cells": [
-        "312",
+        "339",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/",
         "tribFed",
         "G",
@@ -10024,9 +10888,9 @@
       ]
     },
     {
-      "r": 314,
+      "r": 341,
       "cells": [
-        "313",
+        "340",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/",
         "piscofins",
         "G",
@@ -10056,9 +10920,9 @@
       ]
     },
     {
-      "r": 315,
+      "r": 342,
       "cells": [
-        "314",
+        "341",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/",
         "CST",
         "E",
@@ -10088,9 +10952,9 @@
       ]
     },
     {
-      "r": 316,
+      "r": 343,
       "cells": [
-        "315",
+        "342",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/",
         "vBCPisCofins",
         "E",
@@ -10120,9 +10984,9 @@
       ]
     },
     {
-      "r": 317,
+      "r": 344,
       "cells": [
-        "316",
+        "343",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/",
         "pAliqPis",
         "E",
@@ -10152,9 +11016,9 @@
       ]
     },
     {
-      "r": 318,
+      "r": 345,
       "cells": [
-        "317",
+        "344",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/",
         "pAliqCofins",
         "E",
@@ -10184,9 +11048,9 @@
       ]
     },
     {
-      "r": 319,
+      "r": 346,
       "cells": [
-        "318",
+        "345",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/",
         "vPis",
         "E",
@@ -10216,9 +11080,9 @@
       ]
     },
     {
-      "r": 320,
+      "r": 347,
       "cells": [
-        "319",
+        "346",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/",
         "vCofins",
         "E",
@@ -10248,9 +11112,9 @@
       ]
     },
     {
-      "r": 321,
+      "r": 348,
       "cells": [
-        "320",
+        "347",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/",
         "tpRetPisCofins",
         "E",
@@ -10280,9 +11144,9 @@
       ]
     },
     {
-      "r": 322,
+      "r": 349,
       "cells": [
-        "321",
+        "348",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/",
         "vRetCP",
         "E",
@@ -10312,9 +11176,9 @@
       ]
     },
     {
-      "r": 323,
+      "r": 350,
       "cells": [
-        "322",
+        "349",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/",
         "vRetIRRF",
         "E",
@@ -10344,9 +11208,9 @@
       ]
     },
     {
-      "r": 324,
+      "r": 351,
       "cells": [
-        "323",
+        "350",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/",
         "vRetCSLL",
         "E",
@@ -10376,9 +11240,9 @@
       ]
     },
     {
-      "r": 325,
+      "r": 352,
       "cells": [
-        "324",
+        "351",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/",
         "totTrib",
         "G",
@@ -10408,9 +11272,9 @@
       ]
     },
     {
-      "r": 326,
+      "r": 353,
       "cells": [
-        "325",
+        "352",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/",
         "vTotTrib",
         "CG",
@@ -10440,9 +11304,9 @@
       ]
     },
     {
-      "r": 327,
+      "r": 354,
       "cells": [
-        "326",
+        "353",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/vTotTrib/",
         "vTotTribFed",
         "E",
@@ -10472,9 +11336,9 @@
       ]
     },
     {
-      "r": 328,
+      "r": 355,
       "cells": [
-        "327",
+        "354",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/vTotTrib/",
         "vTotTribEst",
         "E",
@@ -10504,9 +11368,9 @@
       ]
     },
     {
-      "r": 329,
+      "r": 356,
       "cells": [
-        "328",
+        "355",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/vTotTrib/",
         "vTotTribMun",
         "E",
@@ -10536,9 +11400,9 @@
       ]
     },
     {
-      "r": 330,
+      "r": 357,
       "cells": [
-        "329",
+        "356",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/",
         "pTotTrib",
         "CG",
@@ -10568,9 +11432,9 @@
       ]
     },
     {
-      "r": 331,
+      "r": 358,
       "cells": [
-        "330",
+        "357",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/pTotTrib/",
         "pTotTribFed",
         "E",
@@ -10600,9 +11464,9 @@
       ]
     },
     {
-      "r": 332,
+      "r": 359,
       "cells": [
-        "331",
+        "358",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/pTotTrib/",
         "pTotTribEst",
         "E",
@@ -10632,9 +11496,9 @@
       ]
     },
     {
-      "r": 333,
+      "r": 360,
       "cells": [
-        "332",
+        "359",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/pTotTrib/",
         "pTotTribMun",
         "E",
@@ -10664,9 +11528,9 @@
       ]
     },
     {
-      "r": 334,
+      "r": 361,
       "cells": [
-        "333",
+        "360",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/",
         "indTotTrib",
         "CE",
@@ -10696,9 +11560,9 @@
       ]
     },
     {
-      "r": 335,
+      "r": 362,
       "cells": [
-        "334",
+        "361",
         "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/",
         "pTotTribSN",
         "CE",
@@ -10728,9 +11592,9 @@
       ]
     },
     {
-      "r": 336,
+      "r": 363,
       "cells": [
-        "335",
+        "362",
         "NFSe/infNFSe/DPS/infDPS/",
         "IBSCBS",
         "G",
@@ -10760,9 +11624,9 @@
       ]
     },
     {
-      "r": 337,
+      "r": 364,
       "cells": [
-        "336",
+        "363",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/",
         "indFinal",
         "E",
@@ -10792,9 +11656,9 @@
       ]
     },
     {
-      "r": 338,
+      "r": 365,
       "cells": [
-        "337",
+        "364",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/",
         "cIndOp",
         "E",
@@ -10824,9 +11688,9 @@
       ]
     },
     {
-      "r": 339,
+      "r": 366,
       "cells": [
-        "338",
+        "365",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/",
         "tpOper",
         "E",
@@ -10856,9 +11720,9 @@
       ]
     },
     {
-      "r": 340,
+      "r": 367,
       "cells": [
-        "339",
+        "366",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/",
         "gRefNFSe",
         "G",
@@ -10888,9 +11752,9 @@
       ]
     },
     {
-      "r": 341,
+      "r": 368,
       "cells": [
-        "340",
+        "367",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/gRefNFSe/",
         "refNFSe",
         "E",
@@ -10920,9 +11784,9 @@
       ]
     },
     {
-      "r": 342,
+      "r": 369,
       "cells": [
-        "341",
+        "368",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/",
         "tpEnteGov",
         "E",
@@ -10952,713 +11816,9 @@
       ]
     },
     {
-      "r": 343,
+      "r": 370,
       "cells": [
-        "342",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/",
-        "indDest",
-        "E",
-        "N",
-        "1-1",
-        "1",
-        "A respeito do Destinatário dos serviços:\n\n0 – O destinatário é o próprio tomador/adquirente identificado na NFS-e (tomador=adquirente=destinatário);\n1 – O destinatário não é o próprio adquirente, podendo ser outra pessoa, física ou jurídica (ou equiparada), ou um estabelecimento diferente do indicado como tomador (tomador=adquirente≠destinatário);",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 344,
-      "cells": [
-        "343",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/",
-        "dest",
-        "G",
-        "-",
-        "0-1",
-        "-",
-        "Grupo de informações relativas ao Destinatário",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 345,
-      "cells": [
-        "344",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/",
-        "CNPJ",
-        "CE",
-        "C",
-        "1-1",
-        "14",
-        "Número Código da inscrição no Cadastro Nacional de Pessoa Jurídica (CNPJ) do destinatário de serviço",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 346,
-      "cells": [
-        "345",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/",
-        "CPF",
-        "CE",
-        "N",
-        "1-1",
-        "11",
-        "Número da inscrição no Cadastro Nacional de Pessoa Física (CPF) do destinatário do serviço",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 347,
-      "cells": [
-        "346",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/",
-        "NIF",
-        "CE",
-        "C",
-        "1-1",
-        "40",
-        "Número de identificação fiscal fornecido por órgão de administração tributária no exterior",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 348,
-      "cells": [
-        "347",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/",
-        "cNaoNIF",
-        "CE",
-        "N",
-        "1-1",
-        "1",
-        "Motivo para não informação do NIF:\n\n0 - Não informado na nota de origem;\n1 - Dispensado do NIF;\n2 - Não exigência do NIF;",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 349,
-      "cells": [
-        "348",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/",
-        "xNome",
-        "E",
-        "C",
-        "1-1",
-        "1-150",
-        "Nome / Nome Empresarial do destinatário",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 350,
-      "cells": [
-        "349",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/",
-        "end",
-        "G",
-        "-",
-        "0-1",
-        "-",
-        "Grupo de informações do endereço do destinatário do serviço.",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 351,
-      "cells": [
-        "350",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/",
-        "endNac",
-        "CG",
-        "-",
-        "1-1",
-        "-",
-        "Grupo de informações do endereço nacional.",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 352,
-      "cells": [
-        "351",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/endNac/",
-        "cMun",
-        "E",
-        "N",
-        "1-1",
-        "7",
-        "Código do município do endereço do destinatário do serviço.\n(Tabela do IBGE)",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 353,
-      "cells": [
-        "352",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/endNac/",
-        "CEP",
-        "E",
-        "N",
-        "1-1",
-        "8",
-        "Código numérico do Endereçamento Postal nacional (CEP) do endereço do destinatário do serviço.\n(Informar os zeros não significativos)",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 354,
-      "cells": [
-        "353",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/",
-        "endExt",
-        "CG",
-        "-",
-        "1-1",
-        "-",
-        "Grupo de informações do endereço no exterior.",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 355,
-      "cells": [
-        "354",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/endExt/",
-        "cPais",
-        "E",
-        "C",
-        "1-1",
-        "2",
-        "Código do país do endereço do destinatário do serviço.\n(Tabela de Países ISO)",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 356,
-      "cells": [
-        "355",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/endExt/",
-        "cEndPost",
-        "E",
-        "C",
-        "1-1",
-        "1-11",
-        "Código alfanumérico do Endereçamento Postal no exterior do destinatário do serviço.",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 357,
-      "cells": [
-        "356",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/endExt/",
-        "xCidade",
-        "E",
-        "C",
-        "1-1",
-        "1-60",
-        "Nome da cidade no exterior do destinatário do serviço.",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 358,
-      "cells": [
-        "357",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/endExt/",
-        "xEstProvReg",
-        "E",
-        "C",
-        "1-1",
-        "1-60",
-        "Estado, província ou região da cidade no exterior do destinatário do serviço.",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 359,
-      "cells": [
-        "358",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/",
-        "xLgr",
-        "E",
-        "C",
-        "1-1",
-        "1-255",
-        "Tipo e nome do logradouro do endereço do destinatário do serviço.",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 360,
-      "cells": [
-        "359",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/",
-        "nro",
-        "E",
-        "C",
-        "1-1",
-        "1-60",
-        "Número no logradouro do endereço do destinatário do serviço.",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 361,
-      "cells": [
-        "360",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/",
-        "xCpl",
-        "E",
-        "C",
-        "0-1",
-        "1-156",
-        "Complemento do endereço do destinatário do serviço.",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 362,
-      "cells": [
-        "361",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/",
-        "xBairro",
-        "E",
-        "C",
-        "1-1",
-        "1-60",
-        "Bairro do endereço do destinatário do serviço.",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 363,
-      "cells": [
-        "362",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/",
-        "fone",
-        "E",
-        "N",
-        "0-1",
-        "6-20",
-        "Número do telefone do destinatário.\n(Preencher com o Código DDD + número do telefone. Nas operações com exterior é permitido informar o código do país + código da localidade + número do telefone)",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 364,
-      "cells": [
-        "363",
-        "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/",
-        "email",
-        "E",
-        "C",
-        "0-1",
-        "1-80",
-        "E-mail do destinatário.",
-        "-",
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
-    },
-    {
-      "r": 365,
-      "cells": [
-        "364",
+        "369",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/",
         "imovel",
         "G",
@@ -11688,9 +11848,9 @@
       ]
     },
     {
-      "r": 366,
+      "r": 371,
       "cells": [
-        "365",
+        "370",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/",
         "cMun",
         "E",
@@ -11720,9 +11880,9 @@
       ]
     },
     {
-      "r": 367,
+      "r": 372,
       "cells": [
-        "366",
+        "371",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/",
         "gLocacao",
         "G",
@@ -11752,9 +11912,9 @@
       ]
     },
     {
-      "r": 368,
+      "r": 373,
       "cells": [
-        "367",
+        "372",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gLocacao/",
         "pCopropriedade",
         "E",
@@ -11784,9 +11944,9 @@
       ]
     },
     {
-      "r": 369,
+      "r": 374,
       "cells": [
-        "368",
+        "373",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gLocacao/",
         "vTotOper",
         "E",
@@ -11816,9 +11976,9 @@
       ]
     },
     {
-      "r": 370,
+      "r": 375,
       "cells": [
-        "369",
+        "374",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gLocacao/",
         "vDescIncondTot",
         "E",
@@ -11848,9 +12008,9 @@
       ]
     },
     {
-      "r": 371,
+      "r": 376,
       "cells": [
-        "370",
+        "375",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gLocacao/",
         "vDescCondTot",
         "E",
@@ -11880,9 +12040,9 @@
       ]
     },
     {
-      "r": 372,
+      "r": 377,
       "cells": [
-        "371",
+        "376",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gLocacao/",
         "dVencOrig",
         "E",
@@ -11912,9 +12072,9 @@
       ]
     },
     {
-      "r": 373,
+      "r": 378,
       "cells": [
-        "372",
+        "377",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/",
         "gUnidImob",
         "G",
@@ -11944,9 +12104,9 @@
       ]
     },
     {
-      "r": 374,
+      "r": 379,
       "cells": [
-        "373",
+        "378",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/",
         "inscImobFisc",
         "E",
@@ -11976,9 +12136,9 @@
       ]
     },
     {
-      "r": 375,
+      "r": 380,
       "cells": [
-        "374",
+        "379",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/",
         "cCIB",
         "CE",
@@ -12008,9 +12168,9 @@
       ]
     },
     {
-      "r": 376,
+      "r": 381,
       "cells": [
-        "375",
+        "380",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/",
         "end",
         "CG",
@@ -12040,9 +12200,9 @@
       ]
     },
     {
-      "r": 377,
+      "r": 382,
       "cells": [
-        "376",
+        "381",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/end/",
         "CEP",
         "E",
@@ -12072,9 +12232,9 @@
       ]
     },
     {
-      "r": 378,
+      "r": 383,
       "cells": [
-        "377",
+        "382",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/end",
         "xLgr",
         "E",
@@ -12104,9 +12264,9 @@
       ]
     },
     {
-      "r": 379,
+      "r": 384,
       "cells": [
-        "378",
+        "383",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/end",
         "nro",
         "E",
@@ -12136,9 +12296,9 @@
       ]
     },
     {
-      "r": 380,
+      "r": 385,
       "cells": [
-        "379",
+        "384",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/end",
         "xCpl",
         "E",
@@ -12168,9 +12328,9 @@
       ]
     },
     {
-      "r": 381,
+      "r": 386,
       "cells": [
-        "380",
+        "385",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/end",
         "xBairro",
         "E",
@@ -12200,9 +12360,9 @@
       ]
     },
     {
-      "r": 382,
+      "r": 387,
       "cells": [
-        "381",
+        "386",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/",
         "gAjusteBCLocImoveis",
         "G",
@@ -12232,9 +12392,9 @@
       ]
     },
     {
-      "r": 383,
+      "r": 388,
       "cells": [
-        "382",
+        "387",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/gAjusteBCLocImoveis/",
         "tpAjusteBCLocImoveis",
         "E",
@@ -12264,9 +12424,9 @@
       ]
     },
     {
-      "r": 384,
+      "r": 389,
       "cells": [
-        "383",
+        "388",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/gAjusteBCLocImoveis/",
         "xTpAjusteBCLocImoveis",
         "E",
@@ -12296,9 +12456,9 @@
       ]
     },
     {
-      "r": 385,
+      "r": 390,
       "cells": [
-        "384",
+        "389",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/gAjusteBCLocImoveis/",
         "vAjusteBCLocImoveis",
         "E",
@@ -12328,9 +12488,9 @@
       ]
     },
     {
-      "r": 386,
+      "r": 391,
       "cells": [
-        "385",
+        "390",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/",
         "bensMoveis",
         "G",
@@ -12360,9 +12520,9 @@
       ]
     },
     {
-      "r": 387,
+      "r": 392,
       "cells": [
-        "386",
+        "391",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/bensMoveis/",
         "cNCMBemMovel",
         "E",
@@ -12392,9 +12552,9 @@
       ]
     },
     {
-      "r": 388,
+      "r": 393,
       "cells": [
-        "387",
+        "392",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/bensMoveis/",
         "xNCMBemMovel",
         "E",
@@ -12424,9 +12584,9 @@
       ]
     },
     {
-      "r": 389,
+      "r": 394,
       "cells": [
-        "388",
+        "393",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/bensMoveis/",
         "qtdNCMBemMovel",
         "E",
@@ -12456,9 +12616,9 @@
       ]
     },
     {
-      "r": 390,
+      "r": 395,
       "cells": [
-        "389",
+        "394",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/",
         "valores",
         "G",
@@ -12488,9 +12648,9 @@
       ]
     },
     {
-      "r": 391,
+      "r": 396,
       "cells": [
-        "390",
+        "395",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/",
         "trib",
         "G",
@@ -12498,7 +12658,7 @@
         "1-1",
         "-",
         "Grupo de informações relacionados aos tributos IBS e CBS",
-        null,
+        "-",
         null,
         null,
         null,
@@ -12520,9 +12680,9 @@
       ]
     },
     {
-      "r": 392,
+      "r": 397,
       "cells": [
-        "391",
+        "396",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/",
         "CST",
         "E",
@@ -12552,9 +12712,9 @@
       ]
     },
     {
-      "r": 393,
+      "r": 398,
       "cells": [
-        "392",
+        "397",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/",
         "cClassTrib",
         "E",
@@ -12584,9 +12744,9 @@
       ]
     },
     {
-      "r": 394,
+      "r": 399,
       "cells": [
-        "393",
+        "398",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/",
         "gIBSCBS",
         "G",
@@ -12616,9 +12776,9 @@
       ]
     },
     {
-      "r": 395,
+      "r": 400,
       "cells": [
-        "394",
+        "399",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/",
         "cCredPres",
         "E",
@@ -12648,9 +12808,9 @@
       ]
     },
     {
-      "r": 396,
+      "r": 401,
       "cells": [
-        "395",
+        "400",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/",
         "gTribRegular",
         "G",
@@ -12680,9 +12840,9 @@
       ]
     },
     {
-      "r": 397,
+      "r": 402,
       "cells": [
-        "396",
+        "401",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gTribRegular/",
         "CSTReg",
         "E",
@@ -12712,9 +12872,9 @@
       ]
     },
     {
-      "r": 398,
+      "r": 403,
       "cells": [
-        "397",
+        "402",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gTribRegular/",
         "cClassTribReg",
         "E",
@@ -12744,9 +12904,9 @@
       ]
     },
     {
-      "r": 399,
+      "r": 404,
       "cells": [
-        "398",
+        "403",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/",
         "gDif",
         "G",
@@ -12776,9 +12936,9 @@
       ]
     },
     {
-      "r": 400,
+      "r": 405,
       "cells": [
-        "399",
+        "404",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gDif/",
         "pDifUF",
         "E",
@@ -12808,9 +12968,9 @@
       ]
     },
     {
-      "r": 401,
+      "r": 406,
       "cells": [
-        "400",
+        "405",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gDif/",
         "pDifMun",
         "E",
@@ -12840,9 +13000,9 @@
       ]
     },
     {
-      "r": 402,
+      "r": 407,
       "cells": [
-        "401",
+        "406",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gDif/",
         "pDifCBS",
         "E",
@@ -12872,9 +13032,9 @@
       ]
     },
     {
-      "r": 403,
+      "r": 408,
       "cells": [
-        "402",
+        "407",
         "NFSe/infNFSe/DPS/infDPS/",
         "Signature",
         "G",
@@ -12904,9 +13064,9 @@
       ]
     },
     {
-      "r": 404,
+      "r": 409,
       "cells": [
-        "403",
+        "408",
         "NFSe/",
         "Signature",
         "G",

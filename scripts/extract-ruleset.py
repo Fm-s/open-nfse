@@ -27,8 +27,8 @@ from openpyxl.utils import column_index_from_string
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OFICIAL = os.path.join(ROOT, ".superpowers/oficial")
 
-# per-layout source/output table. nt004 = producao atual; nt009 = NT 009 release 1
-# (Producao Restrita, bundle 20261020).
+# per-layout source/output table. nt004 = producao atual; nt009 = NT 009 release 2
+# (Producao Restrita, Anexo I 20261124; o Anexo II segue 20261020).
 LAYOUTS = {
     "nt004": {
         "doc": os.path.join(OFICIAL, "documentacao-atual"),
@@ -40,6 +40,7 @@ LAYOUTS = {
             "leiaute_dps": "LEIAUTE DPS_NFS-e ",
             "rn_dps": "RN DPS_NFS-e",
             "recep_dps": "RN_RECEPCAO_DPS",
+            "mun_incid": "MUN.INCID_INFO.SERV.",
         },
         # RN columns: (sefin exec, sefin decisao, adn exec, adn decisao, obs)
         "rn_dps_cols": (11, 12, 13, 14, 15),
@@ -58,13 +59,15 @@ LAYOUTS = {
     "nt009": {
         "doc": os.path.join(OFICIAL, "producao-restrita"),
         "out": os.path.join(ROOT, "specs/ruleset/nt009"),
-        "a1": "anexo_i-sefin_adn-dps_nfse-snnfse_prodrest-v1-01-20261020.xlsx",
+        "a1": "anexo_i-sefin_adn-dps_nfse-snnfse_prodrest-v1-01-20261124.xlsx",
         "a2": "anexo_ii-sefin_adn-pedregevt_evt-snnfse_prodrest-v1-01-20261020.xlsx",
         "ac": "anexo_c-indop_ibscbs-snnfse-prodrest-v1-01-20260122.xlsx",
         "sheets": {
             "leiaute_dps": "LEIAUTE DPS_NFS-e 1.01",
             "rn_dps": "RN DPS_NFS-e 1.01",
             "recep_dps": "RN_RECEP_DPS",
+            # renomeada no Anexo I 20261124 (era "MUN.INCID_INFO.SERV.")
+            "mun_incid": "MUN.INCID_INFO.SERV_ISSQN",
         },
         # nt009 Anexo I RN has two SEFIN triplets (prestador / tomador / decisao 102)
         # with identical headers: K-M (all three hidden in the sheet — superseded) and
@@ -83,6 +86,8 @@ LAYOUTS = {
         # sheets new in nt009, dumped raw only (no clean sidecar)
         "extra_raw": [
             ("A1", "AJUSTE_BC_REPERCUSSÃO", "anexoI.ajuste-bc-repercussao"),
+            # tabela cIndOp do Anexo VII v1.03.00 (localidade de incidência do IBS/CBS)
+            ("A1", "CÓDIGO_INDICADOR_OPERAÇÃO_IBS", "anexoI.codigo-indicador-operacao-ibs"),
             ("A2", "RN_RECEP_PED.REG.EVENTO", "anexoII.rn-recep-ped-reg-evento"),
         ],
     },
@@ -507,7 +512,7 @@ def main():
         (A1, SH["leiaute_dps"], "anexoI.leiaute-dps-nfse"),
         (A1, SH["rn_dps"], "anexoI.rn-dps-nfse"),
         (A1, SH["recep_dps"], "anexoI.rn-recepcao-dps"),
-        (A1, "MUN.INCID_INFO.SERV.", "anexoI.mun-incid-info-serv"),
+        (A1, SH["mun_incid"], "anexoI.mun-incid-info-serv"),
         (A1, "EXPORTACAO_EMISSÃO_NFS-e", "anexoI.exportacao-emissao"),
         (A2, "TIPO EVENTOS DE NFSe", "anexoII.tipo-eventos"),
         (A2, "LEIAUTE EVENTO_PED.REG.EVENTO", "anexoII.leiaute-evento"),

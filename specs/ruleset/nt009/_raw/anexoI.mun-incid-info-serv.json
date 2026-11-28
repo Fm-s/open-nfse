@@ -1,6 +1,6 @@
 {
-  "source": "anexo_i-sefin_adn-dps_nfse-snnfse_prodrest-v1-01-20261020.xlsx",
-  "sheet": "MUN.INCID_INFO.SERV.",
+  "source": "anexo_i-sefin_adn-dps_nfse-snnfse_prodrest-v1-01-20261124.xlsx",
+  "sheet": "MUN.INCID_INFO.SERV_ISSQN",
   "dims": {
     "rows": 341,
     "cols": 8
@@ -3602,7 +3602,7 @@
         "Fornecimento de mão-de-obra, mesmo em caráter temporário, inclusive de empregados ou trabalhadores, avulsos ou temporários, contratados pelo prestador de serviço.",
         "-",
         "-",
-        "X",
+        "I",
         "X",
         "-",
         "X"
