@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **`idDps` de `NfseEmitResult` e de `UnreadableAuthorizedNfseError` passa a ser o `infDPS.Id` da DPS enviada.** No `POST /nfse` a SEFIN devolve no campo `idDps` do corpo o Id da **NFS-e** (`NFS` + chave, 53 chars), e a lib repassava esse valor; quem o persistia para reconciliar via `GET /dps/{id}` gravava um Id que não é de DPS. `emitDpsPronta`, `emitDpsProntaSeguro`, `emitir` e o replay (`replayEmission`, que ganhou o parâmetro opcional `idDps`) usam o Id da DPS que já conhecem; o campo do corpo só vale quando nenhum é informado. ([#2](https://github.com/Fm-s/open-nfse/issues/2))
+
 ## [0.12.0-rc.2] — 2026-11-27
 
 Release candidate (dist-tag `next`). O layout `nt009` passa a seguir o **release 2 da NT 009/2026** — bundle `esquemas-xsd-producao-restrita-20261124` e Anexo I `v1-01-20261124`, em Produção Restrita desde 24/11/2026. A produção da NT 009 foi adiada de 01/12 para **07/12/2026** (cronograma do CGNFS-e de 25/11/2026). O `nt004` não muda de comportamento; só três tipos e um enum dele foram renomeados. Uma DPS `nt009` gerada pela `rc.1` é rejeitada pelo XSD deste bundle (falta o `indDest` na raiz) — veja o [guia de migração](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/migracao-0.12.md).

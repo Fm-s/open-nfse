@@ -24,7 +24,13 @@ import { createInMemoryRetryStore } from '../retry/store.js';
 import { defaultIsTransient } from '../retry/transient.js';
 import { dpsNt009Completa } from './__fixtures__/dps-nt009.js';
 import type { DPS, DpsNt004, InfDPSNt004 } from './domain.js';
-import { embeddedDpsMatches, emitDpsPronta, emitDpsProntaSeguro, emitMany } from './emit.js';
+import {
+  embeddedDpsMatches,
+  emitDpsPronta,
+  emitDpsProntaSeguro,
+  emitMany,
+  replayEmission,
+} from './emit.js';
 import { validateDpsXml } from './validate-xml.js';
 
 const SAMPLE_PATH = join(
@@ -696,6 +702,26 @@ describe('emissão — NFS-e autorizada com resposta ilegível', () => {
     expect(e.alertas).toEqual([{ codigo: 'A001', descricao: 'Alerta' }]);
     expect(e.cause).toBeInstanceOf(InvalidXmlError);
     expect(e.message).toContain(CHAVE_SAMPLE);
+  });
+
+  // A SEFIN devolve no campo `idDps` do corpo o Id da NFS-e ("NFS" + chave), não o da DPS.
+  it('emitDpsPronta: idDps do resultado é o Id da DPS enviada, não o "NFS…" do corpo da SEFIN', async () => {
+    replyPost(successBody(SAMPLE_XML, `NFS${CHAVE_SAMPLE}`));
+    const result = await emitDpsPronta(httpClient, cert, minimalDps());
+    expect(result.idDps).toBe(minimalDps().infDPS.Id);
+  });
+
+  it('emitDpsPronta: resposta ilegível também carrega o Id da DPS enviada, não o "NFS…" do corpo', async () => {
+    replyPost(successBody(SAMPLE_XML_ILEGIVEL, `NFS${CHAVE_SAMPLE}`));
+    const err = await emitDpsPronta(httpClient, cert, minimalDps()).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(UnreadableAuthorizedNfseError);
+    expect((err as UnreadableAuthorizedNfseError).idDps).toBe(minimalDps().infDPS.Id);
+  });
+
+  it('replayEmission: com o Id da DPS pendente, ignora o "NFS…" do corpo da SEFIN', async () => {
+    replyPost(successBody(SAMPLE_XML, `NFS${CHAVE_SAMPLE}`));
+    const result = await replayEmission(httpClient, '<DPS/>', undefined, minimalDps().infDPS.Id);
+    expect(result.idDps).toBe(minimalDps().infDPS.Id);
   });
 
   it('emitDpsPronta: NFS-e retornada de outro layout que a DPS enviada → UnreadableAuthorizedNfseError (cause LayoutMismatchError)', async () => {

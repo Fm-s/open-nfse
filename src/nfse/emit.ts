@@ -177,7 +177,9 @@ export async function emitDpsPronta<L extends Layout = Layout>(
     { acceptedStatuses: [400] },
   );
 
-  return toEmitResult(successBodyOrThrow(body), dps.layout as L, logger);
+  return toEmitResult(successBodyOrThrow(body), dps.layout as L, logger, {
+    idDps: dps.infDPS.Id,
+  });
 }
 
 /**
@@ -262,7 +264,10 @@ export async function emitDpsProntaSeguro<L extends Layout = Layout>(
     }
     throw error;
   }
-  return { status: 'ok', nfse: toEmitResult(success, dps.layout as L, deps.logger) };
+  return {
+    status: 'ok',
+    nfse: toEmitResult(success, dps.layout as L, deps.logger, { idDps: dps.infDPS.Id }),
+  };
 }
 
 function isSuccessBody(body: SefinPostBody): body is SefinPostSuccessBody {
@@ -328,16 +333,20 @@ function successBodyOrThrow(body: SefinPostBody | null | undefined): SefinPostSu
  * com `chaveAcesso`/`idDps`/`xmlNfse`, para o caller nunca tratar uma nota
  * existente como emissão falha. `expectedLayout` omitido (replay: o store pode
  * ter pendentes de outro layout) devolve a união.
+ *
+ * `options.idDps` é o `infDPS.Id` da DPS enviada e tem precedência sobre o
+ * `idDps` do corpo: no `POST /nfse` a SEFIN devolve nesse campo o Id da NFS-e
+ * (`NFS` + chave), não o da DPS.
  */
 function toEmitResult<L extends Layout>(
   body: SefinPostSuccessBody,
   expectedLayout: L | undefined,
   logger: Logger | undefined,
-  options?: { readonly logUnreadable?: boolean },
+  options?: { readonly logUnreadable?: boolean; readonly idDps?: string },
 ): NfseEmitResult<L> {
   const meta = {
     chaveAcesso: body.chaveAcesso,
-    idDps: body.idDps,
+    idDps: options?.idDps ?? body.idDps,
     alertas: (body.alertas ?? []).flatMap(normalizeAlerta),
     tipoAmbiente: body.tipoAmbiente === 1 ? TipoAmbiente.Producao : TipoAmbiente.Homologacao,
     versaoAplicativo: body.versaoAplicativo,
@@ -726,7 +735,10 @@ export async function emitSeguro<L extends Layout>(
     }
     throw error;
   }
-  return { status: 'ok', nfse: toEmitResult(success, deps.layout, deps.logger) };
+  return {
+    status: 'ok',
+    nfse: toEmitResult(success, deps.layout, deps.logger, { idDps: dpsReal.infDPS.Id }),
+  };
 }
 
 /**
@@ -735,12 +747,14 @@ export async function emitSeguro<L extends Layout>(
  * (E0014 — série/número já existe), não como sucesso: quem decide é o
  * `replayPendingEvents`, que reconcilia via `GET /dps/{id}` +
  * `fetchEmissionByDpsStatus`. Resposta 201 ilegível →
- * `UnreadableAuthorizedNfseError`.
+ * `UnreadableAuthorizedNfseError`. `idDps` (o `infDPS.Id` do pendente) é o
+ * que sai no resultado; sem ele, vale o campo do corpo da SEFIN.
  */
 export async function replayEmission(
   httpClient: HttpClient,
   xmlSignedDps: string,
   logger?: Logger,
+  idDps?: string,
 ): Promise<NfseEmitResult> {
   const dpsXmlGZipB64 = gzipBase64Encode(xmlSignedDps);
   const body = await httpClient.post<SefinPostBody | undefined>(
@@ -748,7 +762,7 @@ export async function replayEmission(
     { dpsXmlGZipB64 },
     { acceptedStatuses: [400] },
   );
-  return toEmitResult<Layout>(successBodyOrThrow(body), undefined, logger);
+  return toEmitResult<Layout>(successBodyOrThrow(body), undefined, logger, idDps ? { idDps } : {});
 }
 
 interface SefinNfseGetBody {
