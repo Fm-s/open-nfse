@@ -106,7 +106,7 @@ const xmlBuilder = new XMLBuilder({
  * DPS branch. Element order and namespace declarations follow RTC v1.01 of the
  * DPS's `layout` (`schemas/1.01/` for `'nt004'`, `schemas/1.01-nt009/` for
  * `'nt009'`). The `layout` field itself is never serialized — both layouts
- * emit `versao="1.01"`.
+ * emit the `versao` of `VERSAO_DO_LAYOUT` (carried in `dps.versao`).
  */
 export function buildDpsXml(dps: DPS, options?: BuildDpsXmlOptions): string {
   // Layout desconhecido → InvalidLayoutError; campo do outro layout →

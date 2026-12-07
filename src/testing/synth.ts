@@ -21,6 +21,7 @@ import {
   TipoTribISSQN,
 } from '../nfse/enums.js';
 import { unknownLayout } from '../nfse/layout.js';
+import { VERSAO_DO_LAYOUT } from '../nfse/layout-ids.js';
 
 /**
  * Chave de acesso sintética de 50 posições. Deterministicamente única por sequential.
@@ -69,7 +70,7 @@ export function synthNfse(dps: DPS, chaveAcesso: string, _ambiente: TipoAmbiente
     case 'nt004':
       return {
         layout: 'nt004',
-        versao: '1.01',
+        versao: VERSAO_DO_LAYOUT.nt004,
         infNFSe: {
           ...synthInfNFSeComum(dps, chaveAcesso),
           valores: synthValoresNt004(dps),
@@ -81,7 +82,7 @@ export function synthNfse(dps: DPS, chaveAcesso: string, _ambiente: TipoAmbiente
       const valores = synthValoresNt009(dps);
       return {
         layout: 'nt009',
-        versao: '1.01',
+        versao: VERSAO_DO_LAYOUT.nt009,
         infNFSe: {
           ...synthInfNFSeComum(dps, chaveAcesso),
           valores,
