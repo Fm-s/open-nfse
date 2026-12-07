@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import forge from 'node-forge';
 import { MockAgent } from 'undici';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Ambiente, endpointsDoLayout, TipoAmbiente } from './ambiente.js';
+import { Ambiente, TipoAmbiente } from './ambiente.js';
 import type { CepInfo, CepValidator } from './cep/types.js';
 import type { CertificateProvider } from './certificate/types.js';
 import { ClientClosedError, NfseClient, type NfseClientConfig } from './client.js';
@@ -133,11 +133,11 @@ describe('NfseClient', () => {
       chaveAcesso: CHAVE,
       nfseXmlGZipB64: gzipBase64Encode(XML_SAMPLE),
     };
-    // nt009 sem override: Sefin do layout no ambiente (LAYOUT_ENDPOINTS).
-    const sefinNt009 = new URL(endpointsDoLayout(Ambiente.Producao, 'nt009').sefin);
+    // nt009 sem override: URLs 1.02 pendentes → Sefin atual (troque pela da
+    // 1.02 quando LAYOUT_ENDPOINTS.nt009 for preenchido).
     mockAgent
-      .get(sefinNt009.origin)
-      .intercept({ path: `${sefinNt009.pathname}/nfse/${CHAVE}`, method: 'GET' })
+      .get('https://sefin.nfse.gov.br')
+      .intercept({ path: `/SefinNacional/nfse/${CHAVE}`, method: 'GET' })
       .reply(200, corpo);
     // nt009 com override: só o sefin muda.
     mockAgent
@@ -162,6 +162,30 @@ describe('NfseClient', () => {
     expect((await semOverride.fetchByChave(CHAVE)).chaveAcesso).toBe(CHAVE);
     expect((await comOverride.fetchByChave(CHAVE)).chaveAcesso).toBe(CHAVE);
     mockAgent.assertNoPendingInterceptors();
+  });
+
+  it('avisa (nfse.endpoints.pendentes) quando o nt009 cairia nos endpoints 1.01', () => {
+    const warn = vi.fn();
+    const logger: Logger = { debug() {}, info() {}, warn, error() {} };
+    const base = { certificado: { pfx, password: senha }, dispatcher: mockAgent, logger };
+
+    new NfseClient({ ...base, layout: 'nt009', ambiente: Ambiente.Producao });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith('nfse.endpoints.pendentes', {
+      layout: 'nt009',
+      ambiente: Ambiente.Producao,
+      sefin: 'https://sefin.nfse.gov.br/SefinNacional',
+    });
+
+    warn.mockClear();
+    new NfseClient({ ...base, layout: 'nt004', ambiente: Ambiente.Producao });
+    new NfseClient({
+      ...base,
+      layout: 'nt009',
+      ambiente: Ambiente.Producao,
+      endpoints: { sefin: 'https://sefin-102.example.test/SefinNacional' },
+    });
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it('routes fetchByNsu to the ADN Contribuintes host', async () => {

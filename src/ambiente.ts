@@ -33,9 +33,13 @@ export const AMBIENTE_ENDPOINTS = {
   },
 } as const satisfies Record<Ambiente, AmbienteEndpoints>;
 
+/** Serviços cujo endpoint muda com o layout (emissão na Sefin, compartilhamento no ADN). */
+type EndpointsDoLayout = Partial<Pick<AmbienteEndpoints, 'sefin' | 'adn'>>;
+
 /**
- * Endpoints que mudam com o layout, por ambiente — sobrepostos a
- * {@link AMBIENTE_ENDPOINTS}.
+ * Layouts com endpoints próprios, por ambiente — sobrepostos a
+ * {@link AMBIENTE_ENDPOINTS} (que são os da versão 1.01, usados pelo `nt004`).
+ * Interno: os endpoints efetivos saem de {@link endpointsDoLayout}.
  *
  * O CGNFS-e publica a NT 009 (releases 1 a 3) como **versão 1.02** dos leiautes,
  * em **endpoints novos** de emissão da Sefin Nacional e de compartilhamento do
@@ -43,22 +47,21 @@ export const AMBIENTE_ENDPOINTS = {
  * NT 004) durante a transição (notícia de 04/12/2026). DANFSe e parâmetros
  * municipais não mudam.
  *
- * **Pendente:** as URLs da versão 1.02 não estavam publicadas no Portal da
- * NFS-e em 07/12/2026 (consulta às 11h34). Enquanto isso o `nt009` cai nos
- * endpoints de {@link AMBIENTE_ENDPOINTS}; use `NfseClientConfig.endpoints`
- * para apontar para as URLs novas assim que saírem.
+ * **Pendente** (ver `specs/standards-watch.md`): as URLs da versão 1.02 ainda
+ * não foram publicadas. Enquanto isso o `nt009` cai nos endpoints de
+ * {@link AMBIENTE_ENDPOINTS} e o cliente loga `warn` `nfse.endpoints.pendentes`.
+ * As URLs entram junto com `VERSAO_DO_LAYOUT.nt009 = '1.02'` (um teste exige
+ * as duas mudanças juntas).
  */
-export const LAYOUT_ENDPOINTS = {
-  nt004: {
-    [Ambiente.ProducaoRestrita]: {},
-    [Ambiente.Producao]: {},
-  },
+export const LAYOUT_ENDPOINTS: Partial<
+  Record<Layout, Readonly<Record<Ambiente, EndpointsDoLayout>>>
+> = {
   nt009: {
     // PENDENTE: `sefin` e `adn` da versão 1.02 (Produção Restrita e Produção).
     [Ambiente.ProducaoRestrita]: {},
     [Ambiente.Producao]: {},
   },
-} as const satisfies Record<Layout, Record<Ambiente, Partial<AmbienteEndpoints>>>;
+};
 
 /**
  * Endpoints efetivos de um cliente: os do ambiente ({@link AMBIENTE_ENDPOINTS}),
@@ -72,9 +75,23 @@ export function endpointsDoLayout(
 ): AmbienteEndpoints {
   return {
     ...AMBIENTE_ENDPOINTS[ambiente],
-    ...LAYOUT_ENDPOINTS[layout][ambiente],
+    ...LAYOUT_ENDPOINTS[layout]?.[ambiente],
     ...override,
   };
+}
+
+/**
+ * `true` quando o layout tem endpoints próprios ({@link LAYOUT_ENDPOINTS}), mas
+ * a Sefin dele ainda não está definida — nem na tabela nem no `override`. Nesse
+ * caso o cliente cairia nos endpoints da versão 1.01 sem perceber.
+ */
+export function endpointsDoLayoutPendentes(
+  ambiente: Ambiente,
+  layout: Layout,
+  override?: Partial<AmbienteEndpoints>,
+): boolean {
+  const doLayout = LAYOUT_ENDPOINTS[layout];
+  return doLayout !== undefined && !doLayout[ambiente].sefin && !override?.sefin;
 }
 
 /**

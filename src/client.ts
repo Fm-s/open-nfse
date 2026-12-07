@@ -3,6 +3,7 @@ import {
   type Ambiente,
   type AmbienteEndpoints,
   endpointsDoLayout,
+  endpointsDoLayoutPendentes,
   tpAmbDoAmbiente,
 } from './ambiente.js';
 import type { CepValidator } from './cep/types.js';
@@ -185,13 +186,16 @@ export interface NfseClientConfig<L extends Layout = Layout> {
    * Ambiente (Produção ou Produção Restrita). Junto com o `layout`, define os
    * endpoints: o `nt009` (NT 009, versão 1.02 dos leiautes) usa os endpoints
    * novos de emissão da Sefin e de compartilhamento do ADN; o `nt004` segue nos
-   * atuais (versão 1.01). Ver `LAYOUT_ENDPOINTS`.
+   * atuais (versão 1.01). URLs da 1.02 pendentes: até lá o `nt009` usa os
+   * atuais e o construtor loga `warn` `nfse.endpoints.pendentes`.
    */
   readonly ambiente: Ambiente;
   /**
    * Sobrescreve URLs base do ambiente/layout (`sefin`, `adn`, `danfse`,
-   * `parametrosMunicipais`) — só as informadas. Serve para seguir uma URL
-   * publicada pelo CGNFS-e antes de um release da lib. Normalmente omitido.
+   * `parametrosMunicipais`) — só as informadas. Normalmente omitido. Não muda
+   * o XML: enquanto a lib não adota o XSD da 1.02, a DPS `nt009` sai com
+   * `versao="1.01"` e a estrutura do release 2, então apontar `sefin` para os
+   * endpoints 1.02 não habilita a emissão nesses endpoints.
    */
   readonly endpoints?: Partial<AmbienteEndpoints>;
   readonly certificado: CertificateInput;
@@ -279,6 +283,15 @@ export class NfseClient<L extends Layout = Layout> {
     this.provider = normalizeProvider(config.certificado);
     this.timeoutMs = config.timeoutMs ?? 60_000;
     this.logger = config.logger ?? noopLogger;
+    if (endpointsDoLayoutPendentes(config.ambiente, this.layout, config.endpoints)) {
+      // Sem a Sefin do layout, o cliente usa os endpoints da versão 1.01 — que
+      // em Produção seguem com os schemas da NT 004 e rejeitam a DPS nt009.
+      this.logger.warn('nfse.endpoints.pendentes', {
+        layout: this.layout,
+        ambiente: this.ambiente,
+        sefin: this.endpoints.sefin,
+      });
+    }
     this.dispatcherOverride = config.dispatcher;
     this.cepValidator = config.cepValidator;
     this.retryStore = config.retryStore;
