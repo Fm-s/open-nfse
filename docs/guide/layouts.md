@@ -12,21 +12,23 @@ O que distingue os dois é a estrutura do XML, a versão e os endpoints:
 | `layout`  | `versao` da DPS | Endpoints de emissão (Sefin) e de compartilhamento (ADN) |
 |-----------|-----------------|---------------------------------------------------------|
 | `'nt004'` | `1.01` | Atuais (`AMBIENTE_ENDPOINTS`), que seguem com os schemas da NT 004 durante a transição |
-| `'nt009'` | `1.02` (**pendente**: `1.01` até a adoção do XSD da 1.02) | Novos, da versão 1.02 (`LAYOUT_ENDPOINTS`; **URLs pendentes**) |
+| `'nt009'` | `1.02` (**pendente**: `1.01` até a adoção do XSD da 1.02) | Novos, da versão 1.02 — **pendentes**: os atuais até as URLs 1.02 saírem |
 
 O cliente escolhe os endpoints pelo próprio `layout`; DANFSe e parâmetros municipais não mudam. `LAYOUTS` exporta a lista (`readonly ['nt004', 'nt009']`).
 
 ::: warning Pendente: pacote XSD e URLs da 1.02
-O CGNFS-e anunciou (notícia de 04/12/2026) que os schemas da versão 1.02 e as URLs dos endpoints novos seriam publicados no Portal da NFS-e em 07/12/2026; na consulta das 11h42 desse dia, ainda não estavam. Até a lib adotá-los, o `nt009` continua serializando `versao="1.01"` e validando contra o bundle `20261124` (release 2), e os endpoints do `nt009` são os atuais. Assim que as URLs forem publicadas, dá para apontar o cliente para elas sem esperar um release:
+O CGNFS-e anunciou (notícia de 04/12/2026) que os schemas da versão 1.02 e as URLs dos endpoints novos seriam publicados no Portal da NFS-e em 07/12/2026; na consulta das 11h42 desse dia, ainda não estavam. Até a lib adotá-los, o `nt009` continua serializando `versao="1.01"` e validando contra o bundle `20261124` (release 2), e os endpoints do `nt009` são os atuais — o construtor do `NfseClient` loga `warn` `nfse.endpoints.pendentes` nesse caso. URLs e versão 1.02 entram juntas, num release que adote o XSD da 1.02. `NfseClientConfig.endpoints` sobrescreve URLs campo a campo (por exemplo, para consultas e distribuição pelo ADN 1.02):
 
 ```ts
 const cliente = new NfseClient({
   layout: 'nt009',
   ambiente: Ambiente.Producao,
   certificado: { pfx, password },
-  endpoints: { sefin: '<URL da Sefin 1.02>', adn: '<URL do ADN 1.02>' }, // só esses mudam
+  endpoints: { adn: '<URL do ADN 1.02>' }, // só o informado muda
 });
 ```
+
+O override não muda o XML: enquanto a lib não adotar o XSD da 1.02, a DPS `nt009` sai com `versao="1.01"` e a estrutura do release 2, então apontar `sefin` para os endpoints 1.02 **não** habilita a emissão neles. A emissão `nt009` nos endpoints 1.02 depende da versão da lib que adotar esse XSD.
 :::
 
 ::: warning Preview

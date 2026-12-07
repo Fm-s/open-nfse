@@ -11,8 +11,8 @@ NT 009 em produção desde **07/12/2026** como **versão 1.02** dos leiautes, em
 
 ### Added
 
-- **Endpoints por layout**: `LAYOUT_ENDPOINTS` (endpoints que mudam com o layout, por ambiente, sobrepostos a `AMBIENTE_ENDPOINTS`). O `NfseClient` escolhe os endpoints pelo próprio `layout`: `nt004` nos atuais (1.01), `nt009` nos da 1.02 (Sefin e ADN; DANFSe e parâmetros municipais não mudam).
-- **`NfseClientConfig.endpoints?: Partial<AmbienteEndpoints>`**: sobrescreve URLs base campo a campo, para seguir uma URL publicada pelo CGNFS-e antes de um release da lib.
+- **Endpoints por layout**: o `NfseClient` escolhe os endpoints pelo próprio `layout`: `nt004` nos atuais (1.01), `nt009` nos da 1.02 (Sefin e ADN; DANFSe e parâmetros municipais não mudam). Enquanto as URLs 1.02 estão pendentes, o `nt009` usa os atuais e o construtor loga `warn` `nfse.endpoints.pendentes`.
+- **`NfseClientConfig.endpoints?: Partial<AmbienteEndpoints>`**: sobrescreve URLs base campo a campo. Não muda o XML: não habilita a emissão `nt009` nos endpoints 1.02 antes da adoção do XSD da 1.02.
 
 ### Changed
 
@@ -22,7 +22,7 @@ NT 009 em produção desde **07/12/2026** como **versão 1.02** dos leiautes, em
 
 ### Pendente (antes da `0.12.0` final)
 
-- **URLs dos endpoints 1.02** (Sefin e ADN, Produção e Produção Restrita) em `LAYOUT_ENDPOINTS.nt009`. Até lá, o `nt009` usa os endpoints atuais; `endpoints` no config permite apontar para as URLs novas assim que saírem.
+- **URLs dos endpoints 1.02** (Sefin e ADN, Produção e Produção Restrita), na tabela interna de endpoints por layout. Entram junto com a versão 1.02 (um teste exige as duas mudanças juntas); até lá, o `nt009` usa os endpoints atuais.
 - **Pacote XSD da 1.02** (releases 1–3) em `schemas/` e no validador WASM; com ele, o `nt009` passa a serializar `versao="1.02"` (hoje `1.01`, porque o bundle 20261124 só aceita `1.00|1.01` em `TVerNFSe`), e os guards que espelham o XSD (`subst/chSubstda`, Id do pedido de evento) passam a aceitar a chave nova. Itens do release 3 que dependem do XSD: grupo `emitRepres` na NFS-e (item 2.18), reordenação de `gDesconto` (item 2.19), regras de `tpOper` (item 2.20).
 - Release 4 (Simples Nacional, previsto para 24/12/2026: `cAtvSN`, `regApIBSCBSSN`, `gTribSN`, `opSimpNac=4`) ainda sem XSD.
 

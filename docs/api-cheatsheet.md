@@ -74,7 +74,7 @@ Após `close()`, qualquer método lança `ClientClosedError`.
 |--------------------|-----------------------------------|---------------------------------|----------------------------------------|
 | `layout`           | `L extends Layout` (`'nt004' \| 'nt009'`) | — (sem default)          | sempre                                 |
 | `ambiente`         | `Ambiente`                        | —                               | sempre                                 |
-| `endpoints`        | `Partial<AmbienteEndpoints>?`     | os do ambiente + layout         | seguir URL nova antes de um release    |
+| `endpoints`        | `Partial<AmbienteEndpoints>?`     | os do ambiente + layout         | sobrescrever URL (não muda o XML)      |
 | `certificado`      | `CertificateInput`                | —                               | sempre                                 |
 | `emitente`         | `EmitenteConfig?`                 | —                               | (reservado)                            |
 | `timeoutMs`        | `number?`                         | `60_000`                        | —                                      |
@@ -127,7 +127,7 @@ Reexportados do pacote raiz. As funções que recebem `httpClient` (`consultarDa
 | `pendingEmissionId` / `pendingEventId` | `(idDps)` / `(chaveNfse, tipoEvento, kind) → string`                    | Ids canônicos das entradas do `RetryStore`               |
 | `receitaRejectionFromPostError` / `receitaRejectionFromResponseErro` | `(body, options?) → ReceitaRejectionError \| undefined` | Monta o erro a partir do body bruto de rejeição (`undefined` sem mensagens) |
 
-Constantes: `LAYOUTS` (`['nt004', 'nt009']`), `AMBIENTE_ENDPOINTS`, `LAYOUT_ENDPOINTS` (endpoints que mudam com o layout), `DEFAULT_TTL_MS`, `noopLogger`.
+Constantes: `LAYOUTS` (`['nt004', 'nt009']`), `AMBIENTE_ENDPOINTS`, `DEFAULT_TTL_MS`, `noopLogger`.
 
 ## Fake (testing)
 
