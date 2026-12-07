@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import forge from 'node-forge';
 import { MockAgent } from 'undici';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Ambiente, TipoAmbiente } from './ambiente.js';
+import { Ambiente, endpointsDoLayout, TipoAmbiente } from './ambiente.js';
 import type { CepInfo, CepValidator } from './cep/types.js';
 import type { CertificateProvider } from './certificate/types.js';
 import { ClientClosedError, NfseClient, type NfseClientConfig } from './client.js';
@@ -123,6 +123,45 @@ describe('NfseClient', () => {
     expect(result.chaveAcesso).toBe(CHAVE);
     expect(result.xmlNfse).toBe(XML_SAMPLE);
     expect(result.tipoAmbiente).toBe(TipoAmbiente.Homologacao);
+  });
+
+  it('usa os endpoints do layout e aplica o override de config.endpoints', async () => {
+    const corpo = {
+      tipoAmbiente: 1,
+      versaoAplicativo: '1.0.0',
+      dataHoraProcessamento: '2026-12-07T12:00:00-03:00',
+      chaveAcesso: CHAVE,
+      nfseXmlGZipB64: gzipBase64Encode(XML_SAMPLE),
+    };
+    // nt009 sem override: Sefin do layout no ambiente (LAYOUT_ENDPOINTS).
+    const sefinNt009 = new URL(endpointsDoLayout(Ambiente.Producao, 'nt009').sefin);
+    mockAgent
+      .get(sefinNt009.origin)
+      .intercept({ path: `${sefinNt009.pathname}/nfse/${CHAVE}`, method: 'GET' })
+      .reply(200, corpo);
+    // nt009 com override: só o sefin muda.
+    mockAgent
+      .get('https://sefin-102.example.test')
+      .intercept({ path: `/SefinNacional/nfse/${CHAVE}`, method: 'GET' })
+      .reply(200, corpo);
+
+    const semOverride = new NfseClient({
+      layout: 'nt009',
+      ambiente: Ambiente.Producao,
+      certificado: { pfx, password: senha },
+      dispatcher: mockAgent,
+    });
+    const comOverride = new NfseClient({
+      layout: 'nt009',
+      ambiente: Ambiente.Producao,
+      certificado: { pfx, password: senha },
+      dispatcher: mockAgent,
+      endpoints: { sefin: 'https://sefin-102.example.test/SefinNacional' },
+    });
+
+    expect((await semOverride.fetchByChave(CHAVE)).chaveAcesso).toBe(CHAVE);
+    expect((await comOverride.fetchByChave(CHAVE)).chaveAcesso).toBe(CHAVE);
+    mockAgent.assertNoPendingInterceptors();
   });
 
   it('routes fetchByNsu to the ADN Contribuintes host', async () => {

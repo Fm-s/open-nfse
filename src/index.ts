@@ -1,5 +1,5 @@
 export type { AmbienteEndpoints } from './ambiente.js';
-export { AMBIENTE_ENDPOINTS, Ambiente, TipoAmbiente } from './ambiente.js';
+export { AMBIENTE_ENDPOINTS, Ambiente, LAYOUT_ENDPOINTS, TipoAmbiente } from './ambiente.js';
 export type { CepInfo, CepValidator } from './cep/types.js';
 export type { ViaCepOptions } from './cep/viacep.js';
 export { createViaCepValidator } from './cep/viacep.js';
