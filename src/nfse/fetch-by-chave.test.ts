@@ -56,6 +56,17 @@ describe('fetchByChave', () => {
     );
   });
 
+  it('aceita a chave do release 3 da NT 009 (código aleatório alfanumérico nas posições 46–49)', async () => {
+    const chave = '2111300220057475300010000000000001462612000017K3B5';
+    mockAgent
+      .get('https://sefin.example.test')
+      .intercept({ path: `/SefinNacional/nfse/${chave}`, method: 'GET' })
+      .reply(404, '');
+    await expect(fetchByChave(httpClient, chave)).rejects.not.toBeInstanceOf(
+      InvalidChaveAcessoError,
+    );
+  });
+
   it('decodes the gzip+base64 XML, parses it, and normalizes the response', async () => {
     mockAgent
       .get('https://sefin.example.test')
