@@ -145,6 +145,17 @@ endpoints.danfse;
 endpoints.parametrosMunicipais;
 ```
 
+Esses são os endpoints da versão 1.01, usados pelo layout `nt004`. Desde 07/12/2026 a NT 009 (layout `nt009`) usa **endpoints novos** de emissão da Sefin e de compartilhamento do ADN (versão 1.02); o cliente os escolhe pelo próprio `layout`, sobrepondo `LAYOUT_ENDPOINTS[layout][ambiente]` aos de `AMBIENTE_ENDPOINTS`. As URLs da 1.02 ainda não estavam publicadas no Portal da NFS-e em 07/12/2026 (11h42) — até lá, o `nt009` usa os atuais. `NfseClientConfig.endpoints` sobrescreve URLs campo a campo, para seguir uma URL nova antes de um release da lib:
+
+```typescript
+const cliente = new NfseClient({
+  layout: 'nt009',
+  ambiente: Ambiente.Producao,
+  certificado: { pfx, password },
+  endpoints: { sefin: '<URL da Sefin 1.02>', adn: '<URL do ADN 1.02>' },
+});
+```
+
 ## Checklist para passar de `ProducaoRestrita` para `Producao`
 
 1. ✅ Certificado A1 **do CNPJ real** (o de produção, não o de testes).
