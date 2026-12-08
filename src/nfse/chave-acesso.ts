@@ -14,7 +14,8 @@
  * existente. Onde o XSD exige `TSChaveNFSe` num campo enviado (ex.:
  * `subst/chSubstda`), o guard correspondente continua espelhando o XSD.
  *
- * **NT 009 release 3 (item 2.17, em produção desde 07/12/2026):** a chave passa
+ * **NT 009 release 3 (item 2.17; Produção Restrita em 07/12/2026, Produção em
+ * 08/12/2026):** a chave passa
  * a ser Cód.Mun.(7) + Amb.Ger.(1) + Tipo Insc.(1) + Inscrição(14) + nNFSe(13) +
  * AnoMes(4) + **Série da DPS(5) + Cód. Aleat.(4)** + DV(1). O código aleatório
  * deixa de ter 9 dígitos e passa a ter 4 posições **alfanuméricas** (46–49). As

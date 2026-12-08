@@ -1,6 +1,6 @@
 # Leiautes: `nt004` e `nt009`
 
-A NFS-e Padrão Nacional ganha um leiaute novo com a NT 009/2026, em produção desde **07/12/2026** como **versão 1.02** dos leiautes, em endpoints novos que convivem com os atuais (versão 1.01, NT 004) durante a transição. Como NFS-e e DPS nos dois formatos convivem por muito tempo, a lib suporta **dois leiautes ao mesmo tempo**, identificados por `Layout`:
+A NFS-e Padrão Nacional ganha um leiaute novo com a NT 009/2026, com produção em **08/12/2026** como **versão 1.02** dos leiautes, em endpoints novos que convivem com os atuais (versão 1.01, NT 004) durante a transição. Como NFS-e e DPS nos dois formatos convivem por muito tempo, a lib suporta **dois leiautes ao mesmo tempo**, identificados por `Layout`:
 
 | `layout`  | O que é | Bundle XSD | Pasta |
 |-----------|---------|------------|-------|
@@ -12,12 +12,12 @@ O que distingue os dois é a estrutura do XML, a versão e os endpoints:
 | `layout`  | `versao` da DPS | Endpoints de emissão (Sefin) e de compartilhamento (ADN) |
 |-----------|-----------------|---------------------------------------------------------|
 | `'nt004'` | `1.01` | Atuais (`AMBIENTE_ENDPOINTS`), que seguem com os schemas da NT 004 durante a transição |
-| `'nt009'` | `1.02` (**pendente**: `1.01` até a adoção do XSD da 1.02) | Novos, da versão 1.02 — **pendentes**: os atuais até as URLs 1.02 saírem |
+| `'nt009'` | `1.02` (**pendente**: `1.01` até a adoção do XSD da 1.02) | Em Produção: novos, da versão 1.02 — **pendentes**: os atuais até as URLs 1.02 saírem. Em Produção Restrita: os atuais |
 
 O cliente escolhe os endpoints pelo próprio `layout`; DANFSe e parâmetros municipais não mudam. `LAYOUTS` exporta a lista (`readonly ['nt004', 'nt009']`).
 
 ::: warning Pendente: pacote XSD e URLs da 1.02
-O CGNFS-e anunciou (notícia de 04/12/2026) que os schemas da versão 1.02 e as URLs dos endpoints novos seriam publicados no Portal da NFS-e em 07/12/2026; na consulta das 11h42 desse dia, ainda não estavam. Até a lib adotá-los, o `nt009` continua serializando `versao="1.01"` e validando contra o bundle `20261124` (release 2), e os endpoints do `nt009` são os atuais — o construtor do `NfseClient` loga `warn` `nfse.endpoints.pendentes` nesse caso. URLs e versão 1.02 entram juntas, num release que adote o XSD da 1.02. `NfseClientConfig.endpoints` sobrescreve URLs campo a campo (por exemplo, para consultas e distribuição pelo ADN 1.02):
+O CGNFS-e anunciou (notícia de 04/12/2026, atualizada em 07/12) que os schemas da versão 1.02 e as URLs dos endpoints novos seriam publicados no Portal da NFS-e em 08/12/2026; quando esta versão da lib foi fechada, ainda não estavam. Até a lib adotá-los, o `nt009` continua serializando `versao="1.01"` e validando contra o bundle `20261124` (release 2), e os endpoints do `nt009` são os atuais — em Produção, o construtor do `NfseClient` loga `warn` `nfse.endpoints.pendentes` nesse caso (em Produção Restrita não: lá os releases da NT 009 saem nos endpoints atuais). URLs e versão 1.02 entram juntas, num release que adote o XSD da 1.02. `NfseClientConfig.endpoints` sobrescreve URLs campo a campo (por exemplo, para consultas e distribuição pelo ADN 1.02):
 
 ```ts
 const cliente = new NfseClient({
@@ -59,9 +59,9 @@ await validatePedRegEventoXml(xml, { layout: 'nt009' });
 await validateEventoXml(xml, { layout: 'nt009' });
 ```
 
-## Transição a partir de 07/12/2026 {#transicao-1-02}
+## Transição a partir de 08/12/2026 {#transicao-1-02}
 
-A NT 009 (releases 1, 2 e 3) entrou em produção em **07/12/2026**, nos endpoints novos da versão 1.02. Os endpoints atuais (1.01) **continuam funcionando** durante a transição, com os schemas da NT 004; a data de desligamento será divulgada em nova Nota Técnica, e o CGNFS-e recomenda a adequação até **01/01/2027** (notícia de 04/12/2026). Um cliente `nt004` segue emitindo normalmente nesse período.
+A NT 009 (releases 1, 2 e 3) entra em produção em **08/12/2026** (data adiada de 07/12), nos endpoints novos da versão 1.02. Os endpoints atuais (1.01) **continuam funcionando** durante a transição, com os schemas da NT 004; a data de desligamento será divulgada em nova Nota Técnica, e o CGNFS-e recomenda a adequação até **01/01/2027** (notícia de 04/12/2026, atualizada em 07/12). Um cliente `nt004` segue emitindo normalmente nesse período.
 
 Para migrar, **crie um novo cliente** com `layout: 'nt009'` (o `layout` não muda em um cliente existente). Antes, valide o fluxo em Produção Restrita.
 

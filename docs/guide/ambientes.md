@@ -145,7 +145,7 @@ endpoints.danfse;
 endpoints.parametrosMunicipais;
 ```
 
-Esses são os endpoints da versão 1.01, usados pelo layout `nt004`. Desde 07/12/2026 a NT 009 (layout `nt009`) usa **endpoints novos** de emissão da Sefin e de compartilhamento do ADN (versão 1.02); o cliente os escolhe pelo próprio `layout`. As URLs da 1.02 ainda não estavam publicadas no Portal da NFS-e em 07/12/2026 (11h42): até lá, o `nt009` usa os atuais, e o construtor loga `warn` `nfse.endpoints.pendentes`. `NfseClientConfig.endpoints` sobrescreve URLs campo a campo (por exemplo, para consultas e distribuição pelo ADN 1.02):
+Esses são os endpoints da versão 1.01, usados pelo layout `nt004`. Em Produção, a partir de 08/12/2026, a NT 009 (layout `nt009`) usa **endpoints novos** de emissão da Sefin e de compartilhamento do ADN (versão 1.02); o cliente os escolhe pelo próprio `layout`. Enquanto a lib não traz as URLs da 1.02, o `nt009` usa os atuais e, em Produção, o construtor loga `warn` `nfse.endpoints.pendentes`; em Produção Restrita o `nt009` segue nos endpoints atuais (detalhes em [Leiautes](./layouts.md)). `NfseClientConfig.endpoints` sobrescreve URLs campo a campo (por exemplo, para consultas e distribuição pelo ADN 1.02):
 
 ```typescript
 const cliente = new NfseClient({
@@ -156,7 +156,7 @@ const cliente = new NfseClient({
 });
 ```
 
-O override não muda o XML: enquanto a lib não adotar o XSD da 1.02, a DPS `nt009` sai com `versao="1.01"` e a estrutura do release 2, então apontar `sefin` para os endpoints 1.02 **não** habilita a emissão neles. A emissão `nt009` nos endpoints 1.02 depende da versão da lib que adotar esse XSD.
+O override só troca a URL, não o XML enviado: apontar `sefin` para os endpoints 1.02 **não** habilita a emissão `nt009` neles (veja [Leiautes](./layouts.md)).
 
 ## Checklist para passar de `ProducaoRestrita` para `Producao`
 

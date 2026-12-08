@@ -41,7 +41,7 @@ A NT 009/2026 troca o leiaute da DPS e da NFS-e em **01/12/2026**. A lib suporta
 | `layout`  | Quando | Bundle XSD |
 |-----------|--------|------------|
 | `'nt004'` | Leiaute vigente em produção — vale até **30/11/2026** | `20260727` |
-| `'nt009'` | NT 009/2026 releases 1 e 2 — produção a partir de **07/12/2026**; já disponível em Produção Restrita | `esquemas-xsd-producao-restrita-20261124` |
+| `'nt009'` | NT 009/2026 releases 1 e 2 — produção a partir de **08/12/2026**; já disponível em Produção Restrita | `esquemas-xsd-producao-restrita-20261124` |
 
 - `layout` é **obrigatório** em `new NfseClient`, `new NfseClientFake`, `buildDps` e nos validadores de XSD (`validateDpsXml(xml, { layout })`). Não há default nem troca automática por data.
 - O leiaute de um cliente não muda: na virada, crie um novo cliente com `layout: 'nt009'` — e **drene o `RetryStore` com o cliente `nt004` antes** ([roteiro](./migracao-0.12.md#virada-retrystore)).
