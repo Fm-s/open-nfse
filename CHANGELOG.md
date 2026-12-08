@@ -5,9 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] — 0.12.0
+## [0.12.0] — 2026-12-08
 
-NT 009 com produção em **08/12/2026** (adiada de 07/12) como **versão 1.02** dos leiautes, em **endpoints novos** de emissão da Sefin Nacional e de compartilhamento do ADN; os endpoints atuais (1.01) continuam funcionando durante a transição, com os schemas da NT 004 ([notícia do CGNFS-e de 04/12/2026, atualizada em 07/12](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-da-nota-tecnica-009-entram-em-producao-em-07-de-dezembro)). O pacote XSD da 1.02 e as URLs novas ainda não estavam publicados no Portal da NFS-e na checagem de 08/12/2026; o que depende deles está em **Pendente**.
+Versão final da 0.12, com os dois layouts (`nt004` e `nt009`); passa a ser a `latest` no lugar da 0.11.x. As mudanças em relação à 0.11 (inclusive os **breaking changes**, como o `layout` obrigatório) estão nas entradas `0.12.0-rc.1` e `0.12.0-rc.2` abaixo e no [guia de migração](https://fm-s.github.io/open-nfse/guide/migracao-0.12); esta entrada lista o que mudou desde a `rc.2`, sem breaking change na API pública.
+
+NT 009 com produção em **08/12/2026** (adiada de 07/12) como **versão 1.02** dos leiautes, em **endpoints novos** de emissão da Sefin Nacional e de compartilhamento do ADN; os endpoints atuais (1.01) continuam funcionando durante a transição, com os schemas da NT 004 ([notícia do CGNFS-e de 04/12/2026, atualizada em 07/12](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-da-nota-tecnica-009-entram-em-producao-em-07-de-dezembro)). O pacote XSD da 1.02 e as URLs novas ainda não estavam publicados no Portal da NFS-e na checagem de 08/12/2026; o que depende deles está em **Pendente** e **não faz parte desta versão**: a emissão `nt009` nos endpoints 1.02 de Produção entra na versão que adotar o XSD da 1.02.
 
 ### Added
 
@@ -24,7 +26,7 @@ NT 009 com produção em **08/12/2026** (adiada de 07/12) como **versão 1.02** 
 
 - **`idDps` de `NfseEmitResult` e de `UnreadableAuthorizedNfseError` passa a ser o `infDPS.Id` da DPS enviada.** No `POST /nfse` a SEFIN devolve no campo `idDps` do corpo o Id da **NFS-e** (`NFS` + chave, 53 chars), e a lib repassava esse valor; quem o persistia para reconciliar via `GET /dps/{id}` gravava um Id que não é de DPS. `emitDpsPronta`, `emitDpsProntaSeguro`, `emitir` e o replay (`replayPendingEvents`, com o `idDps` do pendente) usam o Id da DPS que já conhecem, em vez do campo do corpo. ([#2](https://github.com/Fm-s/open-nfse/issues/2))
 
-### Pendente (antes da `0.12.0` final)
+### Pendente (próximas versões)
 
 - **URLs dos endpoints 1.02** (Sefin e ADN, em Produção), na tabela interna de endpoints por layout. Entram junto com a versão 1.02 (um teste exige as duas mudanças juntas); até lá, o `nt009` usa os endpoints atuais.
 - **Pacote XSD da 1.02** (releases 1–3) em `schemas/` e no validador WASM; com ele, o `nt009` passa a serializar `versao="1.02"` (hoje `1.01`, porque o bundle 20261124 só aceita `1.00|1.01` em `TVerNFSe`), e os guards que espelham o XSD (`subst/chSubstda`, Id do pedido de evento) passam a aceitar a chave nova. Itens do release 3 que dependem do XSD: grupo `emitRepres` na NFS-e (item 2.18), reordenação de `gDesconto` (item 2.19), regras de `tpOper` (item 2.20).
@@ -32,7 +34,7 @@ NT 009 com produção em **08/12/2026** (adiada de 07/12) como **versão 1.02** 
 
 ## [0.12.0-rc.2] — 2026-11-27
 
-Release candidate (dist-tag `next`). O layout `nt009` passa a seguir o **release 2 da NT 009/2026** — bundle `esquemas-xsd-producao-restrita-20261124` e Anexo I `v1-01-20261124`, em Produção Restrita desde 24/11/2026. A produção da NT 009 foi adiada de 01/12 para **07/12/2026** (cronograma do CGNFS-e de 25/11/2026). O `nt004` não muda de comportamento; só três tipos e um enum dele foram renomeados. Uma DPS `nt009` gerada pela `rc.1` é rejeitada pelo XSD deste bundle (falta o `indDest` na raiz) — veja o [guia de migração](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/migracao-0.12.md).
+Release candidate (dist-tag `next`). O layout `nt009` passa a seguir o **release 2 da NT 009/2026** — bundle `esquemas-xsd-producao-restrita-20261124` e Anexo I `v1-01-20261124`, em Produção Restrita desde 24/11/2026. A produção da NT 009 foi adiada de 01/12 para **07/12/2026** (cronograma do CGNFS-e de 25/11/2026). O `nt004` não muda de comportamento; só três tipos e um enum dele foram renomeados. Uma DPS `nt009` gerada pela `rc.1` é rejeitada pelo XSD deste bundle (falta o `indDest` na raiz) — veja o [guia de migração](https://fm-s.github.io/open-nfse/guide/migracao-0.12).
 
 ### Changed (breaking — só em relação à `0.12.0-rc.1`, exceto os renomes)
 
@@ -62,7 +64,7 @@ Release candidate (dist-tag `next`). O layout `nt009` passa a seguir o **release
 
 ## [0.12.0-rc.1] — 2026-11-03
 
-Release candidate (dist-tag `next`). Suporte a **dois leiautes simultâneos**: `nt004` (produção atual, bundle 20260727) e `nt009` (**NT 009/2026 release 1**, bundle `esquemas_prod_restrita_20261020`, produção em 01/12/2026). Os tipos e inputs `nt009` podem mudar entre RCs até a `0.12.0` final. Quem fica no `nt004` envia os mesmos XMLs da 0.11, mas recebe os pré-checks, resultados e mudanças do fake marcados como breaking abaixo — veja o [guia de migração](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/migracao-0.12.md).
+Release candidate (dist-tag `next`). Suporte a **dois leiautes simultâneos**: `nt004` (produção atual, bundle 20260727) e `nt009` (**NT 009/2026 release 1**, bundle `esquemas_prod_restrita_20261020`, produção em 01/12/2026). Os tipos e inputs `nt009` podem mudar entre RCs até a `0.12.0` final. Quem fica no `nt004` envia os mesmos XMLs da 0.11, mas recebe os pré-checks, resultados e mudanças do fake marcados como breaking abaixo — veja o [guia de migração](https://fm-s.github.io/open-nfse/guide/migracao-0.12).
 
 ### Changed (breaking)
 
@@ -87,7 +89,7 @@ Release candidate (dist-tag `next`). Suporte a **dois leiautes simultâneos**: `
   - `404` → `failed_permanent`;
   - **qualquer outra falha da consulta** → `still_pending`, entrada mantida (transiente ou corpo malformado: `warn` `nfse.replay.reconcile_pending`; 401/403/400: `warn` `nfse.replay.reconcile_failed`) — nunca se apaga sem saber se a nota existe.
 
-  `error` `nfse.emit.authorized_unreadable` só é logado depois de confirmar que a NFS-e é da DPS pendente — exceto quando `GET /dps` acha a nota mas o `GET /nfse/{chave}` falha de forma permanente: sem XML para comparar, a resposta do `GET /dps` é aceita e o item sai como `success_emission_unreadable` com a chave. Emissão de layout diferente do cliente gera `warn` `nfse.replay.layout_divergente`. Antes de trocar o cliente para `nt009`, drene o `RetryStore` com o cliente `nt004` ([roteiro](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/migracao-0.12.md)).
+  `error` `nfse.emit.authorized_unreadable` só é logado depois de confirmar que a NFS-e é da DPS pendente — exceto quando `GET /dps` acha a nota mas o `GET /nfse/{chave}` falha de forma permanente: sem XML para comparar, a resposta do `GET /dps` é aceita e o item sai como `success_emission_unreadable` com a chave. Emissão de layout diferente do cliente gera `warn` `nfse.replay.layout_divergente`. Antes de trocar o cliente para `nt009`, drene o `RetryStore` com o cliente `nt004` ([roteiro](https://fm-s.github.io/open-nfse/guide/migracao-0.12)).
 
 **Eventos**
 
@@ -126,7 +128,7 @@ Release candidate (dist-tag `next`). Suporte a **dois leiautes simultâneos**: `
 
 ### Docs
 
-- Guias novos [Leiautes](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/layouts.md) e [Migração 0.11 → 0.12](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/migracao-0.12.md) (com o roteiro para drenar o `RetryStore` antes da virada de 01/12); `CLAUDE.md` com invariantes de layout e a receita para novos layouts.
+- Guias novos [Leiautes](https://fm-s.github.io/open-nfse/guide/layouts) e [Migração 0.11 → 0.12](https://fm-s.github.io/open-nfse/guide/migracao-0.12) (com o roteiro para drenar o `RetryStore` antes da virada de 01/12); `CLAUDE.md` com invariantes de layout e a receita para novos layouts.
 - Exemplos válidos pelas regras: `cNBS` real (115021000) em vez de `123456789` (E0316), `ibsCbs`/`cNBS` no exemplo `nt009`, `ajusteBC` com prestador Não Optante; o exemplo de lote (`emitir.md` §5 e `examples/emit-nfse/emit-bulk.ts`) compila na 0.12 e trata a NFS-e autorizada ilegível. As promessas de "dedup por `infDPS.Id` / replay idempotente" foram trocadas pelo que acontece (re-POST com o mesmo Id + reconciliação via `GET /dps/{id}`). Guia de testes: serviços tipados com `NfseClientLike<L>` e os limites da NFS-e sintetizada. Erros, cheatsheet e substituir/cancelar cobrem os status e erros novos e os códigos do 105102 do contribuinte (E0813, E0845) conforme o Anexo II.
 
 ## [0.11.1] — 2026-10-31

@@ -7,31 +7,29 @@ Cliente TypeScript/Node.js para o **Padrão Nacional de NFS-e** (nfse.gov.br) �
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
 
-**📚 Documentação:** [fm-s.github.io/open-nfse](https://fm-s.github.io/open-nfse/) · [API cheat sheet](https://github.com/Fm-s/open-nfse/blob/nt009/docs/api-cheatsheet.md) · [API completa](https://fm-s.github.io/open-nfse/api/)
-
-> O site documenta a **0.11** (`latest`) até a `0.12.0` final. A documentação da 0.12 RC está em [`docs/`](https://github.com/Fm-s/open-nfse/tree/nt009/docs) no branch `nt009` — os links deste README apontam para ela.
+**📚 Documentação:** [fm-s.github.io/open-nfse](https://fm-s.github.io/open-nfse/) · [API cheat sheet](https://fm-s.github.io/open-nfse/api-cheatsheet) · [API completa](https://fm-s.github.io/open-nfse/api/)
 
 ## Status
 
 | Versão | dist-tag | Leiautes | Situação |
 |--------|----------|----------|----------|
-| **0.12.0-rc.2** | `next` | `nt004` + `nt009` (NT 009 releases 1 e 2) | Release candidate — este README e a documentação descrevem esta versão |
-| 0.11.x | `latest` | só o leiaute vigente (sem opção `layout`) | Estável |
+| **0.12.0** | `latest` | `nt004` + `nt009` (NT 009 releases 1 e 2) | Estável — este README e a documentação descrevem esta versão |
+| 0.11.x e anteriores | — | só o leiaute vigente (sem opção `layout`) | Deprecated no npm — atualize para a 0.12 ([migração](https://fm-s.github.io/open-nfse/guide/migracao-0.12)) |
 
 A **0.12** suporta **dois leiautes ao mesmo tempo**, escolhidos explicitamente pela opção **`layout`, obrigatória** em `new NfseClient`, `new NfseClientFake`, `buildDps` e nos validadores de XSD — sem default e sem seleção automática por data:
 
 - **`'nt004'`** — leiaute vigente em produção (RTC v1.01, bundle XSD **20260727**: NT 004 + `tpRetPisCofins` da NT 007 + **CNPJ alfanumérico**). Usa os endpoints atuais (versão 1.01), que seguem com os schemas da NT 004 durante a transição para a NT 009 (desligamento a ser divulgado em nova Nota Técnica; adequação recomendada até 01/01/2027).
-- **`'nt009'`** — **NT 009/2026 releases 1 e 2** (bundle `esquemas-xsd-producao-restrita-20261124`), com produção em **08/12/2026** como versão 1.02 dos leiautes, em endpoints novos da Sefin e do ADN (o cliente os escolhe pelo `layout`; URLs e XSD da 1.02 ainda pendentes de publicação, veja [Leiautes](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/layouts.md)): `vAjusteBC` no lugar de `vDedRed`/`gReeRepRes`, `finNFSe` e `indDest`/`dest` na raiz da DPS, CST/cClassTrib reposicionados, imóvel reestruturado, bens móveis, `comExt` refatorado, grupo de condomínio. Os tipos `*Nt009` e os inputs `destinatario`/`ajusteBC`/`ibsCbs` podem mudar entre RCs (uma `0.12.0-rc.N` por novo bundle de Produção Restrita) até a `0.12.0` final.
+- **`'nt009'`** — **NT 009/2026 releases 1 e 2** (bundle `esquemas-xsd-producao-restrita-20261124`), com produção em **08/12/2026** como versão 1.02 dos leiautes, em endpoints novos da Sefin e do ADN (o cliente os escolhe pelo `layout`; **as URLs e o XSD da 1.02 ainda não foram publicados no Portal**, então nesta versão o `nt009` serializa `versao="1.01"` e usa os endpoints atuais — a emissão `nt009` nos endpoints 1.02 de Produção entra na versão da lib que adotar esse XSD; veja [Leiautes](https://fm-s.github.io/open-nfse/guide/layouts)): `vAjusteBC` no lugar de `vDedRed`/`gReeRepRes`, `finNFSe` e `indDest`/`dest` na raiz da DPS, CST/cClassTrib reposicionados, imóvel reestruturado, bens móveis, `comExt` refatorado, grupo de condomínio. Os tipos `*Nt009` e os inputs `destinatario`/`ajusteBC`/`ibsCbs` ainda podem mudar quando a lib adotar um bundle novo da NT 009 (o XSD da 1.02, o release 4), sempre em versão MINOR anunciada no CHANGELOG.
 
-O parser lê NFS-e dos dois leiautes sem perda (detecta pelo `infDPS/finNFSe`), então notas antigas que chegam por consulta/DF-e depois da virada continuam legíveis. Quem vem da 0.11: [migração 0.11 → 0.12](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/migracao-0.12.md) (inclui o roteiro para drenar o `RetryStore` antes de trocar para o `nt009`); detalhes em [Leiautes](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/layouts.md).
+O parser lê NFS-e dos dois leiautes sem perda (detecta pelo `infDPS/finNFSe`), então notas antigas que chegam por consulta/DF-e depois da virada continuam legíveis. Quem vem da 0.11: [migração 0.11 → 0.12](https://fm-s.github.io/open-nfse/guide/migracao-0.12) (inclui o roteiro para drenar o `RetryStore` antes de trocar para o `nt009`); detalhes em [Leiautes](https://fm-s.github.io/open-nfse/guide/layouts).
 
 Ciclo fiscal completo nos dois leiautes: consulta (chave + NSU), emissão segura com `DpsCounter` + `RetryStore`, cancelamento (101101) e substituição (DPS com `<subst>`; o Sistema Nacional gera o 105102), validações locais (XSD por leiaute / CPF+CNPJ com DV alfanumérico / CEP), guards fail-fast das regras fechadas do Anexo I, parâmetros municipais com cache, DANFSe em PDF (renderer local), `NfseClientFake` em `open-nfse/testing`. Pipeline de retry consciente de 429 (`TooManyRequestsError` → `retry_pending` com `notBefore` honrando `Retry-After`; `RetryPolicy` pluggable), com reconciliação via `GET /dps/{id}` antes de descartar uma emissão.
 
 Histórico por versão (auditorias de conformidade, breaking renames pré-1.0, detalhes de cada release) no [CHANGELOG](./CHANGELOG.md). Foco até 1.0 é estabilização; a API pública ainda pode receber ajustes, sempre anunciados no CHANGELOG.
 
-### Radar do padrão (nov/2026)
+### Radar do padrão (dez/2026)
 
-- **NT 009/2026 (releases 1, 2 e 3) com produção em 08/12/2026 (adiada de 07/12), como versão 1.02 dos leiautes, em endpoints novos** de emissão da Sefin e de compartilhamento do ADN; os endpoints atuais (1.01) seguem com os schemas da NT 004 durante a transição ([notícia do CGNFS-e de 04/12/2026, atualizada em 07/12](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-da-nota-tecnica-009-entram-em-producao-em-07-de-dezembro)). O layout `nt009` desta RC segue o **release 2** (bundle `20261124`: `indDest`/`dest` na raiz da DPS, `comExt` refatorado, entre outros). O pacote XSD da 1.02 (com o release 3) e as URLs novas ainda não estavam publicados no Portal na checagem de 08/12. As leituras por chave já aceitam a chave do release 3 (série da DPS + código aleatório alfanumérico). O release 4 (Simples Nacional) está previsto para 24/12. Cada bundle vira uma nova `0.12.0-rc.N`.
+- **NT 009/2026 (releases 1, 2 e 3) com produção em 08/12/2026 (adiada de 07/12), como versão 1.02 dos leiautes, em endpoints novos** de emissão da Sefin e de compartilhamento do ADN; os endpoints atuais (1.01) seguem com os schemas da NT 004 durante a transição ([notícia do CGNFS-e de 04/12/2026, atualizada em 07/12](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-da-nota-tecnica-009-entram-em-producao-em-07-de-dezembro)). O layout `nt009` desta versão segue o **release 2** (bundle `20261124`: `indDest`/`dest` na raiz da DPS, `comExt` refatorado, entre outros). O pacote XSD da 1.02 (com o release 3) e as URLs novas ainda não estavam publicados no Portal na checagem de 08/12. As leituras por chave já aceitam a chave do release 3 (série da DPS + código aleatório alfanumérico). O release 4 (Simples Nacional) está previsto para 24/12. Cada bundle novo vira uma versão nova da lib.
 - **CNPJ alfanumérico** em produção desde 10/08/2026 (bundle `20260727`, adotado na v0.11.0): validação XSD, builders de Id e consultas por chave aceitam `[0-9A-Z]` na inscrição, nos dois leiautes.
 - **IBS/CBS**: grupos obrigatórios desde 03/08/2026 no leiaute vigente; pelas orientações do CGNFS-e (07/08 e 29/10/2026), a omissão do grupo ainda não rejeita a nota (destaque escalonado: 01/10/2026 para serviços da LC 116 em geral; o Ato Conjunto RFB/CGIBS nº 7, de 11/11/2026, adiou o lote de 01/12/2026 para 01/01/2027 e 01/03/2027, inclusive para o Simples Nacional). Se o grupo for preenchido, todos os campos obrigatórios dele passam a ser exigidos.
 - **Simples Nacional** obrigado ao Emissor Nacional desde **01/11/2026** (Resolução CGSN nº 191; critério: data de competência).
@@ -42,8 +40,7 @@ Acompanhamento e roteiro de verificação em [`specs/standards-watch.md`](./spec
 ## Instalar
 
 ```bash
-npm install open-nfse@next   # 0.12.0-rc.2 — leiautes nt004 + nt009 (o que este README descreve)
-npm install open-nfse        # 0.11.x estável — só o leiaute vigente, sem a opção `layout`
+npm install open-nfse
 ```
 
 Requer Node.js 20+ e certificado digital A1 (ICP-Brasil) em `.pfx` ou `.p12` do CNPJ emitente habilitado no Emissor Nacional.
@@ -142,7 +139,7 @@ const r = await cliente009.emitir({
 // r.status === 'ok' → r.nfse.nfse é NfseNt009
 ```
 
-As regras de rejeição **fechadas** do Anexo I (as que dependem só dos inputs) são checadas antes de consumir o `nDPS` e lançam `RuleViolationError` com o código; as que dependem de cadastro, parametrização municipal ou da calculadora do IBS/CBS ficam com a SEFIN. Os inputs (`ajusteBC`, imóvel/locação 99.03, bens móveis) e as regras que mudam o uso estão em [Leiautes](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/layouts.md).
+As regras de rejeição **fechadas** do Anexo I (as que dependem só dos inputs) são checadas antes de consumir o `nDPS` e lançam `RuleViolationError` com o código; as que dependem de cadastro, parametrização municipal ou da calculadora do IBS/CBS ficam com a SEFIN. Os inputs (`ajusteBC`, imóvel/locação 99.03, bens móveis) e as regras que mudam o uso estão em [Leiautes](https://fm-s.github.io/open-nfse/guide/layouts).
 
 Cron de retry (mesma função cobre `emitir`, `cancelar`, `substituir`):
 
@@ -161,24 +158,24 @@ for (const item of items) {
 }
 ```
 
-O store guarda o XML já assinado e o replay o reenvia como está — **drene o `RetryStore` com o cliente `nt004` antes de trocar para o `nt009`** ([roteiro, seção 7](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/migracao-0.12.md)).
+O store guarda o XML já assinado e o replay o reenvia como está — **drene o `RetryStore` com o cliente `nt004` antes de trocar para o `nt009`** ([roteiro, seção 7](https://fm-s.github.io/open-nfse/guide/migracao-0.12)).
 
-Exemplos runnables em [`examples/emit-nfse/`](./examples/emit-nfse/). Padrão completo de produção (persistência, bulk com counter+retry, reconciliação) em [Emitir NFS-e](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/emitir.md).
+Exemplos runnables em [`examples/emit-nfse/`](./examples/emit-nfse/). Padrão completo de produção (persistência, bulk com counter+retry, reconciliação) em [Emitir NFS-e](https://fm-s.github.io/open-nfse/guide/emitir).
 
 ## O que a lib cobre
 
 | Escopo                                  | Guia                                                                 |
 |-----------------------------------------|----------------------------------------------------------------------|
-| Leiautes `nt004` / `nt009` (NT 009)     | [Leiautes](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/layouts.md) · [Migração 0.11 → 0.12](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/migracao-0.12.md) |
-| Consulta por chave + distribuição por NSU | [Consultar](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/consultar.md)      |
-| Emissão segura com counter + retry store | [Emitir](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/emitir.md)             |
-| Cancelamento e substituição | [Substituir e cancelar](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/substituir-cancelar.md) |
-| Validações XSD + CPF/CNPJ + CEP         | [Validações](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/validacoes.md)     |
-| Parâmetros municipais com cache         | [Parâmetros](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/parametros.md)     |
-| DANFSe em PDF (renderer local)          | [DANFSe](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/danfse.md)             |
-| Dublê em memória para testes            | [Testing](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/testing.md)           |
-| Erros tipados e classificação de retry  | [Erros](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/erros.md)               |
-| Schema SQL sugerido para integração     | [Integração em serviços](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/integracao.md) |
+| Leiautes `nt004` / `nt009` (NT 009)     | [Leiautes](https://fm-s.github.io/open-nfse/guide/layouts) · [Migração 0.11 → 0.12](https://fm-s.github.io/open-nfse/guide/migracao-0.12) |
+| Consulta por chave + distribuição por NSU | [Consultar](https://fm-s.github.io/open-nfse/guide/consultar)      |
+| Emissão segura com counter + retry store | [Emitir](https://fm-s.github.io/open-nfse/guide/emitir)             |
+| Cancelamento e substituição | [Substituir e cancelar](https://fm-s.github.io/open-nfse/guide/substituir-cancelar) |
+| Validações XSD + CPF/CNPJ + CEP         | [Validações](https://fm-s.github.io/open-nfse/guide/validacoes)     |
+| Parâmetros municipais com cache         | [Parâmetros](https://fm-s.github.io/open-nfse/guide/parametros)     |
+| DANFSe em PDF (renderer local)          | [DANFSe](https://fm-s.github.io/open-nfse/guide/danfse)             |
+| Dublê em memória para testes            | [Testing](https://fm-s.github.io/open-nfse/guide/testing)           |
+| Erros tipados e classificação de retry  | [Erros](https://fm-s.github.io/open-nfse/guide/erros)               |
+| Schema SQL sugerido para integração     | [Integração em serviços](https://fm-s.github.io/open-nfse/guide/integracao) |
 
 ## Arquitetura
 
@@ -214,7 +211,7 @@ A API oficial está dividida em **quatro hosts distintos** (SEFIN Nacional, ADN 
 
 ## Princípios
 
-DTO in, DTO out. Erros tipados, uma classe por modo de falha (hierarquia sob `OpenNfseError`). Sem estado interno, com primitives de orquestração (`emitirEmLote`) e retry (`RetryStore` + `RetryPolicy` + `replayPendingEvents`). Types derivados dos XSDs RTC v1.01 oficiais de cada leiaute (sufixo `Nt004`/`Nt009` só no que difere ou existe em um leiaute só); `xs:choice` vira discriminated union. `layout` sempre explícito. Identificadores fiscais como `string` para preservar zeros. Builder de DPS separável do transporte (dry-run). Detalhes em [Princípios de design](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/principios.md).
+DTO in, DTO out. Erros tipados, uma classe por modo de falha (hierarquia sob `OpenNfseError`). Sem estado interno, com primitives de orquestração (`emitirEmLote`) e retry (`RetryStore` + `RetryPolicy` + `replayPendingEvents`). Types derivados dos XSDs RTC v1.01 oficiais de cada leiaute (sufixo `Nt004`/`Nt009` só no que difere ou existe em um leiaute só); `xs:choice` vira discriminated union. `layout` sempre explícito. Identificadores fiscais como `string` para preservar zeros. Builder de DPS separável do transporte (dry-run). Detalhes em [Princípios de design](https://fm-s.github.io/open-nfse/guide/principios).
 
 ## Ambientes
 

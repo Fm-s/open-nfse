@@ -32,7 +32,7 @@ O override não muda o XML: enquanto a lib não adotar o XSD da 1.02, a DPS `nt0
 :::
 
 ::: warning Preview
-O `nt009` acompanha o último bundle de **Produção Restrita**. Os tipos `*Nt009` e os inputs `ajusteBC`/`ibsCbs` podem mudar entre as versões `0.12.0-rc.N` (uma RC por novo bundle), até a `0.12.0` final.
+O `nt009` acompanha o último bundle de **Produção Restrita** (hoje o `20261124`, release 2). Os tipos `*Nt009` e os inputs `destinatario`/`ajusteBC`/`ibsCbs` ainda podem mudar a cada bundle novo da NT 009 (o XSD da 1.02, o release 4), sempre em versão MINOR anunciada no CHANGELOG.
 :::
 
 ## Como escolher

@@ -6,7 +6,7 @@
 
 Até 2025, cada um dos **~5.570 municípios** brasileiros operava seu próprio sistema de NFS-e, cada um com layout e protocolo próprios. A partir de **1º de janeiro de 2026**, conforme a [LC 214/2025](https://www.planalto.gov.br/), toda NFS-e passa obrigatoriamente pelo Padrão Nacional — uma única API REST operada pela Receita Federal.
 
-O leiaute do Padrão Nacional muda com a Reforma Tributária, por Notas Técnicas. A próxima troca é a **NT 009/2026**: o leiaute atual vale até **30/11/2026** e o novo entra em produção em **01/12/2026** (já disponível em Produção Restrita). Como DPS e NFS-e dos dois formatos convivem — notas antigas continuam chegando por consulta e DF-e depois da virada —, a lib suporta os dois ao mesmo tempo:
+O leiaute do Padrão Nacional muda com a Reforma Tributária, por Notas Técnicas. A troca em curso é a **NT 009/2026**: o leiaute novo entra em produção em **08/12/2026** como versão 1.02, em endpoints novos, e o atual segue nos endpoints da versão 1.01 durante a transição (desligamento a ser divulgado em nova Nota Técnica). Como DPS e NFS-e dos dois formatos convivem — notas antigas continuam chegando por consulta e DF-e depois da virada —, a lib suporta os dois ao mesmo tempo:
 
 | `layout`  | Leiaute | Bundle XSD |
 |-----------|---------|------------|
@@ -70,7 +70,7 @@ Escopo deliberadamente limitado para manter a biblioteca focada e auditável:
 
 - [Começando](./getting-started.md) — instalar, escolher o layout, configurar certificado, primeira chamada.
 - [Princípios de design](./principios.md) — o que a API promete e como ela se mantém compacta.
-- [Leiautes](./layouts.md) — `nt004` × `nt009`, virada de 01/12/2026, inputs `ajusteBC`/`ibsCbs`.
+- [Leiautes](./layouts.md) — `nt004` × `nt009`, transição da NT 009, inputs `ajusteBC`/`ibsCbs`.
 - [Migração 0.11 → 0.12](./migracao-0.12.md) — checklist de breaking changes e roteiro para drenar o `RetryStore` antes da virada.
 - [Emissão](./emitir.md) — `emitir(params)` com `DpsCounter` + `RetryStore` end-to-end.
 - [Substituir e cancelar](./substituir-cancelar.md) — 101101 e a substituição dirigida pela DPS (105102 gerado pelo sistema).

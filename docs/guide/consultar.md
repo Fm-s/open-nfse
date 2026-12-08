@@ -21,7 +21,7 @@ A chave é pré-validada antes de tocar a rede. Os XSDs oficiais divergem sobre 
 
 ### Leiaute da nota: `nt004` ou `nt009`
 
-Os métodos de leitura devolvem a união `NFSe` **independentemente do `layout` do cliente**: um cliente `nt009` lê notas `nt004` e vice-versa. NFS-e emitidas no leiaute antigo continuam chegando por `fetchByChave`/`fetchByNsu` depois da virada de 01/12/2026. O parser detecta o leiaute por `infDPS/finNFSe` (obrigatório no `nt009`, inexistente no `nt004`) e preenche o campo **sintético** `layout` (não existe no XML):
+Os métodos de leitura devolvem a união `NFSe` **independentemente do `layout` do cliente**: um cliente `nt009` lê notas `nt004` e vice-versa. NFS-e emitidas no leiaute antigo continuam chegando por `fetchByChave`/`fetchByNsu` depois da entrada da NT 009 em produção. O parser detecta o leiaute por `infDPS/finNFSe` (obrigatório no `nt009`, inexistente no `nt004`) e preenche o campo **sintético** `layout` (não existe no XML):
 
 ```typescript
 const { nfse } = await cliente.fetchByChave(chave);
@@ -192,7 +192,7 @@ for (const doc of r.documentos) {
 }
 ```
 
-O cursor de NSU mistura os dois leiautes: depois de 01/12/2026, as NFS-e `nt004` emitidas antes da virada continuam no histórico distribuído. Trate `NFSe` como união — não presuma o leiaute pela data nem pelo `layout` do seu cliente.
+O cursor de NSU mistura os dois leiautes: com a NT 009 em produção, as NFS-e `nt004` continuam no histórico distribuído (e seguem sendo emitidas nos endpoints 1.01 durante a transição). Trate `NFSe` como união — não presuma o leiaute pela data nem pelo `layout` do seu cliente.
 
 ## Exemplo runnable
 

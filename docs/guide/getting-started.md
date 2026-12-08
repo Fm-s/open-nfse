@@ -16,32 +16,30 @@ Este guia cobre instalação, escolha do leiaute, configuração de certificado 
 
 ## Instalação
 
-Esta documentação descreve a **0.12**, ainda em release candidate sob o dist-tag `next`:
-
 ::: code-group
 ```bash [npm]
-npm install --save-exact open-nfse@next
+npm install open-nfse
 ```
 ```bash [pnpm]
-pnpm add --save-exact open-nfse@next
+pnpm add open-nfse
 ```
 ```bash [yarn]
-yarn add --exact open-nfse@next
+yarn add open-nfse
 ```
 :::
 
-::: warning Release candidate
-`npm install open-nfse` (sem tag) instala a 0.11.x estável, que só conhece o leiaute vigente e não tem a opção `layout`. Na 0.12, os tipos `*Nt009` e os inputs `ajusteBC`/`ibsCbs` podem mudar entre RCs (uma `0.12.0-rc.N` por novo bundle de Produção Restrita) até a `0.12.0` final — por isso a versão exata. Vindo da 0.11: [Migração 0.11 → 0.12](./migracao-0.12.md).
+::: warning Vindo da 0.11
+A 0.12 tem breaking changes (a opção `layout` é obrigatória): veja [Migração 0.11 → 0.12](./migracao-0.12.md). Os tipos `*Nt009` e os inputs `destinatario`/`ajusteBC`/`ibsCbs` ainda podem mudar a cada bundle novo da NT 009, sempre em versão MINOR anunciada no CHANGELOG.
 :::
 
 ## Escolha do leiaute
 
-A NT 009/2026 troca o leiaute da DPS e da NFS-e em **01/12/2026**. A lib suporta os dois, e o cliente trabalha com um deles:
+A NT 009/2026 traz um leiaute novo da DPS e da NFS-e, com produção em **08/12/2026** como versão 1.02, em endpoints novos; os endpoints atuais (1.01) seguem com o leiaute da NT 004 durante a transição. A lib suporta os dois, e o cliente trabalha com um deles:
 
 | `layout`  | Quando | Bundle XSD |
 |-----------|--------|------------|
-| `'nt004'` | Leiaute vigente em produção — vale até **30/11/2026** | `20260727` |
-| `'nt009'` | NT 009/2026 releases 1 e 2 — produção a partir de **08/12/2026**; já disponível em Produção Restrita | `esquemas-xsd-producao-restrita-20261124` |
+| `'nt004'` | Leiaute vigente em produção — segue nos endpoints atuais (1.01) durante a transição | `20260727` |
+| `'nt009'` | NT 009/2026 releases 1 e 2 — disponível em Produção Restrita; em Produção (08/12/2026, versão 1.02), depende do XSD e das URLs da 1.02, ainda pendentes ([Leiautes](./layouts.md)) | `esquemas-xsd-producao-restrita-20261124` |
 
 - `layout` é **obrigatório** em `new NfseClient`, `new NfseClientFake`, `buildDps` e nos validadores de XSD (`validateDpsXml(xml, { layout })`). Não há default nem troca automática por data.
 - O leiaute de um cliente não muda: na virada, crie um novo cliente com `layout: 'nt009'` — e **drene o `RetryStore` com o cliente `nt004` antes** ([roteiro](./migracao-0.12.md#virada-retrystore)).
@@ -274,6 +272,6 @@ Principais eventos (o primeiro argumento é o nome do evento):
 - [Emitir NFS-e](./emitir.md) — `emitir(params)` com counter + retry store
 - [Substituir e cancelar](./substituir-cancelar.md) — cancelar (101101) e substituir (DPS com `<subst>`)
 - [Parâmetros municipais](./parametros.md) — alíquotas, benefícios, convênio etc.
-- [Leiautes](./layouts.md) — `nt004` × `nt009`, virada de 01/12/2026
+- [Leiautes](./layouts.md) — `nt004` × `nt009`, transição da NT 009
 - [DANFSe (PDF)](./danfse.md) — renderer local (NT 008/2026)
 - [Testando com o fake](./testing.md) — `NfseClientFake`

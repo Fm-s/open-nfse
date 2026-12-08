@@ -2,15 +2,14 @@
 
 Cliente TypeScript/Node.js para o **Padrão Nacional de NFS-e** (nfse.gov.br) — a API unificada da Receita Federal, obrigatória em todo o Brasil a partir de 1º de janeiro de 2026 (LC 214/2025). Fala direto na API oficial, sem gateway intermediário.
 
-Suporta os **dois leiautes** que convivem na virada da NT 009/2026: `nt004` (vigente em produção até 30/11/2026) e `nt009` (produção a partir de 01/12/2026). A escolha é explícita — `layout` é obrigatório. Veja [Leiautes](./guide/layouts.md).
+Suporta os **dois leiautes** que convivem na virada da NT 009/2026: `nt004` (vigente em produção, nos endpoints da versão 1.01) e `nt009` (NT 009, produção a partir de 08/12/2026 como versão 1.02, em endpoints novos). A escolha é explícita — `layout` é obrigatório. Veja [Leiautes](./guide/layouts.md).
 
 [npm](https://www.npmjs.com/package/open-nfse) · [GitHub](https://github.com/fm-s/open-nfse) · [Changelog](https://github.com/fm-s/open-nfse/blob/main/CHANGELOG.md)
 
 ## Instalar
 
 ```bash
-npm install open-nfse@next   # 0.12.0-rc.2 — leiautes nt004 + nt009 (o que esta documentação descreve)
-npm install open-nfse        # 0.11.x estável — só o leiaute vigente, sem a opção `layout`
+npm install open-nfse
 ```
 
 Requer Node.js 20+ e certificado digital A1 (ICP-Brasil) do CNPJ emitente. Vindo da 0.11? Veja [Migração 0.11 → 0.12](./guide/migracao-0.12.md).
@@ -27,7 +26,7 @@ import {
 } from 'open-nfse';
 
 const cliente = new NfseClient({
-  layout: 'nt004', // obrigatório: 'nt004' (produção até 30/11/2026) ou 'nt009' (a partir de 01/12/2026)
+  layout: 'nt004', // obrigatório: 'nt004' (produção atual) ou 'nt009' (NT 009)
   ambiente: Ambiente.ProducaoRestrita,
   certificado: { pfx: readFileSync('./cert.pfx'), password: process.env.CERT_PASSWORD! },
   dpsCounter: createInMemoryDpsCounter(),
@@ -99,4 +98,4 @@ No `nt009` o cliente é criado com `layout: 'nt009'` e a emissão aceita também
 
 ## Status
 
-**v0.12.0-rc.2** (dist-tag `next`) — dois leiautes simultâneos, `nt004` e `nt009` (NT 009/2026 releases 1 e 2, bundle de Produção Restrita `20261124`); a 0.11.x segue como `latest`. Os tipos `*Nt009` e os inputs `destinatario`/`ajusteBC`/`ibsCbs` podem mudar entre RCs (uma `0.12.0-rc.N` por novo bundle) até a `0.12.0` final. Ciclo fiscal inteiro coberto nos dois leiautes. Foco até 1.0 é estabilização; a API pública ainda pode receber ajustes, sempre anunciados no CHANGELOG. Não afiliado à Receita Federal.
+**v0.12.0** — dois leiautes simultâneos, `nt004` e `nt009` (NT 009/2026 releases 1 e 2, bundle de Produção Restrita `20261124`). As URLs e o XSD da versão 1.02 da NT 009 ainda não foram publicados no Portal: a emissão `nt009` nos endpoints 1.02 de Produção entra na versão que adotar esse XSD (veja [Leiautes](./guide/layouts.md)). Os tipos `*Nt009` e os inputs `destinatario`/`ajusteBC`/`ibsCbs` ainda podem mudar a cada bundle novo da NT 009, sempre em versão MINOR. Ciclo fiscal inteiro coberto nos dois leiautes. Foco até 1.0 é estabilização; a API pública ainda pode receber ajustes, sempre anunciados no CHANGELOG. Não afiliado à Receita Federal.

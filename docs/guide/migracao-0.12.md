@@ -1,6 +1,6 @@
 # Migração 0.11 → 0.12
 
-A `0.12.0` introduz o suporte a dois leiautes (`nt004` e `nt009`; veja [Leiautes](./layouts.md)). É uma versão com **breaking changes**; a `0.12.0-rc.2` é uma release candidate publicada sob o dist-tag `next` (quem já testou a `rc.1` deve ler [Da rc.1 para a rc.2](#rc1-rc2)).
+A `0.12.0` introduz o suporte a dois leiautes (`nt004` e `nt009`; veja [Leiautes](./layouts.md)). É uma versão com **breaking changes** (quem testou as release candidates deve ler [Da rc.1 para a rc.2](#rc1-rc2); da `rc.2` para a `0.12.0` final não há breaking change).
 
 ## Checklist
 

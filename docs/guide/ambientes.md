@@ -21,7 +21,7 @@ const cliente = new NfseClient({
 });
 ```
 
-Os hosts são os mesmos para os dois leiautes. O `nt009` está em Produção Restrita desde 20/10/2026 e entra em produção em 01/12/2026 (o `nt004` vale até 30/11/2026) — valide o `nt009` em `ProducaoRestrita` antes da virada. Detalhes em [Leiautes](./layouts.md).
+Em Produção Restrita os hosts são os mesmos para os dois leiautes; em Produção, a NT 009 usa endpoints novos de Sefin e ADN (versão 1.02). O `nt009` está em Produção Restrita desde 20/10/2026 e entra em produção em 08/12/2026; o `nt004` segue nos endpoints atuais (1.01) durante a transição — valide o `nt009` em `ProducaoRestrita` antes de trocar. Detalhes em [Leiautes](./layouts.md).
 
 ## Hosts por ambiente
 
@@ -165,7 +165,7 @@ O override só troca a URL, não o XML enviado: apontar `sefin` para os endpoint
 3. ✅ Fechou ciclo completo em Produção Restrita **no `layout` que vai usar em produção**: emitir → consultar → cancelar → substituir → distribuição por NSU.
 4. ✅ Schema SQL de [integração](./integracao.md) implementado e testado.
 5. ✅ Cron de `replayPendingEvents` rodando (emissões e eventos pendentes, com reconciliação via `GET /dps/{id}`). Nota **autorizada** com resposta ilegível — `UnreadableAuthorizedNfseError` (lançado por `emitir`/`emitirDpsPronta`/`substituir`), `success_unreadable` (`emitirEmLote`) e `success_emission_unreadable` (replay) — é persistida pela chave do erro, nunca reemitida.
-6. ✅ Plano para a virada de leiaute de 01/12/2026: [drenar o `RetryStore`](./migracao-0.12.md#virada-retrystore) com o cliente `nt004` antes de criar o cliente `nt009`.
+6. ✅ Plano para a troca de leiaute (`nt004` → `nt009`): [drenar o `RetryStore`](./migracao-0.12.md#virada-retrystore) com o cliente `nt004` antes de criar o cliente `nt009`.
 7. ✅ Monitoramento: taxa de rejeição por código, latência, alerta de expiração de certificado.
 8. ✅ Base legal LGPD documentada para retenção dos XMLs fiscais.
 9. ✅ Base encriptada / acesso ao PFX limitado.

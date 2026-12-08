@@ -40,7 +40,7 @@ const cliente = new NfseClient({
 
 Impls Postgres completas dos dois: [Integração em serviços](./integracao.md).
 
-`layout` é **obrigatório, sem default** (`'nt004'` = produção atual; `'nt009'` = NT 009, produção em 01/12/2026). Ele tipa o cliente: `new NfseClient({ layout: 'nt004', … })` é um `NfseClient<'nt004'>`, cujo `emitir` só aceita params do `nt004` (sem `ajusteBC`/`ibsCbs`) e devolve `NfseNt004`. Chamador JS com valor desconhecido recebe `InvalidLayoutError` no construtor; DPS/params de outro layout, `LayoutMismatchError` antes de consumir o contador. Detalhes em [Leiautes](./layouts.md).
+`layout` é **obrigatório, sem default** (`'nt004'` = produção atual; `'nt009'` = NT 009, produção em 08/12/2026 como versão 1.02). Ele tipa o cliente: `new NfseClient({ layout: 'nt004', … })` é um `NfseClient<'nt004'>`, cujo `emitir` só aceita params do `nt004` (sem `ajusteBC`/`ibsCbs`) e devolve `NfseNt004`. Chamador JS com valor desconhecido recebe `InvalidLayoutError` no construtor; DPS/params de outro layout, `LayoutMismatchError` antes de consumir o contador. Detalhes em [Leiautes](./layouts.md).
 
 ::: tip `tpAmb` segue o `ambiente` do cliente
 Em `emitir` e `cancelar`, o `tpAmb` omitido vem do `ambiente`: `Ambiente.Producao` → `'1'`, `Ambiente.ProducaoRestrita` → `'2'` (Homologação). Um `tpAmb` explícito prevalece. O `buildDps` avulso não conhece o cliente e tem default `'2'` — ao montar a DPS para `emitirDpsPronta`/`emitirEmLote`/`substituir` em produção, passe `tpAmb: TipoAmbienteDps.Producao`, senão a Receita rejeita com E0006 (ambiente da DPS diverge do ambiente de recebimento).
