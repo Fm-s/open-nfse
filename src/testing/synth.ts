@@ -20,7 +20,7 @@ import {
   TipoRetPisCofins,
   TipoTribISSQN,
 } from '../nfse/enums.js';
-import { unknownLayout } from '../nfse/layout.js';
+import { type Layout, unknownLayout } from '../nfse/layout.js';
 import { VERSAO_DO_LAYOUT } from '../nfse/layout-ids.js';
 
 /**
@@ -28,12 +28,20 @@ import { VERSAO_DO_LAYOUT } from '../nfse/layout-ids.js';
  *
  * Com `idDps`, segue a regra de formação oficial (`TSIdNFSe` sem "NFS"):
  * Cód.Mun.(7) + Amb.Ger.(1) + Tipo Insc.(1) + Inscrição(14) + nNFSe(13) +
- * AnoMes(4) + Cód.Num.(9) + DV(1), com Cód.Mun./Tipo Insc./Inscrição copiados do
+ * AnoMes(4) + [nt004: Cód.Num.(9) | nt009: Série da DPS(5) + Cód.AlfaNum.(4)] +
+ * DV(1), com Cód.Mun./Tipo Insc./Inscrição (e, no nt009, a série) copiados do
  * Id da DPS — a chave passa na correspondência da E0042 ao ser substituída.
- * O DV é fictício (o algoritmo não está nas fontes oficiais).
+ * No `nt009` (versão 1.02, NT 009 item 2.17) o código aleatório sempre traz uma
+ * letra, para que o código do consumidor testado contra o fake não presuma
+ * chave só numérica. O DV é fictício (o fake não calcula o módulo 11).
  * Sem `idDps` mantém o formato legado (UF + AAAAMM + CNPJ + zeros + seq).
  */
-export function synthChaveAcesso(sequential: number, cnpj: string, idDps?: string): string {
+export function synthChaveAcesso(
+  sequential: number,
+  cnpj: string,
+  idDps?: string,
+  layout: Layout = 'nt004',
+): string {
   const now = new Date();
   if (idDps !== undefined) {
     const cMun = idDps.slice(3, 10);
@@ -41,8 +49,11 @@ export function synthChaveAcesso(sequential: number, cnpj: string, idDps?: strin
     const insc = idDps.slice(11, 25);
     const anoMes = `${String(now.getFullYear()).slice(2)}${String(now.getMonth() + 1).padStart(2, '0')}`;
     const nNfse = String(sequential).padStart(13, '0');
-    const codNum = String(sequential).padStart(9, '0');
-    return `${cMun}${AmbienteGerador.SefinNacional}${tpInsc}${insc}${nNfse}${anoMes}${codNum}0`;
+    const sufixo =
+      layout === 'nt009'
+        ? `${idDps.slice(25, 30)}Z${sequential.toString(36).toUpperCase().padStart(3, '0').slice(-3)}`
+        : String(sequential).padStart(9, '0');
+    return `${cMun}${AmbienteGerador.SefinNacional}${tpInsc}${insc}${nNfse}${anoMes}${sufixo}0`;
   }
   // Formato fake legado: UF(2) + AAAAMM(6) + CNPJ(14) + zeros(18) + seq(10)
   const anoMes = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -178,11 +189,14 @@ function synthValoresComuns(dps: DPS, vAjuste: number) {
   const vServ = vServPrest.vServ;
   const vDescIncond = vDescCondIncond?.vDescIncond ?? 0;
   const vDescCond = vDescCondIncond?.vDescCond ?? 0;
-  const { tribMun, tribFed } = trib;
-  const tributavel = tribMun.tribISSQN === TipoTribISSQN.OperacaoTributavel;
-  const pAliq = tribMun.pAliq ?? 0;
+  // nt009 (versão 1.02): `valores/trib` é opcional — sem o grupo não há
+  // ISSQN nem retenções a calcular.
+  const tribMun = trib?.tribMun;
+  const tribFed = trib?.tribFed;
+  const tributavel = tribMun?.tribISSQN === TipoTribISSQN.OperacaoTributavel;
+  const pAliq = tribMun?.pAliq ?? 0;
 
-  const bm = tribMun.BM;
+  const bm = tribMun?.BM;
   const vCalcBM =
     bm && 'pRedBCBM' in bm
       ? round2(((vServ - vDescIncond - vAjuste) * bm.pRedBCBM) / 100)
@@ -191,7 +205,7 @@ function synthValoresComuns(dps: DPS, vAjuste: number) {
   const vBC = tributavel ? round2(vServ - vDescIncond - vAjuste - vRedBM) : undefined;
   const vISSQN = vBC !== undefined && pAliq > 0 ? round2((vBC * pAliq) / 100) : undefined;
 
-  const issRetido = tribMun.tpRetISSQN !== TipoRetISSQN.NaoRetido;
+  const issRetido = tribMun !== undefined && tribMun.tpRetISSQN !== TipoRetISSQN.NaoRetido;
   const vIssRetido = issRetido ? (vISSQN ?? 0) : 0;
   const retFed = soma([tribFed?.vRetCP ?? 0, tribFed?.vRetIRRF ?? 0, tribFed?.vRetCSLL ?? 0]);
   const vTotalRet = soma([retFed, vIssRetido]);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TipoEventoNfse } from '../nfse/enums.js';
+import { IndicadorRepresentacaoNt009, TipoEventoNfse } from '../nfse/enums.js';
 import { parseEventoXml } from './parse-event.js';
 
 function wrap(inner: string, tipoEventoId = '240520231030000000000000000000000000000000000') {
@@ -141,5 +141,59 @@ describe('parseEventoXml — cobertura de tipos de evento', () => {
     const r = parseEventoXml(xml);
     expect(r.infEvento.nDFSe).toBe('0');
     expect(r.infEvento.pedRegEvento.infPedReg.tipoEvento).toBe(TipoEventoNfse.Cancelamento);
+  });
+});
+
+describe('parseEventoXml — emitRepres (XSD da versão 1.02)', () => {
+  const E101101 =
+    '<e101101><xDesc>Cancelamento de NFS-e</xDesc><cMotivo>1</cMotivo><xMotivo>Erro de digitação</xMotivo></e101101>';
+
+  it('lê infEvento/emitRepres (indRepresentacao + CNPJ ou CPF), entre nDFSe e pedRegEvento', () => {
+    const comRepres = (inner: string) =>
+      wrap(E101101).replace(
+        '</nDFSe>',
+        `</nDFSe><emitRepres><indRepresentacao>${inner}</emitRepres>`,
+      );
+    const cnpj = parseEventoXml(comRepres('1</indRepresentacao><CNPJ>00574753000100</CNPJ>'));
+    expect(cnpj.infEvento.emitRepres).toEqual({
+      indRepresentacao: IndicadorRepresentacaoNt009.RepresentanteLegal,
+      identificador: { CNPJ: '00574753000100' },
+    });
+    const cpf = parseEventoXml(comRepres('3</indRepresentacao><CPF>01234567890</CPF>'));
+    expect(cpf.infEvento.emitRepres).toEqual({
+      indRepresentacao: IndicadorRepresentacaoNt009.Procurador,
+      identificador: { CPF: '01234567890' },
+    });
+  });
+
+  it.each(['indRepres', 'indReprentacao'])(
+    'lê o indicador também como <%s> (grafias da NT 009 e do Anexo II)',
+    (tag) => {
+      const xml = wrap(E101101).replace(
+        '</nDFSe>',
+        `</nDFSe><emitRepres><${tag}>2</${tag}><CNPJ>00574753000100</CNPJ></emitRepres>`,
+      );
+      expect(parseEventoXml(xml).infEvento.emitRepres).toEqual({
+        indRepresentacao: IndicadorRepresentacaoNt009.CnpjRaiz,
+        identificador: { CNPJ: '00574753000100' },
+      });
+    },
+  );
+
+  it.each([
+    ['sem CNPJ/CPF', '<emitRepres><indRepresentacao>1</indRepresentacao></emitRepres>'],
+    ['sem indicador', '<emitRepres><CNPJ>00574753000100</CNPJ></emitRepres>'],
+    ['vazio', '<emitRepres></emitRepres>'],
+  ])(
+    'emitRepres malformado (%s) é ignorado — um evento já registrado não vira erro',
+    (_caso, grupo) => {
+      const r = parseEventoXml(wrap(E101101).replace('</nDFSe>', `</nDFSe>${grupo}`));
+      expect('emitRepres' in r.infEvento).toBe(false);
+      expect(r.infEvento.nDFSe).toBe('12345');
+    },
+  );
+
+  it('sem o grupo, a chave emitRepres não aparece no DTO', () => {
+    expect('emitRepres' in parseEventoXml(wrap(E101101)).infEvento).toBe(false);
   });
 });

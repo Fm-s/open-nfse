@@ -668,3 +668,61 @@ describe('synthChaveAcesso com idDps', () => {
     expect(synthChaveAcesso(8, '', idDps)).not.toBe(chave);
   });
 });
+
+describe('NfseClientFake — versão 1.02 no nt009', () => {
+  const cancelamento = {
+    autor: { CNPJ: '00574753000100' },
+    cMotivo: JustificativaCancelamento.ErroEmissao,
+    xMotivo: 'Erro de teste na emissão',
+  } as const;
+
+  it('a chave sintetizada do nt009 tem a forma do release 3: série da DPS + código com letra (46–49)', async () => {
+    const fake = new NfseClientFake({ layout: 'nt009' });
+    const dps = dpsNt009Completa();
+    const r = await fake.emitirDpsPronta(dps);
+    const chave = r.chaveAcesso;
+    expect(chave).toMatch(/^[0-9]{9}[0-9A-Z]{14}[0-9]{22}[0-9A-Z]{4}[0-9]$/);
+    expect(chave.slice(40, 45)).toBe(dps.infDPS.Id.slice(25, 30));
+    expect(chave.slice(45, 49)).toMatch(/[A-Z]/);
+    // O próprio fake lê, gera DANFSe e cancela essa chave.
+    await expect(fake.fetchByChave(chave)).resolves.toMatchObject({ chaveAcesso: chave });
+    await expect(fake.cancelar({ ...cancelamento, chaveAcesso: chave })).resolves.toMatchObject({
+      status: 'ok',
+    });
+  });
+
+  it('a chave sintetizada do nt004 continua só numérica (XSD 1.01)', async () => {
+    const fake = new NfseClientFake({ layout: 'nt004' });
+    const r = await fake.emitir(baseEmitirParams());
+    if (!('status' in r) || r.status !== 'ok') throw new Error('esperava ok');
+    expect(r.nfse.chaveAcesso).toMatch(/^[0-9]{50}$/);
+  });
+
+  it('o evento sintetizado leva a versao do layout do fake (evento, pedRegEvento e xmlEvento)', async () => {
+    for (const [layout, versao] of [
+      ['nt004', '1.01'],
+      ['nt009', '1.02'],
+    ] as const) {
+      const fake = new NfseClientFake({ layout });
+      const r = await fake.cancelar({
+        ...cancelamento,
+        chaveAcesso: '21113002200574753000100000000000146726037032711025',
+      });
+      if (r.status !== 'ok') throw new Error('esperava ok');
+      expect(r.evento.evento.versao).toBe(versao);
+      expect(r.evento.evento.infEvento.pedRegEvento.versao).toBe(versao);
+      expect(r.evento.xmlEvento).toContain(`versao="${versao}"`);
+    }
+  });
+
+  it('cancelar com chave do release 3: aceita no fake nt009, rejeitada no nt004 (como no real)', async () => {
+    const release3 = '211130022005747530001000000000001467260370327A1B25';
+    expect(release3).toHaveLength(50);
+    await expect(
+      new NfseClientFake({ layout: 'nt009' }).cancelar({ ...cancelamento, chaveAcesso: release3 }),
+    ).resolves.toMatchObject({ status: 'ok' });
+    await expect(
+      new NfseClientFake({ layout: 'nt004' }).cancelar({ ...cancelamento, chaveAcesso: release3 }),
+    ).rejects.toBeInstanceOf(InvalidEventoPedidoIdParamError);
+  });
+});

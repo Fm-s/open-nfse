@@ -110,6 +110,54 @@
   {
     "seq": 10,
     "caminho": "evento/infEvento/",
+    "campo": "emitRepres",
+    "ele": "G",
+    "tipo": "-",
+    "ocorrencia": "0-1",
+    "tamanho": "-",
+    "descricao": "Grupo de informações exclusivas referentes a emissões por representação do emitente da NFS-e referenciada",
+    "notas": "-",
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r11"
+  },
+  {
+    "seq": 11,
+    "caminho": "evento/infEvento/emitRepres/",
+    "campo": "indReprentacao",
+    "ele": "E",
+    "tipo": "N",
+    "ocorrencia": "1-1",
+    "tamanho": "1",
+    "descricao": "Indicador da representação do emitente da NFS-e referenciada:\n\n1 - Emissão por Representante Legal;\n2 - Emissão por CNPJ Raiz;\n3 - Emissão por Procurador;",
+    "notas": null,
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r12"
+  },
+  {
+    "seq": 12,
+    "caminho": "evento/infEvento/emitRepres/",
+    "campo": "CNPJ",
+    "ele": "E",
+    "tipo": "C",
+    "ocorrencia": "1-1",
+    "tamanho": "14",
+    "descricao": "Número da inscrição federal (CNPJ) do representante do emitente da NFS-e.",
+    "notas": "Campo preenchido quando o representante do emitente da NFS-e referenciada for pessoa jurídica.",
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r13"
+  },
+  {
+    "seq": 13,
+    "caminho": "evento/infEvento/emitRepres/",
+    "campo": "CPF",
+    "ele": "E",
+    "tipo": "C",
+    "ocorrencia": "1-1",
+    "tamanho": "11",
+    "descricao": "Número da inscrição federal (CPF) do representante do emitente da NFS-e.",
+    "notas": "Campo preenchido quando o representante do emitente da NFS-e referenciada for pessoa física.",
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r14"
+  },
+  {
+    "seq": 14,
+    "caminho": "evento/infEvento/",
     "campo": "pedRegEvento",
     "ele": "G",
     "tipo": "G",
@@ -117,10 +165,10 @@
     "tamanho": "-",
     "descricao": "Leiaute do pedido de registro do evento gerado pelo autor do evento",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r11"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r15"
   },
   {
-    "seq": 11,
+    "seq": 15,
     "caminho": "evento/pedRegEvento/",
     "campo": "versao",
     "ele": "A",
@@ -129,10 +177,10 @@
     "tamanho": "1-4V2",
     "descricao": "Versão do leiaute do pedido de registro do evento",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r12"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r16"
   },
   {
-    "seq": 12,
+    "seq": 16,
     "caminho": "evento/pedRegEvento/",
     "campo": "infPedReg",
     "ele": "G",
@@ -141,10 +189,10 @@
     "tamanho": "-",
     "descricao": "Parte Geral do Pedido de Registro de Evento\nGrupo de informações do pedido de registro do evento",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r13"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r17"
   },
   {
-    "seq": 13,
+    "seq": 17,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "id",
     "ele": "ID",
@@ -153,10 +201,10 @@
     "tamanho": "59",
     "descricao": "O identificador do pedido de registro de evento é composto pela concatenação de campos que constam no leiaute.\n\nA formação deste identificador considera o literal \"PRE\" associado a outras 56 posições numéricas, conforme descrito abaixo:\n\n\"PRE\" +\nChave de acesso da NFS-e (50) +\nCódigo do evento (6)",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r14"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r18"
   },
   {
-    "seq": 14,
+    "seq": 18,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "tpAmb",
     "ele": "E",
@@ -165,10 +213,10 @@
     "tamanho": "1",
     "descricao": "Tipo de ambiente:\n\n1 - Produção;\n2 - Homologação;",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r15"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r19"
   },
   {
-    "seq": 15,
+    "seq": 19,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "verAplic",
     "ele": "E",
@@ -177,10 +225,10 @@
     "tamanho": "1-20",
     "descricao": "Versão do aplicativo que gerou o pedido de registro de evento.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r16"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r20"
   },
   {
-    "seq": 16,
+    "seq": 20,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "dhEvento",
     "ele": "E",
@@ -189,10 +237,10 @@
     "tamanho": "-",
     "descricao": "Data e hora do evento no formato AAAA-MM-DDThh:mm:ssTZD (UTC - Universal Coordinated Time, onde TZD pode ser -02:00 (Fernando de Noronha), -03:00 (Brasília) ou -04:00 (Manaus), no horário de verão serão -01:00, -02:00 e -03:00. Ex.: 2010-08-19T13:00:15-03:00.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r17"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r21"
   },
   {
-    "seq": 17,
+    "seq": 21,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "CNPJAutor",
     "ele": "CE",
@@ -201,10 +249,10 @@
     "tamanho": "14",
     "descricao": "Número de inscrição federal (CNPJ) do autor do evento.\n\nCNPJ do autor do evento (parte interessada ou pessoa que figure na NFS-e.\nO autor do evento não é o procurador)\"",
     "notas": "Em eventos onde o autor é o fisco, o campo deverá ser preenchido com o CNPJ da prefeitura.",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r18"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r22"
   },
   {
-    "seq": 18,
+    "seq": 22,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "CPFAutor",
     "ele": "CE",
@@ -213,10 +261,10 @@
     "tamanho": "11",
     "descricao": "Número de inscrição federal (CPF) do autor do evento.\n\nCPF do autor do evento (parte interessada ou pessoa que figure na NFS-e como prestador, tomador, intermediário. O autor do evento poderá ser o procurador).",
     "notas": "Em eventos onde o autor é o fisco, este campo não poderá ser preenchido.",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r19"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r23"
   },
   {
-    "seq": 19,
+    "seq": 23,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "chNFSe",
     "ele": "CE",
@@ -225,10 +273,10 @@
     "tamanho": "50",
     "descricao": "Identificador da NFS-e a qual o evento será vinculada.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r20"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r24"
   },
   {
-    "seq": 20,
+    "seq": 24,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e101101",
     "ele": "CG",
@@ -237,10 +285,10 @@
     "tamanho": "-",
     "descricao": "Parte Específica do Pedido de Registro de Evento\nEvento Cancelamento de NFS-e",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r21"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r25"
   },
   {
-    "seq": 21,
+    "seq": 25,
     "caminho": "evento/pedRegEvento/infPedReg/e101101/",
     "campo": "xDesc",
     "ele": "E",
@@ -249,10 +297,10 @@
     "tamanho": "5-60",
     "descricao": "Descrição do evento:\nCancelamento de NFS-e",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r22"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r26"
   },
   {
-    "seq": 22,
+    "seq": 26,
     "caminho": "evento/pedRegEvento/infPedReg/e101101/",
     "campo": "cMotivo",
     "ele": "E",
@@ -261,10 +309,10 @@
     "tamanho": "1",
     "descricao": "Código de justificativa de cancelamento:\n\n1 - Erro na Emissão;\n2 - Serviço não Prestado;\n9 - Outros;",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r23"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r27"
   },
   {
-    "seq": 23,
+    "seq": 27,
     "caminho": "evento/pedRegEvento/infPedReg/e101101/",
     "campo": "xMotivo",
     "ele": "E",
@@ -273,10 +321,10 @@
     "tamanho": "15-255",
     "descricao": "Descrição para explicitar o motivo indicado neste evento.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r24"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r28"
   },
   {
-    "seq": 24,
+    "seq": 28,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e105102",
     "ele": "CG",
@@ -285,10 +333,10 @@
     "tamanho": "-",
     "descricao": "Parte Específica do Pedido de Registro de Evento\nCancelamento de NFS-e por Substituição",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r25"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r29"
   },
   {
-    "seq": 25,
+    "seq": 29,
     "caminho": "evento/pedRegEvento/infPedReg/e105102/",
     "campo": "xDesc",
     "ele": "E",
@@ -297,10 +345,10 @@
     "tamanho": "5-60",
     "descricao": "Descrição do evento:\nCancelamento de NFS-e por Substituição",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r26"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r30"
   },
   {
-    "seq": 26,
+    "seq": 30,
     "caminho": "evento/pedRegEvento/infPedReg/e105102/",
     "campo": "cMotivo",
     "ele": "E",
@@ -309,10 +357,10 @@
     "tamanho": "2",
     "descricao": "Código de justificativa de cancelamento substituição:\n\n01 - Desenquadramento de NFS-e do Simples Nacional;\n02 - Enquadramento de NFS-e no Simples Nacional;\n03 - Inclusão Retroativa de Imunidade/Isenção para NFS-e;\n04 - Exclusão Retroativa de Imunidade/Isenção para NFS-e;\n05 - Rejeição de NFS-e pelo tomador ou pelo intermediário se responsável pelo recolhimento do tributo;\n99 - Outros;\n\nObtido do campo da DPS \"DPS/infDPS/subst/cMotivo\".",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r27"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r31"
   },
   {
-    "seq": 27,
+    "seq": 31,
     "caminho": "evento/pedRegEvento/infPedReg/e105102/",
     "campo": "xMotivo",
     "ele": "E",
@@ -321,10 +369,10 @@
     "tamanho": "15-255",
     "descricao": "Descrição para explicitar o motivo indicado neste evento.\n\nObtido do campo da DPS \"DPS/infDPS/subst/xMotivo\".",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r28"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r32"
   },
   {
-    "seq": 28,
+    "seq": 32,
     "caminho": "evento/pedRegEvento/infPedReg/e105102/",
     "campo": "chSubstituta",
     "ele": "E",
@@ -333,10 +381,10 @@
     "tamanho": "50",
     "descricao": "Chave de Acesso da NFS-e substituta.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r29"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r33"
   },
   {
-    "seq": 29,
+    "seq": 33,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e101103",
     "ele": "CG",
@@ -345,10 +393,10 @@
     "tamanho": "-",
     "descricao": "Parte Específica do Pedido de Registro de Evento\nSolicitação de Análise Fiscal para Cancelamento de NFS-e",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r30"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r34"
   },
   {
-    "seq": 30,
+    "seq": 34,
     "caminho": "evento/pedRegEvento/infPedReg/e101103/",
     "campo": "xDesc",
     "ele": "E",
@@ -357,10 +405,10 @@
     "tamanho": "5-60",
     "descricao": "Descrição do evento:\nSolicitação de Análise Fiscal para Cancelamento de NFS-e",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r31"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r35"
   },
   {
-    "seq": 31,
+    "seq": 35,
     "caminho": "evento/pedRegEvento/infPedReg/e101103/",
     "campo": "cMotivo",
     "ele": "E",
@@ -369,10 +417,10 @@
     "tamanho": "1",
     "descricao": "Código do motivo da solicitação de análise fiscal para cancelamento de NFS-e:\n\n1 - Erro na Emissão;\n2 - Serviço não Prestado;\n9 - Outros;",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r32"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r36"
   },
   {
-    "seq": 32,
+    "seq": 36,
     "caminho": "evento/pedRegEvento/infPedReg/e101103/",
     "campo": "xMotivo",
     "ele": "E",
@@ -381,10 +429,10 @@
     "tamanho": "15-255",
     "descricao": "Descrição para explicitar o motivo indicado neste evento.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r33"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r37"
   },
   {
-    "seq": 33,
+    "seq": 37,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e105104",
     "ele": "CG",
@@ -393,10 +441,10 @@
     "tamanho": "-",
     "descricao": "Parte Específica do Pedido de Registro de Evento\nCancelamento de NFS-e Deferido por Análise Fiscal",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r34"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r38"
   },
   {
-    "seq": 34,
+    "seq": 38,
     "caminho": "evento/pedRegEvento/infPedReg/e105104/",
     "campo": "xDesc",
     "ele": "E",
@@ -405,10 +453,10 @@
     "tamanho": "5-60",
     "descricao": "Descrição do evento:\nCancelamento de NFS-e Deferido por Análise Fiscal",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r35"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r39"
   },
   {
-    "seq": 35,
+    "seq": 39,
     "caminho": "evento/pedRegEvento/infPedReg/e105104/",
     "campo": "CPFAgTrib",
     "ele": "E",
@@ -417,10 +465,10 @@
     "tamanho": "11",
     "descricao": "CPF do agente da administração tributária municipal que efetuou o deferimento da solicitação de análise fiscal para cancelamento de NFS-e.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r36"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r40"
   },
   {
-    "seq": 36,
+    "seq": 40,
     "caminho": "evento/pedRegEvento/infPedReg/e105104/",
     "campo": "nProcAdm",
     "ele": "E",
@@ -429,10 +477,10 @@
     "tamanho": "1-30",
     "descricao": "Número do processo administrativo municipal vinculado à solicitação de análise fiscal para cancelamento de NFS-e.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r37"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r41"
   },
   {
-    "seq": 37,
+    "seq": 41,
     "caminho": "evento/pedRegEvento/infPedReg/e105104/",
     "campo": "cMotivo",
     "ele": "E",
@@ -441,10 +489,10 @@
     "tamanho": "1",
     "descricao": "Resposta da solicitação de análise fiscal para cancelamento de NFS-e:\n\n1 - Cancelamento de NFS-e Deferido;",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r38"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r42"
   },
   {
-    "seq": 38,
+    "seq": 42,
     "caminho": "evento/pedRegEvento/infPedReg/e105104/",
     "campo": "xMotivo",
     "ele": "E",
@@ -453,10 +501,10 @@
     "tamanho": "15-255",
     "descricao": "Descrição para explicitar o motivo indicado neste evento.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r39"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r43"
   },
   {
-    "seq": 39,
+    "seq": 43,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e105105",
     "ele": "CG",
@@ -465,10 +513,10 @@
     "tamanho": "-",
     "descricao": "Parte Específica do Pedido de Registro de Evento\nCancelamento de NFS-e Indeferido por Análise Fiscal",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r40"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r44"
   },
   {
-    "seq": 40,
+    "seq": 44,
     "caminho": "evento/pedRegEvento/infPedReg/e105105/",
     "campo": "xDesc",
     "ele": "E",
@@ -477,10 +525,10 @@
     "tamanho": "5-60",
     "descricao": "Descrição do evento:\nCancelamento de NFS-e Indeferido por Análise Fiscal",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r41"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r45"
   },
   {
-    "seq": 41,
+    "seq": 45,
     "caminho": "evento/pedRegEvento/infPedReg/e105105/",
     "campo": "CPFAgTrib",
     "ele": "E",
@@ -489,10 +537,10 @@
     "tamanho": "11",
     "descricao": "CPF do agente da administração tributária municipal que efetuou o indeferimento da solicitação de análise fiscal para cancelamento de NFS-e.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r42"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r46"
   },
   {
-    "seq": 42,
+    "seq": 46,
     "caminho": "evento/pedRegEvento/infPedReg/e105105/",
     "campo": "nProcAdm",
     "ele": "E",
@@ -501,10 +549,10 @@
     "tamanho": "1-30",
     "descricao": "Número do processo administrativo municipal vinculado à solicitação de análise fiscal para cancelamento de NFS-e.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r43"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r47"
   },
   {
-    "seq": 43,
+    "seq": 47,
     "caminho": "evento/pedRegEvento/infPedReg/e105105/",
     "campo": "cMotivo",
     "ele": "E",
@@ -513,10 +561,10 @@
     "tamanho": "1",
     "descricao": "Resposta da solicitação de análise fiscal para cancelamento de NFS-e:\n\n1 - Cancelamento de NFS-e Indeferido;\n2 - Cancelamento de NFS-e Indeferido Sem Análise de Mérito;",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r44"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r48"
   },
   {
-    "seq": 44,
+    "seq": 48,
     "caminho": "evento/pedRegEvento/infPedReg/e105105/",
     "campo": "xMotivo",
     "ele": "E",
@@ -525,10 +573,10 @@
     "tamanho": "15-255",
     "descricao": "Descrição para explicitar o motivo indicado neste evento.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r45"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r49"
   },
   {
-    "seq": 45,
+    "seq": 49,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e202201",
     "ele": "CG",
@@ -537,10 +585,10 @@
     "tamanho": "-",
     "descricao": "Parte Específica do Evento\nManifestação de NFS-e - Confirmação do Prestador",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r46"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r50"
   },
   {
-    "seq": 46,
+    "seq": 50,
     "caminho": "evento/pedRegEvento/infPedReg/202201/",
     "campo": "xDesc",
     "ele": "E",
@@ -549,10 +597,10 @@
     "tamanho": "5-60",
     "descricao": "Descrição do evento:\nManifestação de NFS-e - Confirmação do Prestador",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r47"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r51"
   },
   {
-    "seq": 47,
+    "seq": 51,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e203202",
     "ele": "CG",
@@ -561,10 +609,10 @@
     "tamanho": "-",
     "descricao": "Parte Específica do Evento\nManifestação de NFS-e - Confirmação do Tomador",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r48"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r52"
   },
   {
-    "seq": 48,
+    "seq": 52,
     "caminho": "evento/pedRegEvento/infPedReg/e203202/",
     "campo": "xDesc",
     "ele": "E",
@@ -573,10 +621,10 @@
     "tamanho": "5-60",
     "descricao": "Descrição do evento:\nManifestação de NFS-e - Confirmação do Tomador",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r49"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r53"
   },
   {
-    "seq": 49,
+    "seq": 53,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e204203",
     "ele": "CG",
@@ -585,10 +633,10 @@
     "tamanho": "-",
     "descricao": "Parte Específica do Evento\nManifestação de NFS-e - Confirmação do Intermediário",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r50"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r54"
   },
   {
-    "seq": 50,
+    "seq": 54,
     "caminho": "evento/pedRegEvento/infPedReg/e204203/",
     "campo": "xDesc",
     "ele": "E",
@@ -597,10 +645,10 @@
     "tamanho": "5-60",
     "descricao": "Descrição do evento:\nManifestação de NFS-e - Confirmação do Intermediário",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r51"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r55"
   },
   {
-    "seq": 51,
+    "seq": 55,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e205204",
     "ele": "CG",
@@ -609,10 +657,10 @@
     "tamanho": "-",
     "descricao": "Parte Específica do Evento\nManifestação de NFS-e - Confirmação Tácita",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r52"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r56"
   },
   {
-    "seq": 52,
+    "seq": 56,
     "caminho": "evento/pedRegEvento/infPedReg/e205204/",
     "campo": "xDesc",
     "ele": "E",
@@ -621,10 +669,10 @@
     "tamanho": "5-60",
     "descricao": "Descrição do evento:\nManifestação de NFS-e - Confirmação Tácita",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r53"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r57"
   },
   {
-    "seq": 53,
+    "seq": 57,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e202205",
     "ele": "CG",
@@ -633,10 +681,10 @@
     "tamanho": "-",
     "descricao": "Parte Específica do Evento\nManifestação de NFS-e - Rejeição do Prestador",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r54"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r58"
   },
   {
-    "seq": 54,
+    "seq": 58,
     "caminho": "evento/pedRegEvento/infPedReg/e202205/",
     "campo": "xDesc",
     "ele": "E",
@@ -645,59 +693,11 @@
     "tamanho": "5-60",
     "descricao": "Descrição do evento:\nManifestação de NFS-e - Rejeição do Prestador",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r55"
-  },
-  {
-    "seq": 55,
-    "caminho": "evento/pedRegEvento/infPedReg/e202205/",
-    "campo": "cMotivo",
-    "ele": "E",
-    "tipo": "N",
-    "ocorrencia": "1-1",
-    "tamanho": "1",
-    "descricao": "Motivo da Rejeição da NFS-e:\n\n1 - NFS-e em duplicidade;\n2 - NFS-e já emitida pelo tomador;\n3 - Não ocorrência do fato gerador;\n4 - Erro quanto a responsabilidade tributária;\n5 - Erro quanto ao valor do serviço, valor das deduções ou serviço prestado ou data do fato gerador;\n9 - Outros;",
-    "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r56"
-  },
-  {
-    "seq": 56,
-    "caminho": "evento/pedRegEvento/infPedReg/e202205/",
-    "campo": "xMotivo",
-    "ele": "E",
-    "tipo": "C",
-    "ocorrencia": "0-1",
-    "tamanho": "15-255",
-    "descricao": "Descrição para explicitar o motivo indicado neste evento.",
-    "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r57"
-  },
-  {
-    "seq": 57,
-    "caminho": "evento/pedRegEvento/infPedReg/",
-    "campo": "e203206",
-    "ele": "CG",
-    "tipo": "-",
-    "ocorrencia": "1-1",
-    "tamanho": "-",
-    "descricao": "Parte Específica do Evento\nManifestação de NFS-e - Rejeição do Tomador",
-    "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r58"
-  },
-  {
-    "seq": 58,
-    "caminho": "evento/pedRegEvento/infPedReg/e203206/",
-    "campo": "xDesc",
-    "ele": "E",
-    "tipo": "C",
-    "ocorrencia": "1-1",
-    "tamanho": "5-60",
-    "descricao": "Descrição do evento:\nManifestação de NFS-e - Rejeição do Tomador",
-    "notas": "-",
     "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r59"
   },
   {
     "seq": 59,
-    "caminho": "evento/pedRegEvento/infPedReg/e203206/",
+    "caminho": "evento/pedRegEvento/infPedReg/e202205/",
     "campo": "cMotivo",
     "ele": "E",
     "tipo": "N",
@@ -709,7 +709,7 @@
   },
   {
     "seq": 60,
-    "caminho": "evento/pedRegEvento/infPedReg/e203206/",
+    "caminho": "evento/pedRegEvento/infPedReg/e202205/",
     "campo": "xMotivo",
     "ele": "E",
     "tipo": "C",
@@ -722,30 +722,30 @@
   {
     "seq": 61,
     "caminho": "evento/pedRegEvento/infPedReg/",
-    "campo": "e204207",
+    "campo": "e203206",
     "ele": "CG",
     "tipo": "-",
     "ocorrencia": "1-1",
     "tamanho": "-",
-    "descricao": "Parte Específica do Evento\nManifestação de NFS-e - Rejeição do Intermediário",
+    "descricao": "Parte Específica do Evento\nManifestação de NFS-e - Rejeição do Tomador",
     "notas": "-",
     "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r62"
   },
   {
     "seq": 62,
-    "caminho": "evento/pedRegEvento/infPedReg/e204207/",
+    "caminho": "evento/pedRegEvento/infPedReg/e203206/",
     "campo": "xDesc",
     "ele": "E",
     "tipo": "C",
     "ocorrencia": "1-1",
     "tamanho": "5-60",
-    "descricao": "Descrição do evento:\nManifestação de NFS-e - Rejeição do Intermediário",
+    "descricao": "Descrição do evento:\nManifestação de NFS-e - Rejeição do Tomador",
     "notas": "-",
     "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r63"
   },
   {
     "seq": 63,
-    "caminho": "evento/pedRegEvento/infPedReg/e204207/",
+    "caminho": "evento/pedRegEvento/infPedReg/e203206/",
     "campo": "cMotivo",
     "ele": "E",
     "tipo": "N",
@@ -757,7 +757,7 @@
   },
   {
     "seq": 64,
-    "caminho": "evento/pedRegEvento/infPedReg/e204207/",
+    "caminho": "evento/pedRegEvento/infPedReg/e203206/",
     "campo": "xMotivo",
     "ele": "E",
     "tipo": "C",
@@ -770,6 +770,54 @@
   {
     "seq": 65,
     "caminho": "evento/pedRegEvento/infPedReg/",
+    "campo": "e204207",
+    "ele": "CG",
+    "tipo": "-",
+    "ocorrencia": "1-1",
+    "tamanho": "-",
+    "descricao": "Parte Específica do Evento\nManifestação de NFS-e - Rejeição do Intermediário",
+    "notas": "-",
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r66"
+  },
+  {
+    "seq": 66,
+    "caminho": "evento/pedRegEvento/infPedReg/e204207/",
+    "campo": "xDesc",
+    "ele": "E",
+    "tipo": "C",
+    "ocorrencia": "1-1",
+    "tamanho": "5-60",
+    "descricao": "Descrição do evento:\nManifestação de NFS-e - Rejeição do Intermediário",
+    "notas": "-",
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r67"
+  },
+  {
+    "seq": 67,
+    "caminho": "evento/pedRegEvento/infPedReg/e204207/",
+    "campo": "cMotivo",
+    "ele": "E",
+    "tipo": "N",
+    "ocorrencia": "1-1",
+    "tamanho": "1",
+    "descricao": "Motivo da Rejeição da NFS-e:\n\n1 - NFS-e em duplicidade;\n2 - NFS-e já emitida pelo tomador;\n3 - Não ocorrência do fato gerador;\n4 - Erro quanto a responsabilidade tributária;\n5 - Erro quanto ao valor do serviço, valor das deduções ou serviço prestado ou data do fato gerador;\n9 - Outros;",
+    "notas": "-",
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r68"
+  },
+  {
+    "seq": 68,
+    "caminho": "evento/pedRegEvento/infPedReg/e204207/",
+    "campo": "xMotivo",
+    "ele": "E",
+    "tipo": "C",
+    "ocorrencia": "0-1",
+    "tamanho": "15-255",
+    "descricao": "Descrição para explicitar o motivo indicado neste evento.",
+    "notas": "-",
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r69"
+  },
+  {
+    "seq": 69,
+    "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e205208",
     "ele": "CG",
     "tipo": "-",
@@ -777,10 +825,10 @@
     "tamanho": "-",
     "descricao": "Parte Específica do Evento\nManifestação de NFS-e - Anulação da Rejeição",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r66"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r70"
   },
   {
-    "seq": 66,
+    "seq": 70,
     "caminho": "evento/pedRegEvento/infPedReg/e205208/",
     "campo": "xDesc",
     "ele": "E",
@@ -789,10 +837,10 @@
     "tamanho": "5-60",
     "descricao": "Descrição do evento:\nManifestação de NFS-e - Anulação da Rejeição",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r67"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r71"
   },
   {
-    "seq": 67,
+    "seq": 71,
     "caminho": "evento/pedRegEvento/infPedReg/e205208/",
     "campo": "CPFAgTrib",
     "ele": "E",
@@ -801,10 +849,10 @@
     "tamanho": "11",
     "descricao": "CPF do agente da administração tributária municipal que efetuou o anulação da manifestação de rejeição da NFS-e.",
     "notas": null,
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r68"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r72"
   },
   {
-    "seq": 68,
+    "seq": 72,
     "caminho": "evento/pedRegEvento/infPedReg/e205208/",
     "campo": "idEvManifRej",
     "ele": "E",
@@ -813,10 +861,10 @@
     "tamanho": "59",
     "descricao": "Referência ao \"id\" do Evento de Manifestação de NFS-e - Rejeição, que originou o presente evento de anulação.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r69"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r73"
   },
   {
-    "seq": 69,
+    "seq": 73,
     "caminho": "evento/pedRegEvento/infPedReg/e205208/",
     "campo": "xMotivo",
     "ele": "E",
@@ -825,10 +873,10 @@
     "tamanho": "15-255",
     "descricao": "Descrição para explicitar o motivo indicado neste evento.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r70"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r74"
   },
   {
-    "seq": 70,
+    "seq": 74,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e305101",
     "ele": "CG",
@@ -837,10 +885,10 @@
     "tamanho": "-",
     "descricao": "Parte Específica do Evento\nCancelamento de NFS-e por Ofício",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r71"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r75"
   },
   {
-    "seq": 71,
+    "seq": 75,
     "caminho": "evento/pedRegEvento/infPedReg/e305101/",
     "campo": "xDesc",
     "ele": "E",
@@ -849,10 +897,10 @@
     "tamanho": "5-60",
     "descricao": "Descrição do evento:\nCancelamento de NFS-e por Ofício",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r72"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r76"
   },
   {
-    "seq": 72,
+    "seq": 76,
     "caminho": "evento/pedRegEvento/infPedReg/e305101/",
     "campo": "CPFAgTrib",
     "ele": "E",
@@ -861,10 +909,10 @@
     "tamanho": "11",
     "descricao": "CPF do agente da administração tributária municipal que efetuou o cancelamento por ofício de NFS-e.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r73"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r77"
   },
   {
-    "seq": 73,
+    "seq": 77,
     "caminho": "evento/pedRegEvento/infPedReg/e305101/",
     "campo": "nProcAdm",
     "ele": "E",
@@ -873,10 +921,10 @@
     "tamanho": "30",
     "descricao": "Número do processo administrativo municipal vinculado ao cancelamento de NFS-e por ofício.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r74"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r78"
   },
   {
-    "seq": 74,
+    "seq": 78,
     "caminho": "evento/pedRegEvento/infPedReg/e305101/",
     "campo": "xProcAdm",
     "ele": "E",
@@ -885,10 +933,10 @@
     "tamanho": "15-255",
     "descricao": "Descrição para explicitar o motivo do processo administrativo municipal indicado neste evento.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r75"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r79"
   },
   {
-    "seq": 75,
+    "seq": 79,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e305102",
     "ele": "CG",
@@ -897,10 +945,10 @@
     "tamanho": "-",
     "descricao": "Parte Específica do Evento\nBloqueio de NFS-e por Ofício",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r76"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r80"
   },
   {
-    "seq": 76,
+    "seq": 80,
     "caminho": "evento/pedRegEvento/infPedReg/e305102/",
     "campo": "xDesc",
     "ele": "E",
@@ -909,10 +957,10 @@
     "tamanho": "5-60",
     "descricao": "Descrição do evento:\nBloqueio de NFS-e por Ofício",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r77"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r81"
   },
   {
-    "seq": 77,
+    "seq": 81,
     "caminho": "evento/pedRegEvento/infPedReg/e305102/",
     "campo": "CPFAgTrib",
     "ele": "E",
@@ -921,10 +969,10 @@
     "tamanho": "11",
     "descricao": "CPF do agente da administração tributária municipal que efetuou o bloqueio de NFS-e por ofício.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r78"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r82"
   },
   {
-    "seq": 78,
+    "seq": 82,
     "caminho": "evento/pedRegEvento/infPedReg/e305102/",
     "campo": "codEvento",
     "ele": "E",
@@ -933,10 +981,10 @@
     "tamanho": "7",
     "descricao": "Eventos que podem ser escolhidos pelo município emissor para serem rejeitados após emissão e vinculação do evento de bloqueio por ofício em uma NFS-e:\n\ne101101 - Cancelamento de NFS-e;\ne105102 - Cancelamento de NFS-e por Substituição;\ne105104 - Cancelamento de NFS-e Deferido por Análise Fiscal;\ne105105 - Cancelamento de NFS-e Indeferido por Análise Fiscal;\ne305101 - Cancelamento de NFS-e por Ofício;",
     "notas": "Verificar em conjunto o código do Evento de Bloqueio associado ao código do evento que está sendo bloqueado (valor do campo cEvtNFSe).\n\nEm <tipo_evento_bloqueio_NFS-e> substituir pelo nome do evento correspondente ao código do campo cEvtNFSe.\n\ne101101 - Cancelamento de NFS-e;\ne105102 - Cancelamento de NFS-e por Substituição;\ne105104 - Cancelamento de NFS-e Deferido por Análise Fiscal;\ne105105 - Cancelamento de NFS-e Indeferido por Análise Fiscal;\ne305101 - Cancelamento de NFS-e por Ofício;",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r79"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r83"
   },
   {
-    "seq": 79,
+    "seq": 83,
     "caminho": "evento/pedRegEvento/infPedReg/e305102/",
     "campo": "xMotivo",
     "ele": "E",
@@ -945,10 +993,10 @@
     "tamanho": "15-255",
     "descricao": "Descrição para explicitar o motivo indicado neste evento.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r80"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r84"
   },
   {
-    "seq": 80,
+    "seq": 84,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e305103",
     "ele": "CG",
@@ -957,10 +1005,10 @@
     "tamanho": "-",
     "descricao": "Parte Específica do Evento\nDesbloqueio de NFS-e por Ofício",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r81"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r85"
   },
   {
-    "seq": 81,
+    "seq": 85,
     "caminho": "evento/pedRegEvento/infPedReg/e305103/",
     "campo": "xDesc",
     "ele": "E",
@@ -969,10 +1017,10 @@
     "tamanho": "5-60",
     "descricao": "Descrição do evento:\nDesbloqueio de NFS-e por Ofício",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r82"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r86"
   },
   {
-    "seq": 82,
+    "seq": 86,
     "caminho": "evento/pedRegEvento/infPedReg/e305103/",
     "campo": "CPFAgTrib",
     "ele": "E",
@@ -981,10 +1029,10 @@
     "tamanho": "11",
     "descricao": "CPF do agente da administração tributária municipal que efetuou o desbloqueio de NFS-e por ofício.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r83"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r87"
   },
   {
-    "seq": 83,
+    "seq": 87,
     "caminho": "evento/pedRegEvento/infPedReg/e305103/",
     "campo": "idBloqOfic",
     "ele": "E",
@@ -993,10 +1041,10 @@
     "tamanho": "59",
     "descricao": "Referência ao \"id\" do \"Bloqueio de ofício\" que originou o presente evento de desbloqueio.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r84"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r88"
   },
   {
-    "seq": 84,
+    "seq": 88,
     "caminho": "evento/pedRegEvento/",
     "campo": "Signature",
     "ele": "G",
@@ -1005,10 +1053,10 @@
     "tamanho": "-",
     "descricao": "Assinatura do pedido de registro de evento segundo o Padrão XML Digital Signature.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r85"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r89"
   },
   {
-    "seq": 85,
+    "seq": 89,
     "caminho": "evento/",
     "campo": "Signature",
     "ele": "G",
@@ -1017,6 +1065,6 @@
     "tamanho": "-",
     "descricao": "Assinatura do pedido de registro segundo o Padrão XML Digital Signature.",
     "notas": "-",
-    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r86"
+    "fonte": "AnexoII!LEIAUTE EVENTO_PED.REG.EVENTO:r90"
   }
 ]

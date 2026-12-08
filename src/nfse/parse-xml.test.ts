@@ -12,6 +12,7 @@ import type { NfseNt004 } from './domain.js';
 import {
   AmbienteGerador,
   FinalidadeNFSe,
+  IndicadorRepresentacaoNt009,
   MotivoEmissaoTomadorIntermediario,
   OpcaoSimplesNacional,
   RegimeApuracaoSimplesNacional,
@@ -545,8 +546,8 @@ const fixtureNt009Max = () =>
 describe('parseNfseXml — NFS-e nt009 máxima (todos os opcionais)', () => {
   it('a fixture valida no XSD NFSe do nt009', async () => {
     const schemas = RTC_SCHEMAS.nt009;
-    const main = schemas.find((s) => s.fileName === 'NFSe_v1.01.xsd');
-    if (!main) throw new Error('NFSe_v1.01.xsd ausente');
+    const main = schemas.find((s) => s.fileName.startsWith('NFSe_v'));
+    if (!main) throw new Error('XSD raiz da NFS-e ausente');
     const { validateXML } = await import('xmllint-wasm');
     const out = await validateXML({
       xml: [{ fileName: 'nfse.xml', contents: fixtureNt009Max() }],
@@ -562,6 +563,68 @@ describe('parseNfseXml — NFS-e nt009 máxima (todos os opcionais)', () => {
 
   it('DPS embutido volta igual ao DTO de origem', () => {
     expect(nfse.infNFSe.DPS).toEqual(dpsNt009Max());
+  });
+
+  it('lê emitRepres (TCEmitRepres do bundle 20261208) entre emit e valores', () => {
+    expect(nfse.infNFSe.emitRepres).toEqual({
+      indRepresentacao: IndicadorRepresentacaoNt009.Procurador,
+      identificador: { CPF: '01234567890' },
+    });
+    const comCnpj = parseNfseXml(
+      fixtureNt009Max().replace(
+        /<emitRepres>.*?<\/emitRepres>/,
+        '<emitRepres><indRepresentacao>2</indRepresentacao><CNPJ>00574753000100</CNPJ></emitRepres>',
+      ),
+    );
+    if (comCnpj.layout !== 'nt009') throw new Error('esperava nt009');
+    expect(comCnpj.infNFSe.emitRepres).toEqual({
+      indRepresentacao: IndicadorRepresentacaoNt009.CnpjRaiz,
+      identificador: { CNPJ: '00574753000100' },
+    });
+    // Opcional: emissão feita pelo próprio contribuinte não traz o grupo.
+    const semGrupo = parseNfseXml(fixtureNt009Max().replace(/<emitRepres>.*?<\/emitRepres>/, ''));
+    expect('emitRepres' in semGrupo.infNFSe).toBe(false);
+  });
+
+  it.each([
+    ['grafia da NT 009 (indRepres)', '<indRepres>1</indRepres><CNPJ>00574753000100</CNPJ>', true],
+    [
+      'grafia do Anexo I (indReprentacao)',
+      '<indReprentacao>1</indReprentacao><CNPJ>00574753000100</CNPJ>',
+      true,
+    ],
+    ['sem CNPJ/CPF', '<indRepresentacao>1</indRepresentacao>', false],
+    ['sem indicador', '<CPF>01234567890</CPF>', false],
+  ])('emitRepres leniente — %s: nunca torna a NFS-e ilegível', (_caso, conteudo, lido) => {
+    const lida = parseNfseXml(
+      fixtureNt009Max().replace(
+        /<emitRepres>.*?<\/emitRepres>/,
+        `<emitRepres>${conteudo}</emitRepres>`,
+      ),
+    );
+    if (lida.layout !== 'nt009') throw new Error('esperava nt009');
+    if (lido) {
+      expect(lida.infNFSe.emitRepres).toEqual({
+        indRepresentacao: IndicadorRepresentacaoNt009.RepresentanteLegal,
+        identificador: { CNPJ: '00574753000100' },
+      });
+    } else {
+      expect('emitRepres' in lida.infNFSe).toBe(false);
+    }
+    expect(lida.infNFSe.nNFSe).toBe(nfse.infNFSe.nNFSe);
+  });
+
+  it('lê uma NFS-e nt009 sem infDPS/valores/trib (opcional no XSD da versão 1.02)', () => {
+    const xml = fixtureNt009Max();
+    // Só o `trib` filho direto de `infDPS/valores` (o de IBSCBS/valores fica).
+    const semTrib = xml.replace(/(<\/vAjusteBC>)<trib>.*?<\/trib>(<\/valores>)/, '$1$2');
+    expect(semTrib).not.toBe(xml);
+    const lida = parseNfseXml(semTrib);
+    if (lida.layout !== 'nt009') throw new Error('esperava nt009');
+    expect('trib' in lida.infNFSe.DPS.infDPS.valores).toBe(false);
+    expect(lida.infNFSe.DPS.infDPS.valores.vServPrest).toEqual(
+      nfse.infNFSe.DPS.infDPS.valores.vServPrest,
+    );
   });
 
   it('lê verCalcIBSCBS (TCInfNFSe do bundle 20261124)', () => {

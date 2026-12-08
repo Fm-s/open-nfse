@@ -5,6 +5,8 @@ import {
   endpointsDoLayout,
   endpointsDoLayoutPendentes,
   LAYOUT_ENDPOINTS,
+  mesmaSefinEntreLayouts,
+  servicosPendentesDoLayout,
 } from './ambiente.js';
 import { VERSAO_DO_LAYOUT } from './nfse/layout-ids.js';
 
@@ -78,30 +80,79 @@ describe('endpointsDoLayout', () => {
     expect(endpointsDoLayoutPendentes(Ambiente.Producao, 'nt009')).toBe(true);
   });
 
-  it('o override do chamador vence, campo a campo, e tira o layout de pendente', () => {
+  it('o override do chamador vence, campo a campo; o layout só sai de pendente com Sefin e ADN', () => {
     const semOverride = endpointsDoLayout(Ambiente.Producao, 'nt009');
-    const override = { sefin: 'https://sefin.example.test/SefinNacional' };
-    expect(endpointsDoLayout(Ambiente.Producao, 'nt009', override)).toEqual({
+    const sefin = 'https://sefin.example.test/SefinNacional';
+    const adn = 'https://adn.example.test/contribuintes';
+    expect(endpointsDoLayout(Ambiente.Producao, 'nt009', { sefin })).toEqual({
       ...semOverride,
-      sefin: 'https://sefin.example.test/SefinNacional',
+      sefin,
     });
-    expect(endpointsDoLayoutPendentes(Ambiente.Producao, 'nt009', override)).toBe(false);
-    // Trocar só o ADN não resolve a Sefin pendente.
-    expect(
-      endpointsDoLayoutPendentes(Ambiente.Producao, 'nt009', {
-        adn: 'https://adn.example.test/contribuintes',
-      }),
-    ).toBe(true);
+    expect(servicosPendentesDoLayout(Ambiente.Producao, 'nt009')).toEqual(['sefin', 'adn']);
+    // Só a Sefin: o fetchByNsu continuaria lendo o ADN da versão 1.01.
+    expect(servicosPendentesDoLayout(Ambiente.Producao, 'nt009', { sefin })).toEqual(['adn']);
+    expect(servicosPendentesDoLayout(Ambiente.Producao, 'nt009', { adn })).toEqual(['sefin']);
+    expect(endpointsDoLayoutPendentes(Ambiente.Producao, 'nt009', { sefin })).toBe(true);
+    expect(endpointsDoLayoutPendentes(Ambiente.Producao, 'nt009', { adn })).toBe(true);
+    expect(servicosPendentesDoLayout(Ambiente.Producao, 'nt009', { sefin, adn })).toEqual([]);
+    expect(endpointsDoLayoutPendentes(Ambiente.Producao, 'nt009', { sefin, adn })).toBe(false);
+    // Layout/ambiente sem endpoints próprios nunca fica pendente.
+    expect(servicosPendentesDoLayout(Ambiente.Producao, 'nt004')).toEqual([]);
+    expect(servicosPendentesDoLayout(Ambiente.ProducaoRestrita, 'nt009')).toEqual([]);
   });
 
-  it('endpoints 1.02 e versao 1.02 do nt009 mudam juntos', () => {
-    // Hipótese a conferir no `TVerNFSe` do XSD da 1.02, quando sair: a notícia
-    // do CGNFS-e fala em "versão 1.02" dos leiautes/schemas, então a Sefin 1.02
-    // esperaria DPS `versao="1.02"`. Preencher as URLs sem trocar
-    // VERSAO_DO_LAYOUT (ou o contrário) quebraria a emissão.
-    const temEndpoints = Object.values(LAYOUT_ENDPOINTS.nt009 ?? {}).some(
-      (e) => e.sefin !== undefined || e.adn !== undefined,
+  it.each([
+    ['undefined (process.env não definida)', undefined],
+    ['string vazia', ''],
+    ['só espaços', '   '],
+    ['não-string (chamador JS)', 42],
+    ['null', null],
+  ])(
+    'override com %s conta como campo omitido: a URL padrão fica e o layout segue pendente',
+    (_caso, valor) => {
+      const override = { sefin: valor, adn: valor } as never;
+      expect(endpointsDoLayout(Ambiente.Producao, 'nt009', override)).toEqual(
+        AMBIENTE_ENDPOINTS[Ambiente.Producao],
+      );
+      expect(servicosPendentesDoLayout(Ambiente.Producao, 'nt009', override)).toEqual([
+        'sefin',
+        'adn',
+      ]);
+      expect(endpointsDoLayout(Ambiente.Producao, 'nt004', null as never)).toEqual(
+        AMBIENTE_ENDPOINTS[Ambiente.Producao],
+      );
+    },
+  );
+
+  it('override ignora chaves que não são serviços do ambiente', () => {
+    const r = endpointsDoLayout(Ambiente.Producao, 'nt004', { outro: 'https://x.test' } as never);
+    expect(r).toEqual(AMBIENTE_ENDPOINTS[Ambiente.Producao]);
+  });
+
+  it('mesmaSefinEntreLayouts: layouts diferentes só compartilham a Sefin sem endpoints próprios e sem override', () => {
+    const pr = AMBIENTE_ENDPOINTS[Ambiente.ProducaoRestrita].sefin;
+    const prod = AMBIENTE_ENDPOINTS[Ambiente.Producao].sefin;
+    // Mesmo layout: sempre a mesma Sefin, com ou sem override.
+    expect(mesmaSefinEntreLayouts(Ambiente.Producao, 'nt009', 'nt009', 'https://x.test')).toBe(
+      true,
     );
-    expect(VERSAO_DO_LAYOUT.nt009).toBe(temEndpoints ? '1.02' : '1.01');
+    // Produção Restrita: os dois layouts usam os endpoints atuais.
+    expect(mesmaSefinEntreLayouts(Ambiente.ProducaoRestrita, 'nt009', 'nt004', pr)).toBe(true);
+    expect(mesmaSefinEntreLayouts(Ambiente.ProducaoRestrita, 'nt004', 'nt009', pr)).toBe(true);
+    // ...a menos que o cliente tenha sobrescrito a Sefin.
+    expect(
+      mesmaSefinEntreLayouts(Ambiente.ProducaoRestrita, 'nt009', 'nt004', 'https://x.test'),
+    ).toBe(false);
+    // Produção: o nt009 tem endpoints próprios (mesmo com as URLs pendentes).
+    expect(mesmaSefinEntreLayouts(Ambiente.Producao, 'nt009', 'nt004', prod)).toBe(false);
+    expect(mesmaSefinEntreLayouts(Ambiente.Producao, 'nt004', 'nt009', prod)).toBe(false);
+  });
+
+  it('só o layout da versão 1.02 tem endpoints próprios', () => {
+    // Os endpoints novos são os "da versão 1.02" dos leiautes: um layout que
+    // serializa outra versão não pode ganhar entrada na tabela.
+    for (const layout of Object.keys(LAYOUT_ENDPOINTS) as (keyof typeof LAYOUT_ENDPOINTS)[]) {
+      expect(VERSAO_DO_LAYOUT[layout]).toBe('1.02');
+    }
   });
 });

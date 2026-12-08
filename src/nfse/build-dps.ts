@@ -389,7 +389,7 @@ export interface IbsCbsInputNt009 {
   readonly bensMoveis?: readonly BemMovelInputNt009[];
 }
 
-/** Parâmetros de `buildDps` para o layout `nt009` (NT 009 release 2, bundle `20261124`). */
+/** Parâmetros de `buildDps` para o layout `nt009` (NT 009 releases 1 a 3, versão 1.02, bundle `20261208`). */
 export interface BuildDpsParamsNt009 extends BuildDpsParamsBase {
   /** Layout da DPS. Obrigatório — sem default. */
   readonly layout: 'nt009';
@@ -425,7 +425,7 @@ const DEFAULT_IND_TOT_TRIB: IndicadorTotalTributos = '0' as IndicadorTotalTribut
  *
  * No layout `nt009`, `ajusteBC` (ajuste da base de cálculo) e `ibsCbs` (grupo
  * IBS/CBS, imóvel, bens móveis) também são montados aqui — sem cálculo de
- * tributo. As regras de rejeição **fechadas** do Anexo I 20261124 (que
+ * tributo. As regras de rejeição **fechadas** do Anexo I 20261208 (que
  * dependem só dos inputs) são checadas antes; as que dependem de cadastro,
  * parametrização municipal ou da calculadora do IBS/CBS ficam com a SEFIN.
  *
@@ -712,7 +712,7 @@ function buildUnidadeImobiliariaNt009(u: UnidadeImobiliariaInputNt009): RtcUnida
 
 /**
  * E0532 — serviço sem incidência de ISSQN exige `tribISSQN=4`. O alcance muda
- * por layout: Anexo I 20260209 (`nt004`) cita só o 99.01.01; Anexo I 20261124
+ * por layout: Anexo I 20260209 (`nt004`) cita só o 99.01.01; Anexo I 20261208
  * (`nt009`) estende a todo 99.XX.XX (inclui locação 99.03 e bens móveis 99.04).
  */
 function assertIncidenciaPorServico(params: BuildDpsParams): void {
@@ -761,7 +761,7 @@ const SUBITEM_LOCACAO_IMOVEL = '9903';
 const CTRIBNAC_BENS_MOVEIS = '990401';
 
 /**
- * Regras de rejeição fechadas do Anexo I 20261124 (só `nt009`, execução
+ * Regras de rejeição fechadas do Anexo I 20261208 (só `nt009`, execução
  * SEFIN) — dependem apenas dos inputs, sem consulta a cadastro,
  * parametrização municipal ou calculadora do IBS/CBS.
  */
@@ -843,7 +843,7 @@ const TIPOS_AJUSTE_BC_PARCEIRO_OU_REEMBOLSO: ReadonlySet<TipoAjusteBCNt009> = ne
 const DOC_FISCAL_OUTRO_COMPETENCIA_LIMITE = '2026-01-01';
 
 /**
- * Regras de rejeição fechadas do ajuste de BC (Anexo I 20261124), checáveis
+ * Regras de rejeição fechadas do ajuste de BC (Anexo I 20261208), checáveis
  * offline antes de montar a DPS. Datas comparadas como o serializer as emite
  * (`formatDate`, dia de Brasília) e valores como `comoSerializado`.
  */
@@ -975,11 +975,8 @@ function assertAjusteBCNt009(a: AjusteBCInputNt009, params: BuildDpsParamsNt009)
   }
 }
 
-/** E0903 — subitens da LC 116 que exigem `tpOper` (25.05, 15.09, 17.12, 10.05). */
-const SUBITENS_COM_TP_OPER: ReadonlySet<string> = new Set(['2505', '1509', '1712', '1005']);
-
 /**
- * Regras de rejeição fechadas do grupo IBS/CBS (Anexo I 20261124). Ficam de
+ * Regras de rejeição fechadas do grupo IBS/CBS (Anexo I 20261208). Ficam de
  * fora as que dependem da calculadora do IBS/CBS ou de tabelas externas, e
  * E0855 (IBSCBS obrigatório a partir de 01/10/2026), que o CGNFS-e não aplica
  * até 31/12/2026. As obrigatoriedades por serviço (E0937, E0963) só são
@@ -1009,18 +1006,18 @@ function assertIbsCbsNt009(i: IbsCbsInputNt009, params: BuildDpsParamsNt009): vo
       'E0970',
     );
   }
-  // E0903 — tpOper obrigatório em compra governamental e nos subitens listados.
-  // (E0904, o inverso, depende da correspondência NBS ↔ LC 116 — não checado.)
-  if (
-    i.tpOper === undefined &&
-    (i.tpEnteGov !== undefined || SUBITENS_COM_TP_OPER.has(subitem(cTribNac)))
-  ) {
+  // E0903 (Anexo I 20261208) — tpOper obrigatório em compra governamental. Até
+  // o Anexo I 20261124 a regra também o exigia nos subitens 25.05, 15.09, 17.12
+  // e 10.05; a lista saiu da E0903 e a E0904 passou a admitir o campo, fora da
+  // compra governamental, só em 17.12 e 10.05. (E0904 depende da
+  // correspondência NBS ↔ LC 116 — não checada.)
+  if (i.tpOper === undefined && i.tpEnteGov !== undefined) {
     throw new RuleViolationError(
-      'ibsCbs.tpOper é obrigatório quando tpEnteGov é informado ou o serviço é 25.05, 15.09, 17.12 ou 10.05 — per E0903',
+      'ibsCbs.tpOper é obrigatório quando tpEnteGov é informado — per E0903',
       'E0903',
     );
   }
-  // E0915 (Anexo I 20261124) — em águas marítimas só valem os cIndOp 10XXXX
+  // E0915 (Anexo I 20261208) — em águas marítimas só valem os cIndOp 10XXXX
   // listados. Checado só com cIndOp informado (o campo é opcional no XSD).
   const cLocPrestacao = params.servico.codMunicipioPrestacao ?? params.emitente.codMunicipio;
   if (
@@ -1363,7 +1360,7 @@ function assertSimplesNacionalConsistency(regime: RegimeTributario): void {
 function assertValoresConsistency(v: ValoresInput, regime: RegimeTributario, layout: Layout): void {
   // E0424 — vReceb não deve ser informado quando o emitente é o prestador ou o
   // tomador (nt004, Anexo I 20260209: tpEmit 1 ou 2) ou também o intermediário
-  // (nt009, Anexo I 20261124: tpEmit 1, 2 ou 3). buildDps sempre usa tpEmit=1,
+  // (nt009, Anexo I 20261208: tpEmit 1, 2 ou 3). buildDps sempre usa tpEmit=1,
   // então vReceb aqui é rejeição garantida nos dois layouts; só o texto muda.
   if (v.vReceb !== undefined) {
     throw new RuleViolationError(

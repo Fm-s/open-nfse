@@ -297,7 +297,7 @@ export enum ModoPrestacaoNt004 {
 
 /**
  * Modo de prestação no comércio exterior (`TSModoPrestacao`, layout nt009 —
- * `schemas/1.01-nt009/tiposSimples_v1.01.xsd`, bundle `20261124`), campo
+ * `schemas/1.02-nt009/tiposSimples_v1.02.xsd`, bundle `20261124`), campo
  * `serv/comExt/mdPrestacao`. Em relação ao nt004: `3` passa a ser Movimento
  * Temporário de Pessoas Físicas, `4` Consumo no Exterior, e entra o `5`
  * (consumo concomitante — `vServ` leva só a parcela consumida no país, na
@@ -445,7 +445,7 @@ export enum TipoReembolsoRepasseNt004 {
 
 /**
  * Tipo de ajuste da base de cálculo (`TSRTCTpAjusteBC`, layout nt009 —
- * `schemas/1.01-nt009/tiposSimples_v1.01.xsd`), campo
+ * `schemas/1.02-nt009/tiposSimples_v1.02.xsd`), campo
  * `valores/vAjusteBC/documentos/docAjusteBC/tpAjusteBC`. `99` = outras deduções
  * exclusivas do ISSQN; `101`–`104` e `199` correspondem aos reembolsos/repasses
  * que no nt004 iam em `IBSCBS/valores/gReeRepRes` (`TipoReembolsoRepasseNt004`).
@@ -469,7 +469,7 @@ export enum TipoAjusteBCNt009 {
 /**
  * Tipo de ajuste da base de cálculo do IBS/CBS na locação, cessão ou
  * arrendamento de imóveis (`TSAjusteBCLocImoveis`, layout nt009 —
- * `schemas/1.01-nt009/tiposSimples_v1.01.xsd`), campo
+ * `schemas/1.02-nt009/tiposSimples_v1.02.xsd`), campo
  * `IBSCBS/imovel/gUnidImob/gAjusteBCLocImoveis/tpAjusteBCLocImoveis`.
  */
 export enum TipoAjusteBCLocImoveisNt009 {
@@ -537,6 +537,17 @@ export enum TipoDetCobrancaCondominioNt009 {
   AreaVaga = '035',
   CondominioIrrecuperavel = '036',
   Outro = '999',
+}
+
+/**
+ * Tipo de representação do emitente (`TCEmitRepres/indRepresentacao`, layout
+ * nt009, bundle `20261208`; NT 009 v1.02 item 2.18, que chama o campo de
+ * `indRepres`). Gerado pela Sefin Nacional.
+ */
+export enum IndicadorRepresentacaoNt009 {
+  RepresentanteLegal = '1',
+  CnpjRaiz = '2',
+  Procurador = '3',
 }
 
 /**

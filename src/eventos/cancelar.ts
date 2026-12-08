@@ -61,23 +61,25 @@ export type CancelarResult =
     };
 
 /**
- * `layout` (opcional; o `NfseClient` passa o seu) é gravado no `PendingEvent`
- * persistido em falha transiente. Valor desconhecido → `InvalidLayoutError`.
+ * `layout` (obrigatório; o `NfseClient` passa o seu) define o atributo
+ * `versao` do pedido (`1.01` no `nt004`, `1.02` no `nt009`) e o pattern da
+ * chave no `Id`, e é gravado no `PendingEvent` persistido em falha transiente.
+ * Valor ausente ou desconhecido → `InvalidLayoutError`.
  */
 export async function cancelar(
   httpClient: HttpClient,
   certificate: A1Certificate,
   retryPolicy: RetryPolicy,
   params: CancelarParams,
-  layout?: Layout,
+  layout: Layout,
 ): Promise<CancelarResult> {
-  // Chamador JS: layout desconhecido não vai parar no PendingEvent.
-  if (layout !== undefined) assertLayout(layout);
+  // Chamador JS: layout ausente/desconhecido não vira pedido nem PendingEvent.
+  assertLayout(layout);
   validarCancelamento(params);
 
   const isTransient = params.isTransient ?? defaultIsTransient;
 
-  const xmlPedido = buildCancelamentoXml(params);
+  const xmlPedido = buildCancelamentoXml(params, { layout });
   // Sign up-front so that, if the POST fails transiently, the persisted
   // entry carries genuinely signed XML — `replayPendingEvents` re-POSTs
   // with `xmlJaAssinado: true`, so unsigned XML in the store would be
@@ -100,7 +102,7 @@ export async function cancelar(
       firstAttemptAt: now,
     });
     const pending = buildPendingEvent({
-      ...(layout !== undefined ? { layout } : {}),
+      layout,
       kind: 'cancelamento_simples',
       chaveNfse: params.chaveAcesso,
       tipoEvento: '101101',
@@ -286,7 +288,7 @@ export function prepararSubstituicao<L extends Layout>(params: SubstituirParams<
   }
   // TSChaveNFSe — chSubstda precisa ter a forma da chave antes de comparar
   // posições (chamador JS sem chaveOriginal, chave truncada etc.).
-  assertChSubstdaTSChaveNFSe(subst.chSubstda);
+  assertChSubstdaTSChaveNFSe(subst.chSubstda, params.novaDps.layout);
   // Rule E0042 — Cód.Mun./Tipo de Inscrição/Inscrição da chave substituída
   // devem corresponder exatamente aos do Id desta DPS.
   assertChSubstdaCorrespondeAoIdDps(subst.chSubstda, params.novaDps.infDPS.Id);
@@ -338,14 +340,24 @@ function comSubst(dps: DPS, subst: Substituicao): DPS {
   }
 }
 
-// TSChaveNFSe (tiposSimples_v1.01.xsd, idêntico nos bundles nt004 e nt009):
-// maxLength 50 + pattern `[0-9]{6}([0-9A-Z]{14})[0-9]{30}` (âncoras implícitas no XSD).
-// Inconsistência oficial: a regra de formação (`TSIdNFSe`, `TSIdPedRegEvt`) põe a
-// Inscrição nas posições 10–23, então a chave de um CNPJ alfanumérico com letra
-// no 12º caractere não casa com `TSChaveNFSe`. Aqui o campo é enviado e validado
-// contra o XSD pela Sefin, então o guard espelha o XSD (as leituras aceitam as
-// duas formas — ver `REGEX_CHAVE_ACESSO` em `nfse/chave-acesso.ts`).
-const REGEX_TS_CHAVE_NFSE = /^[0-9]{6}[0-9A-Z]{14}[0-9]{30}$/;
+// TSChaveNFSe (`tiposSimples` de cada bundle; maxLength 50, âncoras implícitas no XSD):
+// - nt004 (20260727): `[0-9]{6}([0-9A-Z]{14})[0-9]{30}`. Inconsistência oficial: a
+//   regra de formação (`TSIdNFSe`, `TSIdPedRegEvt`) põe a Inscrição nas posições
+//   10–23, então a chave de um CNPJ alfanumérico com letra no 12º caractere não
+//   casa com `TSChaveNFSe`.
+// - nt009 (20261208, versão 1.02): `[0-9]{9}[0-9A-Z]{14}[0-9]{22}[0-9A-Z]{4}[0-9]`
+//   — Inscrição em 10–23 (a inconsistência foi corrigida) e o código aleatório
+//   alfanumérico da chave do release 3 em 46–49.
+// O campo é enviado e validado contra o XSD pela Sefin, então o guard espelha o
+// XSD do layout da DPS (as leituras aceitam todas as formas — ver
+// `REGEX_CHAVE_ACESSO` em `nfse/chave-acesso.ts`).
+const REGEX_TS_CHAVE_NFSE: Readonly<Record<Layout, { re: RegExp; pattern: string }>> = {
+  nt004: { re: /^[0-9]{6}[0-9A-Z]{14}[0-9]{30}$/, pattern: '[0-9]{6}[0-9A-Z]{14}[0-9]{30}' },
+  nt009: {
+    re: /^[0-9]{9}[0-9A-Z]{14}[0-9]{22}[0-9A-Z]{4}[0-9]$/,
+    pattern: '[0-9]{9}[0-9A-Z]{14}[0-9]{22}[0-9A-Z]{4}[0-9]',
+  },
+};
 
 /**
  * Forma da chave substituída (`subst/chSubstda`, tipo `TSChaveNFSe`). Roda
@@ -353,17 +365,21 @@ const REGEX_TS_CHAVE_NFSE = /^[0-9]{6}[0-9A-Z]{14}[0-9]{30}$/;
  * erro tipado de formato — não um `TypeError` nem uma E0042 enganosa — mesmo
  * com `skipValidation` (que desliga a validação XSD).
  */
-function assertChSubstdaTSChaveNFSe(chSubstda: unknown): asserts chSubstda is string {
-  if (typeof chSubstda !== 'string' || !REGEX_TS_CHAVE_NFSE.test(chSubstda)) {
+function assertChSubstdaTSChaveNFSe(
+  chSubstda: unknown,
+  layout: Layout,
+): asserts chSubstda is string {
+  const { re, pattern } = REGEX_TS_CHAVE_NFSE[assertLayout(layout)];
+  if (typeof chSubstda !== 'string' || !re.test(chSubstda)) {
     throw new RuleViolationError(
-      `chaveOriginal (subst/chSubstda) deve ser uma chave de NFS-e de 50 posições no formato [0-9]{6}[0-9A-Z]{14}[0-9]{30}, recebido ${JSON.stringify(chSubstda)} — per TSChaveNFSe`,
+      `chaveOriginal (subst/chSubstda) deve ser uma chave de NFS-e de 50 posições no formato ${pattern} (layout ${layout}), recebido ${JSON.stringify(chSubstda)} — per TSChaveNFSe`,
       'TSChaveNFSe',
     );
   }
 }
 
 /**
- * E0042 (Anexo I nt004 `RN DPS_NFS-e:r170` / nt009 `RN DPS_NFS-e 1.01:r179`,
+ * E0042 (Anexo I nt004 `RN DPS_NFS-e:r170` / nt009 `RN DPS_NFS-e 1.02:r183`,
  * Obrig./Rej., executada pela Sefin): a correspondência exata de Cód.Mun. /
  * Tipo de Inscrição / Inscrição entre a chave substituída e o Id desta DPS.
  * Posições pela regra de formação dos XSDs (idêntica nos dois bundles):

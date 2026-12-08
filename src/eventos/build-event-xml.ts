@@ -9,6 +9,8 @@ import type {
   TipoAmbienteDps,
   TipoEventoNfse,
 } from '../nfse/enums.js';
+import { assertLayout, type Layout } from '../nfse/layout.js';
+import { VERSAO_DO_LAYOUT } from '../nfse/layout-ids.js';
 import { DEFAULT_VER_APLIC } from '../version.js';
 import { ATTR_PREFIX } from '../xml/parser.js';
 import { buildEventoPedidoId } from './event-id.js';
@@ -16,6 +18,11 @@ import { buildEventoPedidoId } from './event-id.js';
 const NFSE_NS = 'http://www.sped.fazenda.gov.br/nfse';
 
 export interface BuildEventoXmlOptions {
+  /**
+   * Layout do pedido — obrigatório, sem default. Define o atributo `versao`
+   * (`1.01` no `nt004`, `1.02` no `nt009`) e o pattern da chave no `Id`.
+   */
+  readonly layout: Layout;
   readonly includeXmlDeclaration?: boolean;
 }
 
@@ -47,7 +54,6 @@ export interface BuildSubstituicaoXmlParams {
 }
 
 const DEFAULT_TP_AMB = '2' as TipoAmbienteDps;
-const VERSAO_EVENTO = '1.01';
 const TIPO_CANCELAMENTO = '101101' as TipoEventoNfse;
 const TIPO_CANCELAMENTO_SUBSTITUICAO = '105102' as TipoEventoNfse;
 
@@ -60,13 +66,16 @@ const xmlBuilder = new XMLBuilder({
 
 /**
  * Constrói o XML de pedido de registro do evento de **cancelamento** (101101).
- * Segue a sequência do `TCInfPedReg` da RTC v1.01 e coloca o detalhe em `<e101101>`.
+ * Segue a sequência do `TCInfPedReg` e coloca o detalhe em `<e101101>`. O
+ * `options.layout` é obrigatório: define o atributo `versao` do pedido.
  */
 export function buildCancelamentoXml(
   params: BuildCancelamentoXmlParams,
-  options?: BuildEventoXmlOptions,
+  options: BuildEventoXmlOptions,
 ): string {
+  const layout = assertLayout((options as { readonly layout?: unknown } | undefined)?.layout);
   const Id = buildEventoPedidoId({
+    layout,
     chaveAcesso: params.chaveAcesso,
     tipoEvento: TIPO_CANCELAMENTO,
   });
@@ -94,9 +103,11 @@ export function buildCancelamentoXml(
  */
 export function buildSubstituicaoXml(
   params: BuildSubstituicaoXmlParams,
-  options?: BuildEventoXmlOptions,
+  options: BuildEventoXmlOptions,
 ): string {
+  const layout = assertLayout((options as { readonly layout?: unknown } | undefined)?.layout);
   const Id = buildEventoPedidoId({
+    layout,
     chaveAcesso: params.chaveOriginal,
     tipoEvento: TIPO_CANCELAMENTO_SUBSTITUICAO,
   });
@@ -127,7 +138,7 @@ function renderPedRegEvento(
     readonly ambGer?: AmbienteGeradorEvento;
   },
   detEvento: object,
-  options: BuildEventoXmlOptions | undefined,
+  options: BuildEventoXmlOptions,
 ): string {
   const autor =
     'CNPJ' in params.autor ? { CNPJAutor: params.autor.CNPJ } : { CPFAutor: params.autor.CPF };
@@ -145,7 +156,7 @@ function renderPedRegEvento(
   const root = {
     pedRegEvento: {
       [`${ATTR_PREFIX}xmlns`]: NFSE_NS,
-      [`${ATTR_PREFIX}versao`]: VERSAO_EVENTO,
+      [`${ATTR_PREFIX}versao`]: VERSAO_DO_LAYOUT[options.layout],
       infPedReg: {
         [`${ATTR_PREFIX}Id`]: Id,
         tpAmb: params.tpAmb ?? DEFAULT_TP_AMB,
@@ -162,7 +173,7 @@ function renderPedRegEvento(
   void params.ambGer;
 
   const body = xmlBuilder.build(root) as string;
-  return options?.includeXmlDeclaration === false
+  return options.includeXmlDeclaration === false
     ? body
     : `<?xml version="1.0" encoding="UTF-8"?>${body}`;
 }

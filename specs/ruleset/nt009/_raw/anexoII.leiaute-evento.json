@@ -1,8 +1,8 @@
 {
-  "source": "anexo_ii-sefin_adn-pedregevt_evt-snnfse_prodrest-v1-01-20261020.xlsx",
+  "source": "anexo_ii-sefin_adn-pedregevt_evt-snnfse_prodrest-v1-02-20261208.xlsx",
   "sheet": "LEIAUTE EVENTO_PED.REG.EVENTO",
   "dims": {
-    "rows": 86,
+    "rows": 90,
     "cols": 9
   },
   "hiddenCols": [],
@@ -152,6 +152,62 @@
       "cells": [
         "10",
         "evento/infEvento/",
+        "emitRepres",
+        "G",
+        "-",
+        "0-1",
+        "-",
+        "Grupo de informações exclusivas referentes a emissões por representação do emitente da NFS-e referenciada",
+        "-"
+      ]
+    },
+    {
+      "r": 12,
+      "cells": [
+        "11",
+        "evento/infEvento/emitRepres/",
+        "indReprentacao",
+        "E",
+        "N",
+        "1-1",
+        "1",
+        "Indicador da representação do emitente da NFS-e referenciada:\n\n1 - Emissão por Representante Legal;\n2 - Emissão por CNPJ Raiz;\n3 - Emissão por Procurador;",
+        null
+      ]
+    },
+    {
+      "r": 13,
+      "cells": [
+        "12",
+        "evento/infEvento/emitRepres/",
+        "CNPJ",
+        "E",
+        "C",
+        "1-1",
+        "14",
+        "Número da inscrição federal (CNPJ) do representante do emitente da NFS-e.",
+        "Campo preenchido quando o representante do emitente da NFS-e referenciada for pessoa jurídica."
+      ]
+    },
+    {
+      "r": 14,
+      "cells": [
+        "13",
+        "evento/infEvento/emitRepres/",
+        "CPF",
+        "E",
+        "C",
+        "1-1",
+        "11",
+        "Número da inscrição federal (CPF) do representante do emitente da NFS-e.",
+        "Campo preenchido quando o representante do emitente da NFS-e referenciada for pessoa física."
+      ]
+    },
+    {
+      "r": 15,
+      "cells": [
+        "14",
+        "evento/infEvento/",
         "pedRegEvento",
         "G",
         "G",
@@ -162,9 +218,9 @@
       ]
     },
     {
-      "r": 12,
+      "r": 16,
       "cells": [
-        "11",
+        "15",
         "evento/pedRegEvento/",
         "versao",
         "A",
@@ -176,9 +232,9 @@
       ]
     },
     {
-      "r": 13,
+      "r": 17,
       "cells": [
-        "12",
+        "16",
         "evento/pedRegEvento/",
         "infPedReg",
         "G",
@@ -190,9 +246,9 @@
       ]
     },
     {
-      "r": 14,
+      "r": 18,
       "cells": [
-        "13",
+        "17",
         "evento/pedRegEvento/infPedReg/",
         "id",
         "ID",
@@ -204,9 +260,9 @@
       ]
     },
     {
-      "r": 15,
+      "r": 19,
       "cells": [
-        "14",
+        "18",
         "evento/pedRegEvento/infPedReg/",
         "tpAmb",
         "E",
@@ -218,9 +274,9 @@
       ]
     },
     {
-      "r": 16,
+      "r": 20,
       "cells": [
-        "15",
+        "19",
         "evento/pedRegEvento/infPedReg/",
         "verAplic",
         "E",
@@ -232,9 +288,9 @@
       ]
     },
     {
-      "r": 17,
+      "r": 21,
       "cells": [
-        "16",
+        "20",
         "evento/pedRegEvento/infPedReg/",
         "dhEvento",
         "E",
@@ -246,9 +302,9 @@
       ]
     },
     {
-      "r": 18,
+      "r": 22,
       "cells": [
-        "17",
+        "21",
         "evento/pedRegEvento/infPedReg/",
         "CNPJAutor",
         "CE",
@@ -260,9 +316,9 @@
       ]
     },
     {
-      "r": 19,
+      "r": 23,
       "cells": [
-        "18",
+        "22",
         "evento/pedRegEvento/infPedReg/",
         "CPFAutor",
         "CE",
@@ -274,9 +330,9 @@
       ]
     },
     {
-      "r": 20,
+      "r": 24,
       "cells": [
-        "19",
+        "23",
         "evento/pedRegEvento/infPedReg/",
         "chNFSe",
         "CE",
@@ -288,9 +344,9 @@
       ]
     },
     {
-      "r": 21,
+      "r": 25,
       "cells": [
-        "20",
+        "24",
         "evento/pedRegEvento/infPedReg/",
         "e101101",
         "CG",
@@ -302,9 +358,9 @@
       ]
     },
     {
-      "r": 22,
+      "r": 26,
       "cells": [
-        "21",
+        "25",
         "evento/pedRegEvento/infPedReg/e101101/",
         "xDesc",
         "E",
@@ -316,9 +372,9 @@
       ]
     },
     {
-      "r": 23,
+      "r": 27,
       "cells": [
-        "22",
+        "26",
         "evento/pedRegEvento/infPedReg/e101101/",
         "cMotivo",
         "E",
@@ -330,9 +386,9 @@
       ]
     },
     {
-      "r": 24,
+      "r": 28,
       "cells": [
-        "23",
+        "27",
         "evento/pedRegEvento/infPedReg/e101101/",
         "xMotivo",
         "E",
@@ -344,9 +400,9 @@
       ]
     },
     {
-      "r": 25,
+      "r": 29,
       "cells": [
-        "24",
+        "28",
         "evento/pedRegEvento/infPedReg/",
         "e105102",
         "CG",
@@ -358,9 +414,9 @@
       ]
     },
     {
-      "r": 26,
+      "r": 30,
       "cells": [
-        "25",
+        "29",
         "evento/pedRegEvento/infPedReg/e105102/",
         "xDesc",
         "E",
@@ -372,9 +428,9 @@
       ]
     },
     {
-      "r": 27,
+      "r": 31,
       "cells": [
-        "26",
+        "30",
         "evento/pedRegEvento/infPedReg/e105102/",
         "cMotivo",
         "E",
@@ -386,9 +442,9 @@
       ]
     },
     {
-      "r": 28,
+      "r": 32,
       "cells": [
-        "27",
+        "31",
         "evento/pedRegEvento/infPedReg/e105102/",
         "xMotivo",
         "E",
@@ -400,9 +456,9 @@
       ]
     },
     {
-      "r": 29,
+      "r": 33,
       "cells": [
-        "28",
+        "32",
         "evento/pedRegEvento/infPedReg/e105102/",
         "chSubstituta",
         "E",
@@ -414,9 +470,9 @@
       ]
     },
     {
-      "r": 30,
+      "r": 34,
       "cells": [
-        "29",
+        "33",
         "evento/pedRegEvento/infPedReg/",
         "e101103",
         "CG",
@@ -428,9 +484,9 @@
       ]
     },
     {
-      "r": 31,
+      "r": 35,
       "cells": [
-        "30",
+        "34",
         "evento/pedRegEvento/infPedReg/e101103/",
         "xDesc",
         "E",
@@ -442,9 +498,9 @@
       ]
     },
     {
-      "r": 32,
+      "r": 36,
       "cells": [
-        "31",
+        "35",
         "evento/pedRegEvento/infPedReg/e101103/",
         "cMotivo",
         "E",
@@ -456,9 +512,9 @@
       ]
     },
     {
-      "r": 33,
+      "r": 37,
       "cells": [
-        "32",
+        "36",
         "evento/pedRegEvento/infPedReg/e101103/",
         "xMotivo",
         "E",
@@ -470,9 +526,9 @@
       ]
     },
     {
-      "r": 34,
+      "r": 38,
       "cells": [
-        "33",
+        "37",
         "evento/pedRegEvento/infPedReg/",
         "e105104",
         "CG",
@@ -484,9 +540,9 @@
       ]
     },
     {
-      "r": 35,
+      "r": 39,
       "cells": [
-        "34",
+        "38",
         "evento/pedRegEvento/infPedReg/e105104/",
         "xDesc",
         "E",
@@ -498,9 +554,9 @@
       ]
     },
     {
-      "r": 36,
+      "r": 40,
       "cells": [
-        "35",
+        "39",
         "evento/pedRegEvento/infPedReg/e105104/",
         "CPFAgTrib",
         "E",
@@ -512,9 +568,9 @@
       ]
     },
     {
-      "r": 37,
+      "r": 41,
       "cells": [
-        "36",
+        "40",
         "evento/pedRegEvento/infPedReg/e105104/",
         "nProcAdm",
         "E",
@@ -526,9 +582,9 @@
       ]
     },
     {
-      "r": 38,
+      "r": 42,
       "cells": [
-        "37",
+        "41",
         "evento/pedRegEvento/infPedReg/e105104/",
         "cMotivo",
         "E",
@@ -540,9 +596,9 @@
       ]
     },
     {
-      "r": 39,
+      "r": 43,
       "cells": [
-        "38",
+        "42",
         "evento/pedRegEvento/infPedReg/e105104/",
         "xMotivo",
         "E",
@@ -554,9 +610,9 @@
       ]
     },
     {
-      "r": 40,
+      "r": 44,
       "cells": [
-        "39",
+        "43",
         "evento/pedRegEvento/infPedReg/",
         "e105105",
         "CG",
@@ -568,9 +624,9 @@
       ]
     },
     {
-      "r": 41,
+      "r": 45,
       "cells": [
-        "40",
+        "44",
         "evento/pedRegEvento/infPedReg/e105105/",
         "xDesc",
         "E",
@@ -582,9 +638,9 @@
       ]
     },
     {
-      "r": 42,
+      "r": 46,
       "cells": [
-        "41",
+        "45",
         "evento/pedRegEvento/infPedReg/e105105/",
         "CPFAgTrib",
         "E",
@@ -596,9 +652,9 @@
       ]
     },
     {
-      "r": 43,
+      "r": 47,
       "cells": [
-        "42",
+        "46",
         "evento/pedRegEvento/infPedReg/e105105/",
         "nProcAdm",
         "E",
@@ -610,9 +666,9 @@
       ]
     },
     {
-      "r": 44,
+      "r": 48,
       "cells": [
-        "43",
+        "47",
         "evento/pedRegEvento/infPedReg/e105105/",
         "cMotivo",
         "E",
@@ -624,9 +680,9 @@
       ]
     },
     {
-      "r": 45,
+      "r": 49,
       "cells": [
-        "44",
+        "48",
         "evento/pedRegEvento/infPedReg/e105105/",
         "xMotivo",
         "E",
@@ -638,9 +694,9 @@
       ]
     },
     {
-      "r": 46,
+      "r": 50,
       "cells": [
-        "45",
+        "49",
         "evento/pedRegEvento/infPedReg/",
         "e202201",
         "CG",
@@ -652,9 +708,9 @@
       ]
     },
     {
-      "r": 47,
+      "r": 51,
       "cells": [
-        "46",
+        "50",
         "evento/pedRegEvento/infPedReg/202201/",
         "xDesc",
         "E",
@@ -666,9 +722,9 @@
       ]
     },
     {
-      "r": 48,
+      "r": 52,
       "cells": [
-        "47",
+        "51",
         "evento/pedRegEvento/infPedReg/",
         "e203202",
         "CG",
@@ -680,9 +736,9 @@
       ]
     },
     {
-      "r": 49,
+      "r": 53,
       "cells": [
-        "48",
+        "52",
         "evento/pedRegEvento/infPedReg/e203202/",
         "xDesc",
         "E",
@@ -694,9 +750,9 @@
       ]
     },
     {
-      "r": 50,
+      "r": 54,
       "cells": [
-        "49",
+        "53",
         "evento/pedRegEvento/infPedReg/",
         "e204203",
         "CG",
@@ -708,9 +764,9 @@
       ]
     },
     {
-      "r": 51,
+      "r": 55,
       "cells": [
-        "50",
+        "54",
         "evento/pedRegEvento/infPedReg/e204203/",
         "xDesc",
         "E",
@@ -722,9 +778,9 @@
       ]
     },
     {
-      "r": 52,
+      "r": 56,
       "cells": [
-        "51",
+        "55",
         "evento/pedRegEvento/infPedReg/",
         "e205204",
         "CG",
@@ -736,9 +792,9 @@
       ]
     },
     {
-      "r": 53,
+      "r": 57,
       "cells": [
-        "52",
+        "56",
         "evento/pedRegEvento/infPedReg/e205204/",
         "xDesc",
         "E",
@@ -750,9 +806,9 @@
       ]
     },
     {
-      "r": 54,
+      "r": 58,
       "cells": [
-        "53",
+        "57",
         "evento/pedRegEvento/infPedReg/",
         "e202205",
         "CG",
@@ -764,9 +820,9 @@
       ]
     },
     {
-      "r": 55,
+      "r": 59,
       "cells": [
-        "54",
+        "58",
         "evento/pedRegEvento/infPedReg/e202205/",
         "xDesc",
         "E",
@@ -778,66 +834,10 @@
       ]
     },
     {
-      "r": 56,
-      "cells": [
-        "55",
-        "evento/pedRegEvento/infPedReg/e202205/",
-        "cMotivo",
-        "E",
-        "N",
-        "1-1",
-        "1",
-        "Motivo da Rejeição da NFS-e:\n\n1 - NFS-e em duplicidade;\n2 - NFS-e já emitida pelo tomador;\n3 - Não ocorrência do fato gerador;\n4 - Erro quanto a responsabilidade tributária;\n5 - Erro quanto ao valor do serviço, valor das deduções ou serviço prestado ou data do fato gerador;\n9 - Outros;",
-        "-"
-      ]
-    },
-    {
-      "r": 57,
-      "cells": [
-        "56",
-        "evento/pedRegEvento/infPedReg/e202205/",
-        "xMotivo",
-        "E",
-        "C",
-        "0-1",
-        "15-255",
-        "Descrição para explicitar o motivo indicado neste evento.",
-        "-"
-      ]
-    },
-    {
-      "r": 58,
-      "cells": [
-        "57",
-        "evento/pedRegEvento/infPedReg/",
-        "e203206",
-        "CG",
-        "-",
-        "1-1",
-        "-",
-        "Parte Específica do Evento\nManifestação de NFS-e - Rejeição do Tomador",
-        "-"
-      ]
-    },
-    {
-      "r": 59,
-      "cells": [
-        "58",
-        "evento/pedRegEvento/infPedReg/e203206/",
-        "xDesc",
-        "E",
-        "C",
-        "1-1",
-        "5-60",
-        "Descrição do evento:\nManifestação de NFS-e - Rejeição do Tomador",
-        "-"
-      ]
-    },
-    {
       "r": 60,
       "cells": [
         "59",
-        "evento/pedRegEvento/infPedReg/e203206/",
+        "evento/pedRegEvento/infPedReg/e202205/",
         "cMotivo",
         "E",
         "N",
@@ -851,7 +851,7 @@
       "r": 61,
       "cells": [
         "60",
-        "evento/pedRegEvento/infPedReg/e203206/",
+        "evento/pedRegEvento/infPedReg/e202205/",
         "xMotivo",
         "E",
         "C",
@@ -866,12 +866,12 @@
       "cells": [
         "61",
         "evento/pedRegEvento/infPedReg/",
-        "e204207",
+        "e203206",
         "CG",
         "-",
         "1-1",
         "-",
-        "Parte Específica do Evento\nManifestação de NFS-e - Rejeição do Intermediário",
+        "Parte Específica do Evento\nManifestação de NFS-e - Rejeição do Tomador",
         "-"
       ]
     },
@@ -879,13 +879,13 @@
       "r": 63,
       "cells": [
         "62",
-        "evento/pedRegEvento/infPedReg/e204207/",
+        "evento/pedRegEvento/infPedReg/e203206/",
         "xDesc",
         "E",
         "C",
         "1-1",
         "5-60",
-        "Descrição do evento:\nManifestação de NFS-e - Rejeição do Intermediário",
+        "Descrição do evento:\nManifestação de NFS-e - Rejeição do Tomador",
         "-"
       ]
     },
@@ -893,7 +893,7 @@
       "r": 64,
       "cells": [
         "63",
-        "evento/pedRegEvento/infPedReg/e204207/",
+        "evento/pedRegEvento/infPedReg/e203206/",
         "cMotivo",
         "E",
         "N",
@@ -907,7 +907,7 @@
       "r": 65,
       "cells": [
         "64",
-        "evento/pedRegEvento/infPedReg/e204207/",
+        "evento/pedRegEvento/infPedReg/e203206/",
         "xMotivo",
         "E",
         "C",
@@ -922,6 +922,62 @@
       "cells": [
         "65",
         "evento/pedRegEvento/infPedReg/",
+        "e204207",
+        "CG",
+        "-",
+        "1-1",
+        "-",
+        "Parte Específica do Evento\nManifestação de NFS-e - Rejeição do Intermediário",
+        "-"
+      ]
+    },
+    {
+      "r": 67,
+      "cells": [
+        "66",
+        "evento/pedRegEvento/infPedReg/e204207/",
+        "xDesc",
+        "E",
+        "C",
+        "1-1",
+        "5-60",
+        "Descrição do evento:\nManifestação de NFS-e - Rejeição do Intermediário",
+        "-"
+      ]
+    },
+    {
+      "r": 68,
+      "cells": [
+        "67",
+        "evento/pedRegEvento/infPedReg/e204207/",
+        "cMotivo",
+        "E",
+        "N",
+        "1-1",
+        "1",
+        "Motivo da Rejeição da NFS-e:\n\n1 - NFS-e em duplicidade;\n2 - NFS-e já emitida pelo tomador;\n3 - Não ocorrência do fato gerador;\n4 - Erro quanto a responsabilidade tributária;\n5 - Erro quanto ao valor do serviço, valor das deduções ou serviço prestado ou data do fato gerador;\n9 - Outros;",
+        "-"
+      ]
+    },
+    {
+      "r": 69,
+      "cells": [
+        "68",
+        "evento/pedRegEvento/infPedReg/e204207/",
+        "xMotivo",
+        "E",
+        "C",
+        "0-1",
+        "15-255",
+        "Descrição para explicitar o motivo indicado neste evento.",
+        "-"
+      ]
+    },
+    {
+      "r": 70,
+      "cells": [
+        "69",
+        "evento/pedRegEvento/infPedReg/",
         "e205208",
         "CG",
         "-",
@@ -932,9 +988,9 @@
       ]
     },
     {
-      "r": 67,
+      "r": 71,
       "cells": [
-        "66",
+        "70",
         "evento/pedRegEvento/infPedReg/e205208/",
         "xDesc",
         "E",
@@ -946,9 +1002,9 @@
       ]
     },
     {
-      "r": 68,
+      "r": 72,
       "cells": [
-        "67",
+        "71",
         "evento/pedRegEvento/infPedReg/e205208/",
         "CPFAgTrib",
         "E",
@@ -960,9 +1016,9 @@
       ]
     },
     {
-      "r": 69,
+      "r": 73,
       "cells": [
-        "68",
+        "72",
         "evento/pedRegEvento/infPedReg/e205208/",
         "idEvManifRej",
         "E",
@@ -974,9 +1030,9 @@
       ]
     },
     {
-      "r": 70,
+      "r": 74,
       "cells": [
-        "69",
+        "73",
         "evento/pedRegEvento/infPedReg/e205208/",
         "xMotivo",
         "E",
@@ -988,9 +1044,9 @@
       ]
     },
     {
-      "r": 71,
+      "r": 75,
       "cells": [
-        "70",
+        "74",
         "evento/pedRegEvento/infPedReg/",
         "e305101",
         "CG",
@@ -1002,9 +1058,9 @@
       ]
     },
     {
-      "r": 72,
+      "r": 76,
       "cells": [
-        "71",
+        "75",
         "evento/pedRegEvento/infPedReg/e305101/",
         "xDesc",
         "E",
@@ -1016,9 +1072,9 @@
       ]
     },
     {
-      "r": 73,
+      "r": 77,
       "cells": [
-        "72",
+        "76",
         "evento/pedRegEvento/infPedReg/e305101/",
         "CPFAgTrib",
         "E",
@@ -1030,9 +1086,9 @@
       ]
     },
     {
-      "r": 74,
+      "r": 78,
       "cells": [
-        "73",
+        "77",
         "evento/pedRegEvento/infPedReg/e305101/",
         "nProcAdm",
         "E",
@@ -1044,9 +1100,9 @@
       ]
     },
     {
-      "r": 75,
+      "r": 79,
       "cells": [
-        "74",
+        "78",
         "evento/pedRegEvento/infPedReg/e305101/",
         "xProcAdm",
         "E",
@@ -1058,9 +1114,9 @@
       ]
     },
     {
-      "r": 76,
+      "r": 80,
       "cells": [
-        "75",
+        "79",
         "evento/pedRegEvento/infPedReg/",
         "e305102",
         "CG",
@@ -1072,9 +1128,9 @@
       ]
     },
     {
-      "r": 77,
+      "r": 81,
       "cells": [
-        "76",
+        "80",
         "evento/pedRegEvento/infPedReg/e305102/",
         "xDesc",
         "E",
@@ -1086,9 +1142,9 @@
       ]
     },
     {
-      "r": 78,
+      "r": 82,
       "cells": [
-        "77",
+        "81",
         "evento/pedRegEvento/infPedReg/e305102/",
         "CPFAgTrib",
         "E",
@@ -1100,9 +1156,9 @@
       ]
     },
     {
-      "r": 79,
+      "r": 83,
       "cells": [
-        "78",
+        "82",
         "evento/pedRegEvento/infPedReg/e305102/",
         "codEvento",
         "E",
@@ -1114,9 +1170,9 @@
       ]
     },
     {
-      "r": 80,
+      "r": 84,
       "cells": [
-        "79",
+        "83",
         "evento/pedRegEvento/infPedReg/e305102/",
         "xMotivo",
         "E",
@@ -1128,9 +1184,9 @@
       ]
     },
     {
-      "r": 81,
+      "r": 85,
       "cells": [
-        "80",
+        "84",
         "evento/pedRegEvento/infPedReg/",
         "e305103",
         "CG",
@@ -1142,9 +1198,9 @@
       ]
     },
     {
-      "r": 82,
+      "r": 86,
       "cells": [
-        "81",
+        "85",
         "evento/pedRegEvento/infPedReg/e305103/",
         "xDesc",
         "E",
@@ -1156,9 +1212,9 @@
       ]
     },
     {
-      "r": 83,
+      "r": 87,
       "cells": [
-        "82",
+        "86",
         "evento/pedRegEvento/infPedReg/e305103/",
         "CPFAgTrib",
         "E",
@@ -1170,9 +1226,9 @@
       ]
     },
     {
-      "r": 84,
+      "r": 88,
       "cells": [
-        "83",
+        "87",
         "evento/pedRegEvento/infPedReg/e305103/",
         "idBloqOfic",
         "E",
@@ -1184,9 +1240,9 @@
       ]
     },
     {
-      "r": 85,
+      "r": 89,
       "cells": [
-        "84",
+        "88",
         "evento/pedRegEvento/",
         "Signature",
         "G",
@@ -1198,9 +1254,9 @@
       ]
     },
     {
-      "r": 86,
+      "r": 90,
       "cells": [
-        "85",
+        "89",
         "evento/",
         "Signature",
         "G",

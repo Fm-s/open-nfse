@@ -16,6 +16,7 @@ import {
   InvalidLayoutError,
   LayoutMismatchError,
 } from './errors/validation.js';
+import { InvalidEventoPedidoIdParamError } from './eventos/event-id.js';
 import { gzipBase64DecodeToText, gzipBase64Encode } from './http/encoding.js';
 import type { Logger } from './logging.js';
 import { dpsNt009Completa } from './nfse/__fixtures__/dps-nt009.js';
@@ -30,7 +31,7 @@ import {
   TipoAmbienteDps,
 } from './nfse/enums.js';
 import { parseNfseXml } from './nfse/parse-xml.js';
-import { validateDpsXml } from './nfse/validate-xml.js';
+import { validateDpsXml, validatePedRegEventoXml } from './nfse/validate-xml.js';
 import { createInMemoryRetryStore } from './retry/store.js';
 
 const CHAVE = '21113002200574753000100000000000146726037032711025';
@@ -177,8 +178,45 @@ describe('NfseClient', () => {
     expect(warn).toHaveBeenCalledWith('nfse.endpoints.pendentes', {
       layout: 'nt009',
       ambiente: Ambiente.Producao,
+      pendentes: ['sefin', 'adn'],
       sefin: 'https://sefin.nfse.gov.br/SefinNacional',
+      adn: 'https://adn.nfse.gov.br/contribuintes',
     });
+
+    // Só a Sefin sobrescrita: o ADN (fetchByNsu) segue no da versão 1.01 — avisa.
+    warn.mockClear();
+    new NfseClient({
+      ...base,
+      layout: 'nt009',
+      ambiente: Ambiente.Producao,
+      endpoints: { sefin: 'https://sefin-102.example.test/SefinNacional' },
+    });
+    expect(warn).toHaveBeenCalledWith('nfse.endpoints.pendentes', {
+      layout: 'nt009',
+      ambiente: Ambiente.Producao,
+      pendentes: ['adn'],
+      sefin: 'https://sefin-102.example.test/SefinNacional',
+      adn: 'https://adn.nfse.gov.br/contribuintes',
+    });
+
+    // Override vazio (variável de ambiente não definida) não conta: avisa e
+    // mantém as URLs padrão em vez de quebrar na primeira chamada.
+    warn.mockClear();
+    new NfseClient({
+      ...base,
+      layout: 'nt009',
+      ambiente: Ambiente.Producao,
+      endpoints: { sefin: undefined, adn: '' } as never,
+    });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      'nfse.endpoints.pendentes',
+      expect.objectContaining({
+        pendentes: ['sefin', 'adn'],
+        sefin: 'https://sefin.nfse.gov.br/SefinNacional',
+        adn: 'https://adn.nfse.gov.br/contribuintes',
+      }),
+    );
 
     warn.mockClear();
     new NfseClient({ ...base, layout: 'nt004', ambiente: Ambiente.Producao });
@@ -188,7 +226,10 @@ describe('NfseClient', () => {
       ...base,
       layout: 'nt009',
       ambiente: Ambiente.Producao,
-      endpoints: { sefin: 'https://sefin-102.example.test/SefinNacional' },
+      endpoints: {
+        sefin: 'https://sefin-102.example.test/SefinNacional',
+        adn: 'https://adn-102.example.test/contribuintes',
+      },
     });
     expect(warn).not.toHaveBeenCalled();
   });
@@ -1224,6 +1265,42 @@ describe('NfseClient — layout', () => {
     await client.close();
   });
 
+  it('cancelar segue o layout do cliente: pedido versao 1.02 e chave do release 3 no nt009; 1.01 no nt004', async () => {
+    const chaveRelease3 = `${CHAVE.slice(0, 45)}A1B2${CHAVE.slice(49)}`;
+    const params = {
+      autor: { CNPJ: '00574753000100' },
+      cMotivo: JustificativaCancelamento.ErroEmissao,
+      xMotivo: 'Erro de teste na emissão',
+    } as const;
+    for (const [layout, chaveAcesso, versao] of [
+      ['nt009', chaveRelease3, '1.02'],
+      ['nt004', CHAVE, '1.01'],
+    ] as const) {
+      mockAgent
+        .get('https://sefin.producaorestrita.nfse.gov.br')
+        .intercept({ path: `/SefinNacional/nfse/${chaveAcesso}/eventos`, method: 'POST' })
+        .reply(503, {});
+      const store = createInMemoryRetryStore();
+      const client = new NfseClient({ ...baseConfig(), layout, retryStore: store });
+      const r = await client.cancelar({ ...params, chaveAcesso });
+      expect(r.status).toBe('retry_pending');
+      const [entry] = await store.list();
+      expect(entry?.layout).toBe(layout);
+      expect(entry?.xmlAssinado).toContain(`versao="${versao}"`);
+      expect(entry?.xmlAssinado).toContain(`<infPedReg Id="PRE${chaveAcesso}101101">`);
+      await expect(
+        validatePedRegEventoXml(entry?.xmlAssinado ?? '', { layout }),
+      ).resolves.toBeUndefined();
+      await client.close();
+    }
+    // A chave do release 3 não passa no guard de um cliente nt004 (XSD 1.01).
+    const nt004 = new NfseClient({ ...baseConfig(), layout: 'nt004' });
+    await expect(nt004.cancelar({ ...params, chaveAcesso: chaveRelease3 })).rejects.toBeInstanceOf(
+      InvalidEventoPedidoIdParamError,
+    );
+    await nt004.close();
+  });
+
   it('cancelar sem tpAmb em Produção envia tpAmb=1', async () => {
     mockAgent
       .get('https://sefin.nfse.gov.br')
@@ -1551,6 +1628,96 @@ describe('NfseClient — NFS-e autorizada com resposta ilegível, logger e recon
     expect(item.error).toMatchObject({ codigo: 'E1235' });
     expect(await store.list()).toHaveLength(0);
     mockAgent.assertNoPendingInterceptors();
+    await c.close();
+  });
+
+  it('replay em Produção: emissão de outro layout + GET /dps 404 → still_pending (a Sefin é outra; o 404 não prova nada)', async () => {
+    const PROD = 'https://sefin.nfse.gov.br';
+    mockAgent
+      .get(PROD)
+      .intercept({ path: '/SefinNacional/nfse', method: 'POST' })
+      .reply(400, rejeicao('E1235'));
+    mockAgent
+      .get(PROD)
+      .intercept({ path: `/SefinNacional/dps/${ID_DPS}`, method: 'GET' })
+      .reply(404, { erro: { codigo: 'E404', descricao: 'não encontrada' } });
+    const warn = vi.fn();
+    const store = await storeComEmissao('nt004');
+    const c = new NfseClient({
+      layout: 'nt009',
+      ambiente: Ambiente.Producao,
+      certificado: { pfx, password: senha },
+      dispatcher: mockAgent,
+      retryStore: store,
+      logger: { debug() {}, info() {}, warn, error() {} },
+    });
+    const [item] = await c.replayPendingEvents();
+    expect(item?.status).toBe('still_pending');
+    if (item?.status !== 'still_pending') throw new Error('status inesperado');
+    expect(item.error).toBeInstanceOf(NotFoundError);
+    expect(await store.list()).toHaveLength(1);
+    expect(warn).toHaveBeenCalledWith(
+      'nfse.replay.reconcile_outro_layout',
+      expect.objectContaining({ idDps: ID_DPS, entryLayout: 'nt004', clientLayout: 'nt009' }),
+    );
+    mockAgent.assertNoPendingInterceptors();
+    await c.close();
+  });
+
+  it('replay: entrada antiga sem layout é classificada pelo XML (finNFSe) — outro layout com Sefin sobrescrita não é deletada no 404', async () => {
+    const OUTRA = 'https://sefin-102.example.test';
+    mockAgent
+      .get(OUTRA)
+      .intercept({ path: '/SefinNacional/nfse', method: 'POST' })
+      .reply(400, rejeicao('E1235'));
+    mockAgent
+      .get(OUTRA)
+      .intercept({ path: `/SefinNacional/dps/${ID_DPS}`, method: 'GET' })
+      .reply(404, {});
+    // Sem `layout` e sem <finNFSe> no XML: emissão nt004 gravada pela 0.11.
+    const store = await storeComEmissao();
+    const c = new NfseClient({
+      layout: 'nt009',
+      ambiente: Ambiente.ProducaoRestrita,
+      certificado: { pfx, password: senha },
+      dispatcher: mockAgent,
+      retryStore: store,
+      endpoints: { sefin: `${OUTRA}/SefinNacional` },
+    });
+    const [item] = await c.replayPendingEvents();
+    expect(item?.status).toBe('still_pending');
+    expect(await store.list()).toHaveLength(1);
+    mockAgent.assertNoPendingInterceptors();
+    await c.close();
+  });
+
+  it('replay: XML pendente com versao diferente da do layout do cliente gera warn nfse.replay.versao_divergente', async () => {
+    replyPost(400, rejeicao('E1235'));
+    replyDpsStatus(404, {});
+    const warn = vi.fn();
+    // Pendência nt009 gravada pela 0.12.0-rc.2: DPS versao="1.01".
+    const store = await storeComEmissao(
+      'nt009',
+      `<DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01"><infDPS Id="${ID_DPS}"><finNFSe>0</finNFSe></infDPS></DPS>`,
+    );
+    const c = new NfseClient({
+      layout: 'nt009',
+      ambiente: Ambiente.ProducaoRestrita,
+      certificado: { pfx, password: senha },
+      dispatcher: mockAgent,
+      retryStore: store,
+      logger: { debug() {}, info() {}, warn, error() {} },
+    });
+    const [item] = await c.replayPendingEvents();
+    expect(warn).toHaveBeenCalledWith('nfse.replay.versao_divergente', {
+      id: `emission:${ID_DPS}`,
+      versao: '1.01',
+      versaoDoLayout: '1.02',
+      layout: 'nt009',
+    });
+    // Mesmo layout, mesma Sefin: aqui o 404 prova que a nota não existe.
+    expect(item?.status).toBe('failed_permanent');
+    expect(await store.list()).toHaveLength(0);
     await c.close();
   });
 

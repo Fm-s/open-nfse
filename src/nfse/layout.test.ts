@@ -241,7 +241,7 @@ describe('assertNoForeignLayoutFields', () => {
 describe('FOREIGN_LAYOUT_FIELDS × XSDs', () => {
   /** Filhos diretos (nome → tipo ou tipo anônimo) de cada complexType de `tiposComplexos`. */
   function childrenByType(layout: Layout): Map<string, Map<string, XmlNode | undefined>> {
-    const xsd = RTC_SCHEMAS[layout].find((s) => s.fileName === 'tiposComplexos_v1.01.xsd');
+    const xsd = RTC_SCHEMAS[layout].find((s) => s.fileName.startsWith('tiposComplexos_v'));
     if (!xsd) throw new Error('tiposComplexos ausente');
     const schema = parseXml(xsd.contents).schema as XmlObject;
     const out = new Map<string, Map<string, XmlNode | undefined>>();

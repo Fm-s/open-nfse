@@ -1,11 +1,12 @@
-// Tipos exclusivos do layout nt009 (NT 009 release 2 — bundle XSD
-// `schemas/1.01-nt009/`, `esquemas-xsd-producao-restrita-20261124.zip`). Os tipos
+// Tipos exclusivos do layout nt009 (NT 009 releases 1 a 3, versão 1.02 — bundle XSD
+// `schemas/1.02-nt009/`, `esquemas-xsd-producao-restrita-20261208.zip`). Os tipos
 // idênticos nos dois layouts ficam sem sufixo em `domain.ts`.
 import type {
   AtvEventoIdentificacao,
   CServ,
   Emitente,
   Endereco,
+  IdentificadorEmitente,
   IdentificadorPessoa,
   InfoCompl,
   InfoObra,
@@ -35,6 +36,7 @@ import type {
   FinalidadeNFSe,
   IndicadorDestinatario,
   IndicadorFinal,
+  IndicadorRepresentacaoNt009,
   MecanismoApoioComExPrestador,
   MecanismoApoioComExTomador,
   ModoPrestacaoNt009,
@@ -156,11 +158,16 @@ export interface InfoAjusteBCNt009 {
   readonly vAjusteBCIBSCBSComExt?: number;
 }
 
+/** `TCInfoValores` no nt009 — `trib` passou a `minOccurs="0"` no bundle `20261208`. */
 export interface InfoValoresNt009 {
   readonly vServPrest: VServPrest;
   readonly vDescCondIncond?: VDescCondIncond;
   readonly vAjusteBC?: InfoAjusteBCNt009;
-  readonly trib: InfoTributacao;
+  /**
+   * Opcional no XSD da versão 1.02. `buildDps` sempre o preenche; uma NFS-e
+   * lida pode vir sem o grupo.
+   */
+  readonly trib?: InfoTributacao;
 }
 
 /** `TCRTCInfoBensMoveis` — bem móvel associado à operação (até 1000). */
@@ -197,7 +204,7 @@ export type UnidadeImobiliariaIdentificacaoNt009 =
 export interface RtcUnidadeImobiliariaNt009 {
   readonly inscImobFisc?: string;
   readonly identificacao: UnidadeImobiliariaIdentificacaoNt009;
-  /** 0 a 1000 ocorrências; array vazio é omitido na serialização. */
+  /** 0 a 10 ocorrências (eram 1000 até o bundle `20261124`); array vazio é omitido na serialização. */
   readonly gAjusteBCLocImoveis?: readonly RtcValoresBCImoveisNt009[];
 }
 
@@ -237,11 +244,14 @@ export interface RtcCobrancaCondominioNt009 {
   readonly gDetCobranca?: readonly RtcDetCobrancaCondominioNt009[];
 }
 
-/** `TCRTCDescontoCondominio` (`gDesconto`). */
+/**
+ * `TCRTCDescontoCondominio` (`gDesconto`). No XML da versão 1.02 a ordem é
+ * `tpDesconto`, `xTpDesconto`, `vDesconto` (NT 009 item 2.19).
+ */
 export interface RtcDescontoCondominioNt009 {
   readonly tpDesconto: TipoDescontoCondominioNt009;
-  readonly vDesconto: number;
   readonly xTpDesconto: string;
+  readonly vDesconto: number;
 }
 
 /**
@@ -322,7 +332,7 @@ export interface InfDPSNt009 {
   readonly finNFSe: FinalidadeNFSe;
   /**
    * Fora do contrato de emissão nt009: o XSD ainda aceita `chNFSeRej`, mas a
-   * **E0034** do Anexo I `20261124` rejeita sempre ("Não é permitido informar
+   * **E0034** do Anexo I `20261208` rejeita sempre ("Não é permitido informar
    * nenhuma chave de acesso de NFSe"). `buildDpsXml` lança
    * `RuleViolationError('E0034')` se vier preenchido. O tipo segue o XSD para o
    * parser ser sem perdas: o valor lido de uma NFS-e é mantido, com `warn`
@@ -394,6 +404,16 @@ export interface RtcIbsCbsNt009 {
   readonly totCIBS: RtcTotalCIbsNt009;
 }
 
+/**
+ * `TCEmitRepres` (`infNFSe/emitRepres` e `infEvento/emitRepres`, bundle
+ * `20261208`) — representante do emitente: tipo de representação + CNPJ ou
+ * CPF do representante.
+ */
+export interface EmitRepresNt009 {
+  readonly indRepresentacao: IndicadorRepresentacaoNt009;
+  readonly identificador: IdentificadorEmitente;
+}
+
 export interface InfNFSeNt009 {
   readonly Id: string;
   readonly chaveAcesso: string;
@@ -419,6 +439,12 @@ export interface InfNFSeNt009 {
   readonly dhProc: Date;
   readonly nDFSe: string;
   readonly emit: Emitente;
+  /**
+   * Emissão por representação (NT 009 item 2.18) — gerado pela Sefin Nacional
+   * só quando a nota é emitida por representante legal ou procurador; ausente
+   * nas emissões feitas pelo próprio contribuinte.
+   */
+  readonly emitRepres?: EmitRepresNt009;
   readonly valores: ValoresNFSeNt009;
   /** `TCInfNFSe/xOutInf` (`minOccurs="0"`) — uso da Adm. Tributária Municipal. */
   readonly xOutInf?: string;

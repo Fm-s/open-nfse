@@ -27,8 +27,8 @@ from openpyxl.utils import column_index_from_string
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OFICIAL = os.path.join(ROOT, ".superpowers/oficial")
 
-# per-layout source/output table. nt004 = producao atual; nt009 = NT 009 release 2
-# (Producao Restrita, Anexo I 20261124; o Anexo II segue 20261020).
+# per-layout source/output table. nt004 = producao atual; nt009 = NT 009, leiaute
+# versao 1.02 (Producao Restrita, Anexos I e II 20261208).
 LAYOUTS = {
     "nt004": {
         "doc": os.path.join(OFICIAL, "documentacao-atual"),
@@ -59,12 +59,13 @@ LAYOUTS = {
     "nt009": {
         "doc": os.path.join(OFICIAL, "producao-restrita"),
         "out": os.path.join(ROOT, "specs/ruleset/nt009"),
-        "a1": "anexo_i-sefin_adn-dps_nfse-snnfse_prodrest-v1-01-20261124.xlsx",
-        "a2": "anexo_ii-sefin_adn-pedregevt_evt-snnfse_prodrest-v1-01-20261020.xlsx",
+        "a1": "anexo_i-sefin_adn-dps_nfse-snnfse_prodrest-v1-02-20261208.xlsx",
+        "a2": "anexo_ii-sefin_adn-pedregevt_evt-snnfse_prodrest-v1-02-20261208.xlsx",
         "ac": "anexo_c-indop_ibscbs-snnfse-prodrest-v1-01-20260122.xlsx",
         "sheets": {
-            "leiaute_dps": "LEIAUTE DPS_NFS-e 1.01",
-            "rn_dps": "RN DPS_NFS-e 1.01",
+            # sufixo acompanha a versao do leiaute (era "... 1.01" ate o Anexo I 20261124)
+            "leiaute_dps": "LEIAUTE DPS_NFS-e 1.02",
+            "rn_dps": "RN DPS_NFS-e 1.02",
             "recep_dps": "RN_RECEP_DPS",
             # renomeada no Anexo I 20261124 (era "MUN.INCID_INFO.SERV.")
             "mun_incid": "MUN.INCID_INFO.SERV_ISSQN",
@@ -83,6 +84,12 @@ LAYOUTS = {
             (2, 19, "cStat = 102"),
             (1, 20, "OBSERVAÇÕES"),
         ),
+        # sheet -> last real column. In the Anexo II 20261208 the RN sheet has rows
+        # 114-115 (E0812/E0815) replicated to the right every 16 columns up to XFC
+        # (an editing artefact: no header above the copies). Without the cap the
+        # raw dump would carry 16383 columns of copies; load_grid fails loudly if a
+        # header ever shows up beyond the cap.
+        "col_cap": {"RN EVENTO_PED.REG.EVENTO": 15},
         # sheets new in nt009, dumped raw only (no clean sidecar)
         "extra_raw": [
             ("A1", "AJUSTE_BC_REPERCUSSÃO", "anexoI.ajuste-bc-repercussao"),
@@ -135,14 +142,25 @@ def load_grid(path, sheet):
     wb = openpyxl.load_workbook(path, data_only=True)
     ws = wb[sheet]
     mr, mc = ws.max_row, ws.max_column
+    cap = CFG.get("col_cap", {}).get(sheet)
+    if cap is not None and mc > cap:
+        # the cap only drops columns that are outside the table: no header there
+        stray = [c.coordinate for row in ws.iter_rows(min_row=1, max_row=3, min_col=cap + 1)
+                 for c in row if clean(c.value) is not None]
+        if stray:
+            sys.exit(f"{sheet}: header cells beyond col_cap {cap}: {stray[:5]} "
+                     "-- the table grew; update col_cap")
+        mc = cap
     grid = [[None] * (mc + 1) for _ in range(mr + 1)]
     for r in range(1, mr + 1):
         for c in range(1, mc + 1):
             grid[r][c] = clean(ws.cell(row=r, column=c).value)
     for rng in ws.merged_cells.ranges:
+        if rng.min_col > mc:
+            continue
         tl = clean(ws.cell(row=rng.min_row, column=rng.min_col).value)
         for r in range(rng.min_row, rng.max_row + 1):
-            for c in range(rng.min_col, rng.max_col + 1):
+            for c in range(rng.min_col, min(rng.max_col, mc) + 1):
                 if grid[r][c] is None:
                     grid[r][c] = tl
     wb.close()

@@ -6,7 +6,7 @@
 // `minOccurs="0"`, um campo descartado pelo serializer ou pelo parser ainda
 // passaria no XSD — os testes comparam `parse(build(x))` com `x` no nível do DTO.
 //
-// Válida contra `schemas/1.01-nt009/` e contra os guards fechados do nt009
+// Válida contra `schemas/1.02-nt009/` e contra os guards fechados do nt009
 // (E0031: tpEmit 2 só com cMotivoEmisTI 1; E0034: sem chNFSeRej). Não representa
 // um cenário fiscal real aceito pelas demais regras de negócio do Sistema Nacional.
 import type { DpsNt009 } from '../domain.js';
@@ -45,7 +45,7 @@ const CHAVE_B = '21113002200574753000100000000000146726037032711026';
 export function dpsNt009Max(): DpsNt009 {
   return {
     layout: 'nt009',
-    versao: '1.01',
+    versao: '1.02',
     infDPS: {
       Id: 'DPS211130010057475300010000001000000000000002',
       tpAmb: TipoAmbienteDps.Homologacao,

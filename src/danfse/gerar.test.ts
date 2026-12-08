@@ -82,6 +82,19 @@ describe('gerarDanfse — layout nt009', () => {
     expect(pdf.subarray(0, 5).toString('utf-8')).toBe('%PDF-');
   });
 
+  it('renderiza NFS-e nt009 sem infDPS/valores/trib (opcional no XSD da versão 1.02)', async () => {
+    const dps = dpsNt009Completa();
+    const { trib: _drop, ...valores } = dps.infDPS.valores;
+    const nfse = synthNfse(
+      { ...dps, infDPS: { ...dps.infDPS, valores } },
+      '21113002200574753000100000000000146726037032711025',
+      TipoAmbiente.Homologacao,
+    );
+    const pdf = await gerarDanfse(nfse);
+    expect(pdf.subarray(0, 5).toString('utf-8')).toBe('%PDF-');
+    expect(pdf.length).toBeGreaterThan(2000);
+  });
+
   it('renderiza tomador nt009 sem xNome', async () => {
     const dps = dpsNt009Completa();
     const semNome = {

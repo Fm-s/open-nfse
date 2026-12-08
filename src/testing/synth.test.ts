@@ -7,6 +7,7 @@ import type {
   BeneficioMunicipal,
   DpsNt004,
   DpsNt009,
+  InfoTributacao,
   InfoValoresNt004,
   InfoValoresNt009,
   NFSe,
@@ -53,6 +54,13 @@ function dpsNt004(valores: Partial<InfoValoresNt004> = {}): DpsNt004 {
   return { ...base, infDPS: { ...base.infDPS, valores: { ...base.infDPS.valores, ...valores } } };
 }
 
+/** `valores/trib` das fixtures (opcional no tipo nt009 desde o XSD da versão 1.02). */
+function tribDe(dps: DpsNt004 | DpsNt009): InfoTributacao {
+  const trib = dps.infDPS.valores.trib;
+  if (!trib) throw new Error('fixture sem valores/trib');
+  return trib;
+}
+
 /**
  * A fixture compartilhada é uma locação 99.03 (tribISSQN=4, sem ISSQN — E0532).
  * As fórmulas de BC/ISSQN precisam de uma operação tributável: mesma DPS com
@@ -68,7 +76,7 @@ function dpsNt009Tributavel(): DpsNt009 {
       valores: {
         ...valores,
         trib: {
-          ...valores.trib,
+          ...tribDe(base),
           tribMun: {
             tribISSQN: TipoTribISSQN.OperacaoTributavel,
             tpRetISSQN: TipoRetISSQN.NaoRetido,
@@ -125,9 +133,9 @@ describe('synthNfse — valores (nt004)', () => {
         valores: {
           ...base.infDPS.valores,
           trib: {
-            ...base.infDPS.valores.trib,
+            ...tribDe(base),
             tribMun: {
-              ...base.infDPS.valores.trib.tribMun,
+              ...tribDe(base).tribMun,
               tpRetISSQN: TipoRetISSQN.RetidoPeloTomador,
             },
           },
@@ -147,7 +155,7 @@ describe('synthNfse — valores (nt004)', () => {
         valores: {
           ...base.infDPS.valores,
           trib: {
-            ...base.infDPS.valores.trib,
+            ...tribDe(base),
             tribFed: {
               vRetCP: 11,
               vRetIRRF: 15,
@@ -248,6 +256,15 @@ describe('synthNfse — valores (nt004)', () => {
 });
 
 describe('synthNfse — valores (nt009)', () => {
+  it('DPS sem valores/trib (opcional no XSD da versão 1.02): sem ISSQN nem retenções, vLiq = vServ − descontos', () => {
+    const base = dpsNt009SemAjuste();
+    const { trib: _drop, ...valores } = base.infDPS.valores;
+    const v = valoresNt009(
+      synthNfse({ ...base, infDPS: { ...base.infDPS, valores } }, CHAVE, TipoAmbiente.Homologacao),
+    );
+    expect(v).toEqual({ vLiq: 1000 });
+  });
+
   it('ajusteBC (percentual + documentos) vira vCalcAjusteBCISSQN e reduz vBC/vISSQN', () => {
     // Fixture: vServ 1000, pAjusteBCISSQN 10, docs 100.5 + 50, pAliq 2, ISS não retido.
     const v = valoresNt009(synthNfse(dpsNt009Tributavel(), CHAVE, TipoAmbiente.Homologacao));
@@ -305,8 +322,8 @@ describe('synthNfse — valores (nt009)', () => {
         valores: {
           ...base.infDPS.valores,
           trib: {
-            ...base.infDPS.valores.trib,
-            tribMun: { ...base.infDPS.valores.trib.tribMun, BM },
+            ...tribDe(base),
+            tribMun: { ...tribDe(base).tribMun, BM },
           },
         },
       },
@@ -344,7 +361,7 @@ describe('synthNfse — valores (nt009)', () => {
         valores: {
           ...base.infDPS.valores,
           trib: {
-            ...base.infDPS.valores.trib,
+            ...tribDe(base),
             tribMun: {
               tribISSQN: TipoTribISSQN.ExportacaoServico,
               tpRetISSQN: TipoRetISSQN.NaoRetido,

@@ -6,7 +6,7 @@ import { buildDps } from './build-dps.js';
 import { buildDpsXml } from './build-xml.js';
 import { OpcaoSimplesNacional, RegimeEspecialTributacao } from './enums.js';
 import { LAYOUTS, type Layout } from './layout.js';
-import { VERSAO_DO_LAYOUT } from './layout-ids.js';
+import { VERSAO_DO_LAYOUT, VERSOES_ACEITAS } from './layout-ids.js';
 import { validateDpsXml } from './validate-xml.js';
 
 const paramsBase = {
@@ -44,6 +44,42 @@ describe('VERSAO_DO_LAYOUT', () => {
   it('cobre todos os layouts; o nt004 fica na 1.01 (endpoints atuais)', () => {
     expect(Object.keys(VERSAO_DO_LAYOUT).sort()).toEqual([...LAYOUTS].sort());
     expect(VERSAO_DO_LAYOUT.nt004).toBe('1.01');
+  });
+
+  it.each(LAYOUTS)(
+    '%s: VERSOES_ACEITAS é exatamente o que o TVerNFSe do bundle aceita',
+    (layout) => {
+      const pattern = patternTVerNFSe(layout);
+      for (const versao of ['1.00', '1.01', '1.02', '1.03', '2.00']) {
+        expect([versao, (VERSOES_ACEITAS[layout] as readonly string[]).includes(versao)]).toEqual([
+          versao,
+          pattern.test(versao),
+        ]);
+      }
+      expect(VERSOES_ACEITAS[layout]).toContain(VERSAO_DO_LAYOUT[layout]);
+    },
+  );
+
+  it('DPS com versao fora do TVerNFSe do layout é barrada antes do XML (emissão com skipValidation e fake)', async () => {
+    // O caso real: DPS nt009 montada pela 0.12.0-rc.2 (versao 1.01).
+    const dpsRc2 = { ...dpsDo('nt009'), versao: '1.01' };
+    expect(() => buildDpsXml(dpsRc2)).toThrow(
+      expect.objectContaining({ name: 'RuleViolationError', rule: 'TVerNFSe' }),
+    );
+    const fake = new NfseClientFake({ layout: 'nt009', ambiente: TipoAmbiente.Homologacao });
+    await expect(fake.emitirDpsPronta(dpsRc2 as never)).rejects.toMatchObject({
+      name: 'RuleViolationError',
+      rule: 'TVerNFSe',
+    });
+    expect(fake.emittedChaves).toHaveLength(0);
+    expect(() => buildDpsXml({ ...dpsDo('nt004'), versao: '1.02' })).toThrow(
+      expect.objectContaining({ rule: 'TVerNFSe' }),
+    );
+    // 1.00 ainda é aceita pelo XSD do nt004.
+    expect(() => buildDpsXml({ ...dpsDo('nt004'), versao: '1.00' })).not.toThrow();
+    expect(() => buildDpsXml({ ...dpsDo('nt009'), versao: undefined } as never)).toThrow(
+      expect.objectContaining({ rule: 'TVerNFSe' }),
+    );
   });
 
   it.each(LAYOUTS)('%s: a versão é aceita pelo TVerNFSe do bundle embarcado', (layout) => {

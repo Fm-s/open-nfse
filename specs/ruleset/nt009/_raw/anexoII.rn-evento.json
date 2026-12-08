@@ -1,8 +1,8 @@
 {
-  "source": "anexo_ii-sefin_adn-pedregevt_evt-snnfse_prodrest-v1-01-20261020.xlsx",
+  "source": "anexo_ii-sefin_adn-pedregevt_evt-snnfse_prodrest-v1-02-20261208.xlsx",
   "sheet": "RN EVENTO_PED.REG.EVENTO",
   "dims": {
-    "rows": 115,
+    "rows": 120,
     "cols": 15
   },
   "hiddenCols": [],
@@ -171,8 +171,8 @@
       "r": 9,
       "cells": [
         "6",
-        null,
-        null,
+        "evento/infEvento/",
+        "id",
         "O id do evento gerado já existe no ADN.",
         "O id do evento gerado já existe no ADN.",
         "Obrig.",
@@ -292,7 +292,7 @@
       "cells": [
         "12",
         "evento/infEvento/",
-        "pedRegEvento",
+        "emitRepres",
         "-",
         "-",
         "-",
@@ -311,6 +311,86 @@
       "r": 16,
       "cells": [
         "13",
+        "evento/infEvento/emitRepres/",
+        "indReprentacao",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-"
+      ]
+    },
+    {
+      "r": 17,
+      "cells": [
+        "14",
+        "evento/infEvento/emitRepres/",
+        "CNPJ",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-"
+      ]
+    },
+    {
+      "r": 18,
+      "cells": [
+        "15",
+        "evento/infEvento/emitRepres/",
+        "CPF",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-"
+      ]
+    },
+    {
+      "r": 19,
+      "cells": [
+        "16",
+        "evento/infEvento/",
+        "pedRegEvento",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-"
+      ]
+    },
+    {
+      "r": 20,
+      "cells": [
+        "17",
         "evento/pedRegEvento/",
         "versao",
         "Prazo de aceitação da versão do leiaute do pedido de registro de evento ultrapassado.",
@@ -328,7 +408,7 @@
       ]
     },
     {
-      "r": 17,
+      "r": 21,
       "cells": [
         "14",
         "evento/pedRegEvento/",
@@ -348,9 +428,9 @@
       ]
     },
     {
-      "r": 18,
+      "r": 22,
       "cells": [
-        "15",
+        "19",
         "evento/pedRegEvento/infPedReg/",
         "id",
         "Campo identificador do Pedido de Registro de Evento (PRE) inválido.\n\nIdentificador do PRE difere da concatenação dos campos correspondentes existente no leiaute do PRE.\n\nA formação deste identificador considera o literal \"PRE\" associado a outras 56 posições numéricas, conforme descrito abaixo:\n\n\"PRE\" +\nChave de acesso da NFS-e (50) +\nCódigo do evento (6)",
@@ -368,9 +448,9 @@
       ]
     },
     {
-      "r": 19,
+      "r": 23,
       "cells": [
-        "16",
+        "20",
         "evento/pedRegEvento/infPedReg/",
         "id",
         "Não é permitido o compartilhamento dos seguintes eventos pelo município com o ADN são:\n202201 - Manifestação de NFS-e de Confirmação do Prestador;\n203202 - Manifestação de NFS-e de Confirmação do Tomador;\n204203 - Manifestação de NFS-e de Confirmação do Intermediário;\n202205 - Manifestação de NFS-e de Rejeição do Prestador;\n203206 - Manifestação de NFS-e de Rejeição do Tomador;\n204207 - Manifestação de NFS-e de Rejeição do Intermediário;",
@@ -388,9 +468,9 @@
       ]
     },
     {
-      "r": 20,
+      "r": 24,
       "cells": [
-        "17",
+        "21",
         "evento/pedRegEvento/infPedReg/",
         "tpAmb",
         "Tipo do ambiente informado difere do ambiente utilizado.",
@@ -408,9 +488,9 @@
       ]
     },
     {
-      "r": 21,
+      "r": 25,
       "cells": [
-        "18",
+        "22",
         "evento/pedRegEvento/infPedReg/",
         "verAplic",
         "-",
@@ -428,9 +508,9 @@
       ]
     },
     {
-      "r": 22,
+      "r": 26,
       "cells": [
-        "19",
+        "23",
         "evento/pedRegEvento/infPedReg/",
         "dhEvento",
         "A data de emissão do pedido do registro do evento não pode ser posterior à data de recebimento do lote\nem que o Evento está sendo recebido pelo Sistema Nacional NFS-e.",
@@ -448,9 +528,9 @@
       ]
     },
     {
-      "r": 23,
+      "r": 27,
       "cells": [
-        "20",
+        "24",
         "evento/pedRegEvento/infPedReg/",
         "CNPJAutor",
         "Se o autor do pedido de registro de evento for identificado por um CNPJ este deve corresponder ao mesmo CNPJ do certificado digital da assinatura, se informada no pedido.\n\nVerificar apenas o CNPJ base.",
@@ -468,9 +548,9 @@
       ]
     },
     {
-      "r": 24,
+      "r": 28,
       "cells": [
-        "21",
+        "25",
         "evento/pedRegEvento/infPedReg/",
         "CNPJAutor",
         "O CNPJ autor identificado no pedido de registro de evento deve corresponder ao CNPJ conforme o \"AUTOR DO PEDIDO DE REGISTRO DE EVENTO\" da planilha \"Tipo Eventos\".",
@@ -488,9 +568,9 @@
       ]
     },
     {
-      "r": 25,
+      "r": 29,
       "cells": [
-        "22",
+        "26",
         "evento/pedRegEvento/infPedReg/",
         "CPFAutor",
         "Se o autor do pedido de registro de evento for identificado por um CPF este deve corresponder ao mesmo CPF do certificado digital da assinatura, se informada no pedido.",
@@ -508,9 +588,9 @@
       ]
     },
     {
-      "r": 26,
+      "r": 30,
       "cells": [
-        "23",
+        "27",
         "evento/pedRegEvento/infPedReg/",
         "CPFAutor",
         "O CPF autor identificado no pedido de registro de evento deve corresponder ao CPF conforme o \"AUTOR DO PEDIDO DE REGISTRO DE EVENTO\" da planilha \"Tipo Eventos\".",
@@ -528,9 +608,9 @@
       ]
     },
     {
-      "r": 27,
+      "r": 31,
       "cells": [
-        "24",
+        "28",
         "evento/pedRegEvento/infPedReg/",
         "chNFSe",
         "A NFS-e indicada não existe no ADN NFS-e.",
@@ -548,9 +628,9 @@
       ]
     },
     {
-      "r": 28,
+      "r": 32,
       "cells": [
-        "25",
+        "29",
         "evento/pedRegEvento/infPedReg/",
         "chNFSe",
         "Não é permitido realizar o evento de NFS-e, para a chave de NFS-e indicada neste pedido de registro de evento, pois, o emitente da nota possui um registro de bloqueio parametrizado e vigente para o evento pretendido, conforme parametrização do município emissor da NFS-e.",
@@ -568,9 +648,9 @@
       ]
     },
     {
-      "r": 29,
+      "r": 33,
       "cells": [
-        "26",
+        "30",
         "evento/pedRegEvento/infPedReg/",
         "chNFSe",
         "Não pode ocorrer cancelamento de NFS-e fora do prazo limite para o cancelamento da NFS-e, conforme parametrização do município emissor da NFS-e.",
@@ -588,9 +668,9 @@
       ]
     },
     {
-      "r": 30,
+      "r": 34,
       "cells": [
-        "27",
+        "31",
         "evento/pedRegEvento/infPedReg/",
         "chNFSe",
         "Não pode ocorrer cancelamento de NFS-e acima de valor permitido pelo município emissor da NFS-e, conforme parametrização do município emissor da NFS-e.",
@@ -608,9 +688,9 @@
       ]
     },
     {
-      "r": 31,
+      "r": 35,
       "cells": [
-        "28",
+        "32",
         "evento/pedRegEvento/infPedReg/",
         "chNFSe",
         "Não pode ocorrer o cancelamento de NFS-e que não esteja identificado o tomador de serviço para NFS-e emitidas por prestador de serviço (tpEmit = 1), conforme parametrização do município emissor da NFS-e.",
@@ -628,9 +708,9 @@
       ]
     },
     {
-      "r": 32,
+      "r": 36,
       "cells": [
-        "29",
+        "33",
         "evento/pedRegEvento/infPedReg/",
         "chNFSe",
         "Não é permitido realizar um Evento de Cancelamento para NFS-e que possua Evento de Tributos Recolhidos vinculado, conforme parametrização do município de incidência do ISSQN da NFS-e.",
@@ -648,9 +728,9 @@
       ]
     },
     {
-      "r": 33,
+      "r": 37,
       "cells": [
-        "30",
+        "34",
         "evento/pedRegEvento/infPedReg/",
         "chNFSe",
         "O pedido de registro deste evento de NFS-e deve ser enviado para o ambiente que gerou a NFS-e referenciada no pedido.",
@@ -668,9 +748,9 @@
       ]
     },
     {
-      "r": 34,
+      "r": 38,
       "cells": [
-        "31",
+        "35",
         "evento/pedRegEvento/infPedReg/",
         "chNFSe",
         "Somente é permitido um único evento do tipo Manifestação de NFS-e (Confirmação e Rejeição), se o autor do evento, informado nos campos CNPJAutor ou CPFAutor, corresponder aos possíveis não emitentes da NFS-e indicada pela chave de acesso.",
@@ -688,9 +768,9 @@
       ]
     },
     {
-      "r": 35,
+      "r": 39,
       "cells": [
-        "32",
+        "36",
         "evento/pedRegEvento/infPedReg/",
         "chNFSe",
         "Somente é permitido um único evento do tipo Manifestação de NFS-e (Anulação da Rejeição) para cada Evento de Manifestação de NFS-e - Rejeição, emitido por cada um dos possíveis não emitentes da NFS-e indicada pela chave de acesso.",
@@ -708,9 +788,9 @@
       ]
     },
     {
-      "r": 36,
+      "r": 40,
       "cells": [
-        "33",
+        "37",
         "evento/pedRegEvento/infPedReg/",
         "e101101",
         "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE CANCELAMENTO NFS-e, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
@@ -728,9 +808,9 @@
       ]
     },
     {
-      "r": 37,
+      "r": 41,
       "cells": [
-        "34",
+        "38",
         "evento/pedRegEvento/infPedReg/",
         "e101101",
         "Não é permitido o cancelamento a NFS-e referida no Pedido de Registro de Evento de NFS-e (chNFSe) pois, o Evento de Cancelamento de NFS-e de está contido em um registro de bloqueio ativo na parametrização do município emissor da NFS-e referida, e a data de competência desta NFS-e está compreendida na data de vigência do registro de bloqueio ativo.",
@@ -748,9 +828,9 @@
       ]
     },
     {
-      "r": 38,
+      "r": 42,
       "cells": [
-        "35",
+        "39",
         "evento/pedRegEvento/infPedReg/e101101/",
         "xDesc",
         "-",
@@ -764,86 +844,6 @@
         "-",
         "-",
         "-",
-        "-"
-      ]
-    },
-    {
-      "r": 39,
-      "cells": [
-        "36",
-        "evento/pedRegEvento/infPedReg/e101101/",
-        "cMotivo",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-"
-      ]
-    },
-    {
-      "r": 40,
-      "cells": [
-        "37",
-        "evento/pedRegEvento/infPedReg/e101101/",
-        "xMotivo",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-"
-      ]
-    },
-    {
-      "r": 41,
-      "cells": [
-        "38",
-        "evento/pedRegEvento/infPedReg/",
-        "e105102",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE CANCELAMENTO DE NFS-e POR SUBSTITUIÇÃO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE CANCELAMENTO DE NFS-e POR SUBSTITUIÇÃO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
-        "Obrig.",
-        "Rej.",
-        "E0845",
-        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE CANCELAMENTO DE NFS-e POR SUBSTITUIÇÃO pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
-        "1",
-        "V",
-        "V",
-        "V",
-        "V",
-        "-"
-      ]
-    },
-    {
-      "r": 42,
-      "cells": [
-        "39",
-        "evento/pedRegEvento/infPedReg/",
-        "e105102",
-        "Não é permitido cancelar a NFS-e referida (chNFSe) no Pedido de Registro de Evento de NFS-e, pois existe um Bloqueio de Evento de Cancelamento de NFS-e por substituição registrada e vigente para o contribuinte na parametrização do Município emissor da NFS-e.",
-        "Não é permitido cancelar a NFS-e referida (chNFSe) no Pedido de Registro de Evento de NFS-e, pois existe um Bloqueio de Evento de Cancelamento de NFS-e por substituição registrada e vigente para o contribuinte na parametrização do Município emissor da NFS-e.",
-        "Obrig.",
-        "Rej.",
-        "E0846",
-        "Não é permitido cancelar a NFS-e referida (chNFSe) no Pedido de Registro de Evento de NFS-e, pois existe um Bloqueio de Evento de Cancelamento de NFS-e por substituição registrada e vigente para o contribuinte na parametrização do Município emissor da NFS-e.",
-        "1",
-        "V",
-        "V",
-        "V",
-        "V",
         "-"
       ]
     },
@@ -851,8 +851,8 @@
       "r": 43,
       "cells": [
         "40",
-        "evento/pedRegEvento/infPedReg/e105102/",
-        "xDesc",
+        "evento/pedRegEvento/infPedReg/e101101/",
+        "cMotivo",
         "-",
         "-",
         "-",
@@ -871,8 +871,8 @@
       "r": 44,
       "cells": [
         "41",
-        "evento/pedRegEvento/infPedReg/e105102/",
-        "cMotivo",
+        "evento/pedRegEvento/infPedReg/e101101/",
+        "xMotivo",
         "-",
         "-",
         "-",
@@ -891,54 +891,14 @@
       "r": 45,
       "cells": [
         "42",
-        "evento/pedRegEvento/infPedReg/e105102/",
-        "xMotivo",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-"
-      ]
-    },
-    {
-      "r": 46,
-      "cells": [
-        "43",
-        "evento/pedRegEvento/infPedReg/e105102/",
-        "chSubstituta",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-"
-      ]
-    },
-    {
-      "r": 47,
-      "cells": [
-        "44",
         "evento/pedRegEvento/infPedReg/",
-        "e101103",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE SOLICITAÇÃO DE ANÁLISE FISCAL PARA CANCELAMENTO DE NFS-e, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE SOLICITAÇÃO DE ANÁLISE FISCAL PARA CANCELAMENTO DE NFS-e, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "e105102",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE CANCELAMENTO DE NFS-e POR SUBSTITUIÇÃO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE CANCELAMENTO DE NFS-e POR SUBSTITUIÇÃO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
         "Obrig.",
         "Rej.",
-        "E0848",
-        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE SOLICITAÇÃO DE ANÁLISE FISCAL PARA CANCELAMENTO DE NFS-e pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
+        "E0845",
+        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE CANCELAMENTO DE NFS-e POR SUBSTITUIÇÃO pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
         "1",
         "V",
         "V",
@@ -948,11 +908,51 @@
       ]
     },
     {
+      "r": 46,
+      "cells": [
+        "43",
+        "evento/pedRegEvento/infPedReg/",
+        "e105102",
+        "Não é permitido cancelar a NFS-e referida (chNFSe) no Pedido de Registro de Evento de NFS-e, pois existe um Bloqueio de Evento de Cancelamento de NFS-e por substituição registrada e vigente para o contribuinte na parametrização do Município emissor da NFS-e.",
+        "Não é permitido cancelar a NFS-e referida (chNFSe) no Pedido de Registro de Evento de NFS-e, pois existe um Bloqueio de Evento de Cancelamento de NFS-e por substituição registrada e vigente para o contribuinte na parametrização do Município emissor da NFS-e.",
+        "Obrig.",
+        "Rej.",
+        "E0846",
+        "Não é permitido cancelar a NFS-e referida (chNFSe) no Pedido de Registro de Evento de NFS-e, pois existe um Bloqueio de Evento de Cancelamento de NFS-e por substituição registrada e vigente para o contribuinte na parametrização do Município emissor da NFS-e.",
+        "1",
+        "V",
+        "V",
+        "V",
+        "V",
+        "-"
+      ]
+    },
+    {
+      "r": 47,
+      "cells": [
+        "44",
+        "evento/pedRegEvento/infPedReg/e105102/",
+        "xDesc",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-"
+      ]
+    },
+    {
       "r": 48,
       "cells": [
         "45",
-        "evento/pedRegEvento/infPedReg/e101103/",
-        "xDesc",
+        "evento/pedRegEvento/infPedReg/e105102/",
+        "cMotivo",
         "-",
         "-",
         "-",
@@ -971,8 +971,8 @@
       "r": 49,
       "cells": [
         "46",
-        "evento/pedRegEvento/infPedReg/e101103/",
-        "cMotivo",
+        "evento/pedRegEvento/infPedReg/e105102/",
+        "xMotivo",
         "-",
         "-",
         "-",
@@ -991,8 +991,8 @@
       "r": 50,
       "cells": [
         "47",
-        "evento/pedRegEvento/infPedReg/e101103/",
-        "xMotivo",
+        "evento/pedRegEvento/infPedReg/e105102/",
+        "chSubstituta",
         "-",
         "-",
         "-",
@@ -1012,13 +1012,13 @@
       "cells": [
         "48",
         "evento/pedRegEvento/infPedReg/",
-        "e105104",
-        "Não é permitida a recepção do deferimento de uma solicitação de cancelamento por análise fiscal sem que haja um Evento de Solicitação de Análise Fiscal para Cancelamento de NFS-e, que esteja pendente de deferimento ou indeferimento.",
-        "Não é permitida a recepção do deferimento de uma solicitação de cancelamento por análise fiscal sem que haja um Evento de Solicitação de Análise Fiscal para Cancelamento de NFS-e, que esteja pendente de deferimento ou indeferimento.",
+        "e101103",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE SOLICITAÇÃO DE ANÁLISE FISCAL PARA CANCELAMENTO DE NFS-e, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE SOLICITAÇÃO DE ANÁLISE FISCAL PARA CANCELAMENTO DE NFS-e, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
         "Obrig.",
         "Rej.",
-        "E0853",
-        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE CANCELAMENTO DE NFS-e DEFERIDO POR ANÁLISE FISCAL pois não existe um EVENTO DE SOLICITAÇÃO DE ANÁLISE FISCAL PARA CANCELAMENTO DE NFS-e pendente para deferimento ou indeferimento.",
+        "E0848",
+        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE SOLICITAÇÃO DE ANÁLISE FISCAL PARA CANCELAMENTO DE NFS-e pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
         "1",
         "V",
         "V",
@@ -1031,19 +1031,19 @@
       "r": 52,
       "cells": [
         "49",
-        "evento/pedRegEvento/infPedReg/",
-        "e105104",
-        "Não é permitido deferir o cancelamento a NFS-e referida no Pedido de Registro de Evento de NFS-e (chNFSe) pois, o Evento de Cancelamento de NFS-e Deferido por Análise Fiscal de está contido em um registro de bloqueio ativo na parametrização do município emissor da NFS-e referida, e a data de competência desta NFS-e está compreendida na data de vigência do registro de bloqueio ativo.",
-        "Não é permitido deferir o cancelamento a NFS-e referida no Pedido de Registro de Evento de NFS-e (chNFSe) pois, o Evento de Cancelamento de NFS-e Deferido por Análise Fiscal de está contido em um registro de bloqueio ativo na parametrização do município emissor da NFS-e referida, e a data de competência desta NFS-e está compreendida na data de vigência do registro de bloqueio ativo.",
-        "Obrig.",
-        "Rej.",
-        "E0854",
-        "Não é permitido deferir o cancelamento desta NFS-e, pois há um bloqueio do Evento de Cancelamento de NFS-e deferido por Análise Fiscal ativo, Definido pelo município emissor da NFS-e, que abrange o período de competência da nota.",
-        "1",
-        "V",
-        "V",
-        "X",
-        "X",
+        "evento/pedRegEvento/infPedReg/e101103/",
+        "xDesc",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
         "-"
       ]
     },
@@ -1051,8 +1051,8 @@
       "r": 53,
       "cells": [
         "50",
-        "evento/pedRegEvento/infPedReg/e105104/",
-        "xDesc",
+        "evento/pedRegEvento/infPedReg/e101103/",
+        "cMotivo",
         "-",
         "-",
         "-",
@@ -1071,8 +1071,8 @@
       "r": 54,
       "cells": [
         "51",
-        "evento/pedRegEvento/infPedReg/e105104/",
-        "CPFAgTrib",
+        "evento/pedRegEvento/infPedReg/e101103/",
+        "xMotivo",
         "-",
         "-",
         "-",
@@ -1091,19 +1091,19 @@
       "r": 55,
       "cells": [
         "52",
-        "evento/pedRegEvento/infPedReg/e105104/",
-        "nProcAdm",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
+        "evento/pedRegEvento/infPedReg/",
+        "e105104",
+        "Não é permitida a recepção do deferimento de uma solicitação de cancelamento por análise fiscal sem que haja um Evento de Solicitação de Análise Fiscal para Cancelamento de NFS-e, que esteja pendente de deferimento ou indeferimento.",
+        "Não é permitida a recepção do deferimento de uma solicitação de cancelamento por análise fiscal sem que haja um Evento de Solicitação de Análise Fiscal para Cancelamento de NFS-e, que esteja pendente de deferimento ou indeferimento.",
+        "Obrig.",
+        "Rej.",
+        "E0853",
+        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE CANCELAMENTO DE NFS-e DEFERIDO POR ANÁLISE FISCAL pois não existe um EVENTO DE SOLICITAÇÃO DE ANÁLISE FISCAL PARA CANCELAMENTO DE NFS-e pendente para deferimento ou indeferimento.",
+        "1",
+        "V",
+        "V",
+        "V",
+        "V",
         "-"
       ]
     },
@@ -1111,19 +1111,19 @@
       "r": 56,
       "cells": [
         "53",
-        "evento/pedRegEvento/infPedReg/e105104/",
-        "cMotivo",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
+        "evento/pedRegEvento/infPedReg/",
+        "e105104",
+        "Não é permitido deferir o cancelamento a NFS-e referida no Pedido de Registro de Evento de NFS-e (chNFSe) pois, o Evento de Cancelamento de NFS-e Deferido por Análise Fiscal de está contido em um registro de bloqueio ativo na parametrização do município emissor da NFS-e referida, e a data de competência desta NFS-e está compreendida na data de vigência do registro de bloqueio ativo.",
+        "Não é permitido deferir o cancelamento a NFS-e referida no Pedido de Registro de Evento de NFS-e (chNFSe) pois, o Evento de Cancelamento de NFS-e Deferido por Análise Fiscal de está contido em um registro de bloqueio ativo na parametrização do município emissor da NFS-e referida, e a data de competência desta NFS-e está compreendida na data de vigência do registro de bloqueio ativo.",
+        "Obrig.",
+        "Rej.",
+        "E0854",
+        "Não é permitido deferir o cancelamento desta NFS-e, pois há um bloqueio do Evento de Cancelamento de NFS-e deferido por Análise Fiscal ativo, Definido pelo município emissor da NFS-e, que abrange o período de competência da nota.",
+        "1",
+        "V",
+        "V",
+        "X",
+        "X",
         "-"
       ]
     },
@@ -1132,7 +1132,7 @@
       "cells": [
         "54",
         "evento/pedRegEvento/infPedReg/e105104/",
-        "xMotivo",
+        "xDesc",
         "-",
         "-",
         "-",
@@ -1151,18 +1151,18 @@
       "r": 58,
       "cells": [
         "55",
-        "evento/pedRegEvento/infPedReg/",
-        "e105105",
-        "Não é permitida a recepção do indeferimento de uma solicitação de cancelamento por análise fiscal sem que haja um Evento de Solicitação de Análise Fiscal para Cancelamento de NFS-e, que esteja pendente de deferimento ou indeferimento.",
-        "Não é permitida a recepção do indeferimento de uma solicitação de cancelamento por análise fiscal sem que haja um Evento de Solicitação de Análise Fiscal para Cancelamento de NFS-e, que esteja pendente de deferimento ou indeferimento.",
-        "Obrig.",
-        "Rej.",
-        "E0856",
-        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE CANCELAMENTO DE NFS-e INDEFERIDO POR ANÁLISE FISCAL pois não existe um EVENTO DE SOLICITAÇÃO DE ANÁLISE FISCAL PARA CANCELAMENTO DE NFS-e pendente para deferimento ou indeferimento.",
-        "1",
-        "V",
+        "evento/pedRegEvento/infPedReg/e105104/",
+        "CPFAgTrib",
         "-",
-        "V",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
         "-",
         "-"
       ]
@@ -1171,19 +1171,19 @@
       "r": 59,
       "cells": [
         "56",
-        "evento/pedRegEvento/infPedReg/",
-        "e105105",
-        "Não é permitido indeferir o cancelamento da NFS-e referida no Pedido de Registro de Evento de NFS-e (chNFSe) pois, o Evento de Cancelamento de NFS-e Indeferido por Análise Fiscal de está contido em um registro de bloqueio ativo na parametrização do município emissor da NFS-e referida, e a data de competência desta NFS-e está compreendida na data de vigência do registro de bloqueio ativo.",
-        "Não é permitido indeferir o cancelamento da NFS-e referida no Pedido de Registro de Evento de NFS-e (chNFSe) pois, o Evento de Cancelamento de NFS-e Indeferido por Análise Fiscal de está contido em um registro de bloqueio ativo na parametrização do município emissor da NFS-e referida, e a data de competência desta NFS-e está compreendida na data de vigência do registro de bloqueio ativo.",
-        "Obrig.",
-        "Rej.",
-        "E0857",
-        "Não é permitido indeferir o cancelamento desta NFS-e, pois há um bloqueio do Evento de Cancelamento de NFS-e Indeferido por Análise Fiscal ativo, definido pelo município emissor da NFS-e, que abrange o período de competência da nota.",
-        "1",
-        "V",
-        "V",
-        "X",
-        "X",
+        "evento/pedRegEvento/infPedReg/e105104/",
+        "nProcAdm",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
         "-"
       ]
     },
@@ -1191,8 +1191,8 @@
       "r": 60,
       "cells": [
         "57",
-        "evento/pedRegEvento/infPedReg/e105105/",
-        "xDesc",
+        "evento/pedRegEvento/infPedReg/e105104/",
+        "cMotivo",
         "-",
         "-",
         "-",
@@ -1211,8 +1211,8 @@
       "r": 61,
       "cells": [
         "58",
-        "evento/pedRegEvento/infPedReg/e105105/",
-        "CPFAgTrib",
+        "evento/pedRegEvento/infPedReg/e105104/",
+        "xMotivo",
         "-",
         "-",
         "-",
@@ -1231,18 +1231,18 @@
       "r": 62,
       "cells": [
         "59",
-        "evento/pedRegEvento/infPedReg/e105105/",
-        "nProcAdm",
+        "evento/pedRegEvento/infPedReg/",
+        "e105105",
+        "Não é permitida a recepção do indeferimento de uma solicitação de cancelamento por análise fiscal sem que haja um Evento de Solicitação de Análise Fiscal para Cancelamento de NFS-e, que esteja pendente de deferimento ou indeferimento.",
+        "Não é permitida a recepção do indeferimento de uma solicitação de cancelamento por análise fiscal sem que haja um Evento de Solicitação de Análise Fiscal para Cancelamento de NFS-e, que esteja pendente de deferimento ou indeferimento.",
+        "Obrig.",
+        "Rej.",
+        "E0856",
+        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE CANCELAMENTO DE NFS-e INDEFERIDO POR ANÁLISE FISCAL pois não existe um EVENTO DE SOLICITAÇÃO DE ANÁLISE FISCAL PARA CANCELAMENTO DE NFS-e pendente para deferimento ou indeferimento.",
+        "1",
+        "V",
         "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
+        "V",
         "-",
         "-"
       ]
@@ -1251,19 +1251,19 @@
       "r": 63,
       "cells": [
         "60",
-        "evento/pedRegEvento/infPedReg/e105105/",
-        "cMotivo",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
+        "evento/pedRegEvento/infPedReg/",
+        "e105105",
+        "Não é permitido indeferir o cancelamento da NFS-e referida no Pedido de Registro de Evento de NFS-e (chNFSe) pois, o Evento de Cancelamento de NFS-e Indeferido por Análise Fiscal de está contido em um registro de bloqueio ativo na parametrização do município emissor da NFS-e referida, e a data de competência desta NFS-e está compreendida na data de vigência do registro de bloqueio ativo.",
+        "Não é permitido indeferir o cancelamento da NFS-e referida no Pedido de Registro de Evento de NFS-e (chNFSe) pois, o Evento de Cancelamento de NFS-e Indeferido por Análise Fiscal de está contido em um registro de bloqueio ativo na parametrização do município emissor da NFS-e referida, e a data de competência desta NFS-e está compreendida na data de vigência do registro de bloqueio ativo.",
+        "Obrig.",
+        "Rej.",
+        "E0857",
+        "Não é permitido indeferir o cancelamento desta NFS-e, pois há um bloqueio do Evento de Cancelamento de NFS-e Indeferido por Análise Fiscal ativo, definido pelo município emissor da NFS-e, que abrange o período de competência da nota.",
+        "1",
+        "V",
+        "V",
+        "X",
+        "X",
         "-"
       ]
     },
@@ -1272,7 +1272,7 @@
       "cells": [
         "61",
         "evento/pedRegEvento/infPedReg/e105105/",
-        "xMotivo",
+        "xDesc",
         "-",
         "-",
         "-",
@@ -1291,19 +1291,19 @@
       "r": 65,
       "cells": [
         "62",
-        "evento/pedRegEvento/infPedReg/",
-        "e202201",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO PRESTADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO PRESTADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
-        "Obrig.",
-        "Rej.",
-        "E0860",
-        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO PRESTADOR pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
-        "1",
-        "V",
-        "V",
-        "V",
-        "V",
+        "evento/pedRegEvento/infPedReg/e105105/",
+        "CPFAgTrib",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
         "-"
       ]
     },
@@ -1311,8 +1311,8 @@
       "r": 66,
       "cells": [
         "63",
-        "evento/pedRegEvento/infPedReg/202201/",
-        "xDesc",
+        "evento/pedRegEvento/infPedReg/e105105/",
+        "nProcAdm",
         "-",
         "-",
         "-",
@@ -1331,19 +1331,19 @@
       "r": 67,
       "cells": [
         "64",
-        "evento/pedRegEvento/infPedReg/",
-        "e203202",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO TOMADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO TOMADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
-        "Obrig.",
-        "Rej.",
-        "E0861",
-        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO TOMADOR pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
-        "1",
-        "V",
-        "V",
-        "V",
-        "V",
+        "evento/pedRegEvento/infPedReg/e105105/",
+        "cMotivo",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
         "-"
       ]
     },
@@ -1351,8 +1351,8 @@
       "r": 68,
       "cells": [
         "65",
-        "evento/pedRegEvento/infPedReg/e203202/",
-        "xDesc",
+        "evento/pedRegEvento/infPedReg/e105105/",
+        "xMotivo",
         "-",
         "-",
         "-",
@@ -1372,13 +1372,13 @@
       "cells": [
         "66",
         "evento/pedRegEvento/infPedReg/",
-        "e204203",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO INTERMEDIÁRIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO INTERMEDIÁRIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "e202201",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO PRESTADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO PRESTADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
         "Obrig.",
         "Rej.",
-        "E0862",
-        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO INTERMEDIÁRIO pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
+        "E0860",
+        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO PRESTADOR pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
         "1",
         "V",
         "V",
@@ -1391,7 +1391,7 @@
       "r": 70,
       "cells": [
         "67",
-        "evento/pedRegEvento/infPedReg/e204203/",
+        "evento/pedRegEvento/infPedReg/202201/",
         "xDesc",
         "-",
         "-",
@@ -1412,13 +1412,13 @@
       "cells": [
         "68",
         "evento/pedRegEvento/infPedReg/",
-        "e205204",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO TÁCITA, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO TÁCITA, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "e203202",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO TOMADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO TOMADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
         "Obrig.",
         "Rej.",
-        "E0863",
-        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO TÁCITA pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
+        "E0861",
+        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO TOMADOR pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
         "1",
         "V",
         "V",
@@ -1431,7 +1431,7 @@
       "r": 72,
       "cells": [
         "69",
-        "evento/pedRegEvento/infPedReg/e205204/",
+        "evento/pedRegEvento/infPedReg/e203202/",
         "xDesc",
         "-",
         "-",
@@ -1451,34 +1451,14 @@
       "r": 73,
       "cells": [
         "70",
-        "evento/pedRegEvento/infPedReg/e205204/",
-        "CPFAgTrib",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-"
-      ]
-    },
-    {
-      "r": 74,
-      "cells": [
-        "71",
         "evento/pedRegEvento/infPedReg/",
-        "e202205",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO PRESTADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO PRESTADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "e204203",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO INTERMEDIÁRIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO INTERMEDIÁRIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
         "Obrig.",
         "Rej.",
-        "E0864",
-        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO PRESTADOR pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
+        "E0862",
+        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO INTERMEDIÁRIO pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
         "1",
         "V",
         "V",
@@ -1488,10 +1468,10 @@
       ]
     },
     {
-      "r": 75,
+      "r": 74,
       "cells": [
-        "72",
-        "evento/pedRegEvento/infPedReg/e202205/",
+        "71",
+        "evento/pedRegEvento/infPedReg/e204203/",
         "xDesc",
         "-",
         "-",
@@ -1508,11 +1488,31 @@
       ]
     },
     {
+      "r": 75,
+      "cells": [
+        "72",
+        "evento/pedRegEvento/infPedReg/",
+        "e205204",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO TÁCITA, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO TÁCITA, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "Obrig.",
+        "Rej.",
+        "E0863",
+        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO TÁCITA pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
+        "1",
+        "V",
+        "V",
+        "V",
+        "V",
+        "-"
+      ]
+    },
+    {
       "r": 76,
       "cells": [
         "73",
-        "evento/pedRegEvento/infPedReg/e202205/",
-        "cMotivo",
+        "evento/pedRegEvento/infPedReg/e205204/",
+        "xDesc",
         "-",
         "-",
         "-",
@@ -1531,19 +1531,19 @@
       "r": 77,
       "cells": [
         "74",
-        "evento/pedRegEvento/infPedReg/e202205/",
-        "xMotivo",
-        "Se o campo cMotivo for igual a \"9, - Outros\", então a descrição do motivo tem preenchimento obrigatório.",
-        "Se o campo cMotivo for igual a \"9, - Outros\", então a descrição do motivo tem preenchimento obrigatório.",
-        "Obrig.",
-        "Rej.",
-        "E1944",
-        "A descrição do motivo é obrigatória caso o tipo do motivo seja \"9 - Outros\".",
-        "1",
-        "V",
-        "V",
-        "V",
-        "V",
+        "evento/pedRegEvento/infPedReg/e205204/",
+        "CPFAgTrib",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
         "-"
       ]
     },
@@ -1552,13 +1552,13 @@
       "cells": [
         "75",
         "evento/pedRegEvento/infPedReg/",
-        "e203206",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO TOMADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO TOMADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "e202205",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO PRESTADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO PRESTADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
         "Obrig.",
         "Rej.",
-        "E0866",
-        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO TOMADOR pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
+        "E0864",
+        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO PRESTADOR pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
         "1",
         "V",
         "V",
@@ -1571,7 +1571,7 @@
       "r": 79,
       "cells": [
         "76",
-        "evento/pedRegEvento/infPedReg/e203206/",
+        "evento/pedRegEvento/infPedReg/e202205/",
         "xDesc",
         "-",
         "-",
@@ -1591,7 +1591,7 @@
       "r": 80,
       "cells": [
         "77",
-        "evento/pedRegEvento/infPedReg/e203206/",
+        "evento/pedRegEvento/infPedReg/e202205/",
         "cMotivo",
         "-",
         "-",
@@ -1611,13 +1611,13 @@
       "r": 81,
       "cells": [
         "78",
-        "evento/pedRegEvento/infPedReg/e203206/",
+        "evento/pedRegEvento/infPedReg/e202205/",
         "xMotivo",
         "Se o campo cMotivo for igual a \"9, - Outros\", então a descrição do motivo tem preenchimento obrigatório.",
         "Se o campo cMotivo for igual a \"9, - Outros\", então a descrição do motivo tem preenchimento obrigatório.",
         "Obrig.",
         "Rej.",
-        "E1949",
+        "E1944",
         "A descrição do motivo é obrigatória caso o tipo do motivo seja \"9 - Outros\".",
         "1",
         "V",
@@ -1632,13 +1632,13 @@
       "cells": [
         "79",
         "evento/pedRegEvento/infPedReg/",
-        "e204207",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO INTERMEDIÁRIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO INTERMEDIÁRIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "e203206",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO TOMADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO TOMADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
         "Obrig.",
         "Rej.",
-        "E0868",
-        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO INTERMEDIÁRIO pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
+        "E0866",
+        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO TOMADOR pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
         "1",
         "V",
         "V",
@@ -1651,7 +1651,7 @@
       "r": 83,
       "cells": [
         "80",
-        "evento/pedRegEvento/infPedReg/e204207/",
+        "evento/pedRegEvento/infPedReg/e203206/",
         "xDesc",
         "-",
         "-",
@@ -1671,7 +1671,7 @@
       "r": 84,
       "cells": [
         "81",
-        "evento/pedRegEvento/infPedReg/e204207/",
+        "evento/pedRegEvento/infPedReg/e203206/",
         "cMotivo",
         "-",
         "-",
@@ -1691,15 +1691,15 @@
       "r": 85,
       "cells": [
         "82",
-        "evento/pedRegEvento/infPedReg/e204207/",
+        "evento/pedRegEvento/infPedReg/e203206/",
         "xMotivo",
         "Se o campo cMotivo for igual a \"9, - Outros\", então a descrição do motivo tem preenchimento obrigatório.",
         "Se o campo cMotivo for igual a \"9, - Outros\", então a descrição do motivo tem preenchimento obrigatório.",
         "Obrig.",
         "Rej.",
-        "E1954",
+        "E1949",
         "A descrição do motivo é obrigatória caso o tipo do motivo seja \"9 - Outros\".",
-        "-",
+        "1",
         "V",
         "V",
         "V",
@@ -1712,13 +1712,13 @@
       "cells": [
         "83",
         "evento/pedRegEvento/infPedReg/",
-        "e205208",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - ANULAÇÃO DA REJEIÇÃO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - ANULAÇÃO DA REJEIÇÃO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "e204207",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO INTERMEDIÁRIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO INTERMEDIÁRIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
         "Obrig.",
         "Rej.",
-        "E0870",
-        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE MANIFESTAÇÃO DE NFS-e - ANULAÇÃO DA REJEIÇÃO pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
+        "E0868",
+        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO INTERMEDIÁRIO pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
         "1",
         "V",
         "V",
@@ -1731,8 +1731,8 @@
       "r": 87,
       "cells": [
         "84",
-        "evento/pedRegEvento/infPedReg/e205208/",
-        "CPFAgTrib",
+        "evento/pedRegEvento/infPedReg/e204207/",
+        "xDesc",
         "-",
         "-",
         "-",
@@ -1751,6 +1751,86 @@
       "r": 88,
       "cells": [
         "85",
+        "evento/pedRegEvento/infPedReg/e204207/",
+        "cMotivo",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-"
+      ]
+    },
+    {
+      "r": 89,
+      "cells": [
+        "86",
+        "evento/pedRegEvento/infPedReg/e204207/",
+        "xMotivo",
+        "Se o campo cMotivo for igual a \"9, - Outros\", então a descrição do motivo tem preenchimento obrigatório.",
+        "Se o campo cMotivo for igual a \"9, - Outros\", então a descrição do motivo tem preenchimento obrigatório.",
+        "Obrig.",
+        "Rej.",
+        "E1954",
+        "A descrição do motivo é obrigatória caso o tipo do motivo seja \"9 - Outros\".",
+        "-",
+        "V",
+        "V",
+        "V",
+        "V",
+        "-"
+      ]
+    },
+    {
+      "r": 90,
+      "cells": [
+        "87",
+        "evento/pedRegEvento/infPedReg/",
+        "e205208",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - ANULAÇÃO DA REJEIÇÃO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - ANULAÇÃO DA REJEIÇÃO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "Obrig.",
+        "Rej.",
+        "E0870",
+        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE MANIFESTAÇÃO DE NFS-e - ANULAÇÃO DA REJEIÇÃO pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
+        "1",
+        "V",
+        "V",
+        "V",
+        "V",
+        "-"
+      ]
+    },
+    {
+      "r": 91,
+      "cells": [
+        "88",
+        "evento/pedRegEvento/infPedReg/e205208/",
+        "CPFAgTrib",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-"
+      ]
+    },
+    {
+      "r": 92,
+      "cells": [
+        "89",
         "evento/pedRegEvento/infPedReg/e205208/",
         "idEvManifRej",
         "O identificador do Evento de Manifestação de NFS-e - Rejeição a ser anulado deve existir no Sistema Nacional NFS-e e corresponder a um identificador de evento de rejeição vinculada à NFS-e informada no evento.",
@@ -1768,9 +1848,9 @@
       ]
     },
     {
-      "r": 89,
+      "r": 93,
       "cells": [
-        "86",
+        "90",
         "evento/pedRegEvento/infPedReg/e205208/",
         "xMotivo",
         "-",
@@ -1788,9 +1868,9 @@
       ]
     },
     {
-      "r": 90,
+      "r": 94,
       "cells": [
-        "87",
+        "91",
         "evento/pedRegEvento/infPedReg/",
         "e305101",
         "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE CANCELAMENTO DE NFS-e POR OFÍCIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
@@ -1808,9 +1888,9 @@
       ]
     },
     {
-      "r": 91,
+      "r": 95,
       "cells": [
-        "88",
+        "92",
         "evento/pedRegEvento/infPedReg/",
         "e305101",
         "Não é permitido o cancelamento por ofício da NFS-e referida no Pedido de Registro de Evento de NFS-e (chNFSe) pois, o Evento de Cancelamento de NFS-e por Ofício está contido em um registro de bloqueio ativo na parametrização do município emissor da NFS-e referida, e a data de competência desta NFS-e está compreendida na data de vigência do registro de bloqueio ativo.",
@@ -1828,9 +1908,9 @@
       ]
     },
     {
-      "r": 92,
+      "r": 96,
       "cells": [
-        "89",
+        "93",
         "evento/pedRegEvento/infPedReg/e305101/",
         "xDesc",
         "-",
@@ -1844,86 +1924,6 @@
         "-",
         "-",
         "-",
-        "-"
-      ]
-    },
-    {
-      "r": 93,
-      "cells": [
-        "90",
-        "evento/pedRegEvento/infPedReg/e305101/",
-        "CPFAgTrib",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-"
-      ]
-    },
-    {
-      "r": 94,
-      "cells": [
-        "91",
-        "evento/pedRegEvento/infPedReg/e305101/",
-        "nProcAdm",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-"
-      ]
-    },
-    {
-      "r": 95,
-      "cells": [
-        "92",
-        "evento/pedRegEvento/infPedReg/e305101/",
-        "xProcAdm",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-"
-      ]
-    },
-    {
-      "r": 96,
-      "cells": [
-        "93",
-        "evento/pedRegEvento/infPedReg/",
-        "e305102",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE BLOQUEIO DE NFS-e POR OFÍCIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE BLOQUEIO DE NFS-e POR OFÍCIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
-        "Obrig.",
-        "Rej.",
-        "E1965",
-        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE BLOQUEIO DE NFS-e POR OFÍCIO pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
-        "1",
-        "V",
-        "V",
-        "V",
-        "V",
         "-"
       ]
     },
@@ -1931,8 +1931,8 @@
       "r": 97,
       "cells": [
         "94",
-        "evento/pedRegEvento/infPedReg/e305102/",
-        "xDesc",
+        "evento/pedRegEvento/infPedReg/e305101/",
+        "CPFAgTrib",
         "-",
         "-",
         "-",
@@ -1951,8 +1951,8 @@
       "r": 98,
       "cells": [
         "95",
-        "evento/pedRegEvento/infPedReg/e305102/",
-        "CPFAgTrib",
+        "evento/pedRegEvento/infPedReg/e305101/",
+        "nProcAdm",
         "-",
         "-",
         "-",
@@ -1971,8 +1971,8 @@
       "r": 99,
       "cells": [
         "96",
-        "evento/pedRegEvento/infPedReg/e305102/",
-        "xMotivo",
+        "evento/pedRegEvento/infPedReg/e305101/",
+        "xProcAdm",
         "-",
         "-",
         "-",
@@ -1991,14 +1991,14 @@
       "r": 100,
       "cells": [
         "97",
-        "evento/pedRegEvento/infPedReg/e305102/",
-        "codEvento",
-        "O Evento de Bloqueio de NFS-e para um tipo de evento, deve ser rejeitado se já houver um evento de bloqueio de NFS-e para o mesmo tipo do evento que não esteja desbloquedo.\n\nObs: Verificar se para cada evento de bloqueio de NFS-e para um tipo de evento existe o correspondente desbloqueio.\n\nSe os possíveis eventos de bloqueios de NFS-e para um tipo de evento não estiverem todos pareados com os seus respectivos desbloqueios, então o eveto de bloqueio de NFS-e do mesmo tipo que está sendo recepcionado pelo Sistema Nacional NFS-e deverá ser rejeitado.",
-        "O Evento de Bloqueio de NFS-e para um tipo de evento, deve ser rejeitado se já houver um evento de bloqueio de NFS-e para o mesmo tipo do evento que não esteja desbloquedo.\n\nObs: Verificar se para cada evento de bloqueio de NFS-e para um tipo de evento existe o correspondente desbloqueio.\n\nSe os possíveis eventos de bloqueios de NFS-e para um tipo de evento não estiverem todos pareados com os seus respectivos desbloqueios, então o eveto de bloqueio de NFS-e do mesmo tipo que está sendo recepcionado pelo Sistema Nacional NFS-e deverá ser rejeitado.",
+        "evento/pedRegEvento/infPedReg/",
+        "e305102",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE BLOQUEIO DE NFS-e POR OFÍCIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE BLOQUEIO DE NFS-e POR OFÍCIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
         "Obrig.",
         "Rej.",
-        "E1967",
-        "O sistema não pode recepcionar o Evento de Bloqueio de NFS-e por Ofício para <tipo_evento_bloqueio_NFS-e>, pois já existe o mesmo tipo de evento vinculado à NFS-e sem o Evento de Desbloqueio correpondente.",
+        "E1965",
+        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE BLOQUEIO DE NFS-e POR OFÍCIO pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
         "1",
         "V",
         "V",
@@ -2011,19 +2011,19 @@
       "r": 101,
       "cells": [
         "98",
-        "evento/pedRegEvento/infPedReg/",
-        "e305103",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE DESBLOQUEIO DE NFS-e POR OFÍCIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
-        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE DESBLOQUEIO DE NFS-e POR OFÍCIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
-        "Obrig.",
-        "Rej.",
-        "E1970",
-        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE DESBLOQUEIO DE NFS-e POR OFÍCIO pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
-        "1",
-        "V",
-        "V",
-        "V",
-        "V",
+        "evento/pedRegEvento/infPedReg/e305102/",
+        "xDesc",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
         "-"
       ]
     },
@@ -2031,8 +2031,8 @@
       "r": 102,
       "cells": [
         "99",
-        "evento/pedRegEvento/infPedReg/e305103/",
-        "xDesc",
+        "evento/pedRegEvento/infPedReg/e305102/",
+        "CPFAgTrib",
         "-",
         "-",
         "-",
@@ -2051,8 +2051,8 @@
       "r": 103,
       "cells": [
         "100",
-        "evento/pedRegEvento/infPedReg/e305103/",
-        "CPFAgTrib",
+        "evento/pedRegEvento/infPedReg/e305102/",
+        "xMotivo",
         "-",
         "-",
         "-",
@@ -2071,6 +2071,86 @@
       "r": 104,
       "cells": [
         "101",
+        "evento/pedRegEvento/infPedReg/e305102/",
+        "codEvento",
+        "O Evento de Bloqueio de NFS-e para um tipo de evento, deve ser rejeitado se já houver um evento de bloqueio de NFS-e para o mesmo tipo do evento que não esteja desbloquedo.\n\nObs: Verificar se para cada evento de bloqueio de NFS-e para um tipo de evento existe o correspondente desbloqueio.\n\nSe os possíveis eventos de bloqueios de NFS-e para um tipo de evento não estiverem todos pareados com os seus respectivos desbloqueios, então o eveto de bloqueio de NFS-e do mesmo tipo que está sendo recepcionado pelo Sistema Nacional NFS-e deverá ser rejeitado.",
+        "O Evento de Bloqueio de NFS-e para um tipo de evento, deve ser rejeitado se já houver um evento de bloqueio de NFS-e para o mesmo tipo do evento que não esteja desbloquedo.\n\nObs: Verificar se para cada evento de bloqueio de NFS-e para um tipo de evento existe o correspondente desbloqueio.\n\nSe os possíveis eventos de bloqueios de NFS-e para um tipo de evento não estiverem todos pareados com os seus respectivos desbloqueios, então o eveto de bloqueio de NFS-e do mesmo tipo que está sendo recepcionado pelo Sistema Nacional NFS-e deverá ser rejeitado.",
+        "Obrig.",
+        "Rej.",
+        "E1967",
+        "O sistema não pode recepcionar o Evento de Bloqueio de NFS-e por Ofício para <tipo_evento_bloqueio_NFS-e>, pois já existe o mesmo tipo de evento vinculado à NFS-e sem o Evento de Desbloqueio correpondente.",
+        "1",
+        "V",
+        "V",
+        "V",
+        "V",
+        "-"
+      ]
+    },
+    {
+      "r": 105,
+      "cells": [
+        "102",
+        "evento/pedRegEvento/infPedReg/",
+        "e305103",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE DESBLOQUEIO DE NFS-e POR OFÍCIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE DESBLOQUEIO DE NFS-e POR OFÍCIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
+        "Obrig.",
+        "Rej.",
+        "E1970",
+        "O Sistema Nacional NFS-e não pode recepecionar o EVENTO DE DESBLOQUEIO DE NFS-e POR OFÍCIO pois, o evento de <nome_evento_vinculado_a_NFS-e> já está vinculado à NFS-e indicada no evento enviado, impedindo sua recepção.",
+        "1",
+        "V",
+        "V",
+        "V",
+        "V",
+        "-"
+      ]
+    },
+    {
+      "r": 106,
+      "cells": [
+        "103",
+        "evento/pedRegEvento/infPedReg/e305103/",
+        "xDesc",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-"
+      ]
+    },
+    {
+      "r": 107,
+      "cells": [
+        "104",
+        "evento/pedRegEvento/infPedReg/e305103/",
+        "CPFAgTrib",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-"
+      ]
+    },
+    {
+      "r": 108,
+      "cells": [
+        "105",
         "evento/pedRegEvento/infPedReg/e305103/",
         "idBloqOfic",
         "O evento de Evento de Desbloqueio de NFS-e deve ser rejeitado se o identificador do bloqueio de oficio, indicado neste evento, não existir.",
@@ -2088,9 +2168,9 @@
       ]
     },
     {
-      "r": 105,
+      "r": 109,
       "cells": [
-        "102",
+        "106",
         "evento/pedRegEvento/infPedReg/e305103/",
         "idBloqOfic",
         "O Evento de Desbloqueio de NFS-e deve ser rejeitado se o identificador do bloqueio de oficio, indicado neste evento, já tiver sido desbloqueado.",
@@ -2108,9 +2188,9 @@
       ]
     },
     {
-      "r": 106,
+      "r": 110,
       "cells": [
-        "103",
+        "107",
         "evento/pedRegEvento/",
         "Signature",
         "A assinatura do Pedido de Registro de Evento deve ser válida.",
@@ -2128,9 +2208,9 @@
       ]
     },
     {
-      "r": 107,
+      "r": 111,
       "cells": [
-        "104",
+        "108",
         "evento/pedRegEvento/",
         "Signature",
         "Certificado Digital da assintura inválido:\n\n- Validade do Certificado (data início e data fim);\n- Verifica a Cadeia de Certificação;\n- Certificado do Transmissor revogado;\n- LCR indisponível ou inválida.",
@@ -2148,9 +2228,9 @@
       ]
     },
     {
-      "r": 108,
+      "r": 112,
       "cells": [
-        "105",
+        "109",
         "evento/pedRegEvento/",
         "Signature",
         "Certificado Digital da assinatura fora do padrão estabelecido pelo projeto NFS-e:\n\n- Versão diferente de 3;\n- Se informado, Basic Constraint deve ser true (não pode ser Certificado de AC);\n- KeyUsage não define 'Assinatura Digital' e 'Não Recusa';\n- Falta a extensão de CNPJ (OtherName - OID=2.16.76.1.3.3) ou CPF (OtherName - OID=2.16.76.1.3.1);\n- Certificado Raiz difere da 'ICP-Brasil'.",
@@ -2168,9 +2248,9 @@
       ]
     },
     {
-      "r": 109,
+      "r": 113,
       "cells": [
-        "106",
+        "110",
         "evento/pedRegEvento/",
         "Signature",
         "É obrigatória a existência da assinatura do Pedido de Registro de Evento quando for enviado para Web Service.",
@@ -2188,17 +2268,17 @@
       ]
     },
     {
-      "r": 110,
+      "r": 114,
       "cells": [
-        "107",
+        "111",
         "evento/pedRegEvento/",
         "Signature",
-        "A assinatura deve ser feita com o certificado digital do emitente do Pedido de Registro de Evento.",
-        "A assinatura deve ser feita com o certificado digital do emitente do Pedido de Registro de Evento.",
+        "A assinatura deve ser feita com o certificado digital do autor do pedido de registro de evento ou, quando for diferente, deve existir uma representação válida de acordo com as regras e situações abaixo:\nRegras:\na) Validar CNPJ BASE - Uma matriz pode representar uma filial e vice-versa. A validação ocorre pela comparação do CNPJ base (8 primeiras posições). Sendo igual, a representação é válida;\nb) Validar ENQUADRAMENTO NO MEI (autor do pedido de registro de evento for PJ) - Sendo uma PF quem assina o pedido de registro de evento e sendo o autor do pedido de registro de evento uma PJ enquadrada como MEI (validação no sistema do Simples Nacional), com o mesmo CPF da assinatura, a representação é válida;\nc) Validar PROCURAÇÃO - Sendo o assinador do pedido de registro de evento uma PF ou uma PJ, se existir uma representação ativa no sistema de procurações para o autor informado, a representação é válida;\nd)Validar REPRESENTANTE LEGAL do CNPJ - Sendo o autor do pedido de registro de evento uma PJ, ao obter do sistema CNPJ o CPF do responsável da empresa (seja para matriz ou filial) e o assinador do pedido de registro de evento for uma PF com CPF igual ao do responsável, a representação é válida.\nSituações:\nA validação ocorre respeitando a ordem de verificação aplicada nos cenários abaixo (sendo válida, não é necessário verificar as demais):\n1) PJ (assinatura) representando outra PJ (Autor do pedido do registro de evento)\nA-Validar CNPJ BASE\nB-Validar PROCURAÇÃO\n2) PJ (assinatura)representando uma PF (Autor do pedido do registro de evento)\nA-Validar PROCURAÇÃO",
+        "A assinatura deve ser feita com o certificado digital do autor do pedido de registro de evento ou, quando for diferente, deve existir uma representação válida de acordo com as regras e situações abaixo:\nRegras:\na) Validar CNPJ BASE - Uma matriz pode representar uma filial e vice-versa. A validação ocorre pela comparação do CNPJ base (8 primeiras posições). Sendo igual, a representação é válida;\nb) Validar ENQUADRAMENTO NO MEI (autor do pedido de registro de evento for PJ) - Sendo uma PF quem assina o pedido de registro de evento e sendo o autor do pedido de registro de evento uma PJ enquadrada como MEI (validação no sistema do Simples Nacional), com o mesmo CPF da assinatura, a representação é válida;\nc) Validar PROCURAÇÃO - Sendo o assinador do pedido de registro de evento uma PF ou uma PJ, se existir uma representação ativa no sistema de procurações para o autor informado, a representação é válida;\nd)Validar REPRESENTANTE LEGAL do CNPJ - Sendo o autor do pedido de registro de evento uma PJ, ao obter do sistema CNPJ o CPF do responsável da empresa (seja para matriz ou filial) e o assinador do pedido de registro de evento for uma PF com CPF igual ao do responsável, a representação é válida.\nSituações:\nA validação ocorre respeitando a ordem de verificação aplicada nos cenários abaixo (sendo válida, não é necessário verificar as demais):\n1) PJ (assinatura) representando outra PJ (Autor do pedido do registro de evento)\nA-Validar CNPJ BASE\nB-Validar PROCURAÇÃO\n2) PJ (assinatura)representando uma PF (Autor do pedido do registro de evento)\nA-Validar PROCURAÇÃO",
         "Obrig.",
         "Rej.",
-        "E0718",
-        "A assinatura deve ser feita com o certificado digital do emitente do XML.",
+        "E0812",
+        "O CNPJ do autor do pedido de registro de evento não corresponde à base do CNPJ informada no certificado digital da assinatura do pedido.",
         "1",
         "V",
         "V",
@@ -2208,9 +2288,29 @@
       ]
     },
     {
-      "r": 111,
+      "r": 115,
       "cells": [
-        "108",
+        "112",
+        "evento/pedRegEvento/",
+        "Signature",
+        "A assinatura deve ser feita com o certificado digital do autor do pedido de registro de evento ou, quando for diferente, deve existir uma representação válida de acordo com as regras e situações abaixo:\nRegras:\na) Validar CNPJ BASE - Uma matriz pode representar uma filial e vice-versa. A validação ocorre pela comparação do CNPJ base (8 primeiras posições). Sendo igual, a representação é válida;\nb) Validar ENQUADRAMENTO NO MEI (autor do pedido de registro de evento for PJ) - Sendo uma PF quem assina o pedido de registro de evento e sendo o autor do pedido de registro de evento uma PJ enquadrada como MEI (validação no sistema do Simples Nacional), com o mesmo CPF da assinatura, a representação é válida;\nc) Validar PROCURAÇÃO - Sendo o assinador do pedido de registro de evento uma PF ou uma PJ, se existir uma representação ativa no sistema de procurações para o autor informado, a representação é válida;\nd)Validar REPRESENTANTE LEGAL do CNPJ - Sendo o autor do pedido de registro de evento uma PJ, ao obter do sistema CNPJ o CPF do responsável da empresa (seja para matriz ou filial) e o assinador do pedido de registro de evento for uma PF com CPF igual ao do responsável, a representação é válida.\nSituações:\n1) PF (assinatura) representando uma PJ (Autor do pedido do registro de evento)\nA-Validar ENQUADRAMENTO NO MEI (Autor do pedido do registro de evento for PJ)\nB-Validar REPRESENTANTE LEGAL do CNPJ\nC-Validar PROCURAÇÃO\n2)PF (assinatura) representando outra PF(Autor do pedido do registro de evento)\nA-Validar PROCURAÇÃO",
+        "A assinatura deve ser feita com o certificado digital do autor do pedido de registro de evento ou, quando for diferente, deve existir uma representação válida de acordo com as regras e situações abaixo:\nRegras:\na) Validar CNPJ BASE - Uma matriz pode representar uma filial e vice-versa. A validação ocorre pela comparação do CNPJ base (8 primeiras posições). Sendo igual, a representação é válida;\nb) Validar ENQUADRAMENTO NO MEI (autor do pedido de registro de evento for PJ) - Sendo uma PF quem assina o pedido de registro de evento e sendo o autor do pedido de registro de evento uma PJ enquadrada como MEI (validação no sistema do Simples Nacional), com o mesmo CPF da assinatura, a representação é válida;\nc) Validar PROCURAÇÃO - Sendo o assinador do pedido de registro de evento uma PF ou uma PJ, se existir uma representação ativa no sistema de procurações para o autor informado, a representação é válida;\nd)Validar REPRESENTANTE LEGAL do CNPJ - Sendo o autor do pedido de registro de evento uma PJ, ao obter do sistema CNPJ o CPF do responsável da empresa (seja para matriz ou filial) e o assinador do pedido de registro de evento for uma PF com CPF igual ao do responsável, a representação é válida.\nSituações:\n1) PF (assinatura) representando uma PJ (Autor do pedido do registro de evento)\nA-Validar ENQUADRAMENTO NO MEI (Autor do pedido do registro de evento for PJ)\nB-Validar REPRESENTANTE LEGAL do CNPJ\nC-Validar PROCURAÇÃO\n2)PF (assinatura) representando outra PF(Autor do pedido do registro de evento)\nA-Validar PROCURAÇÃO",
+        "Obrig.",
+        "Rej.",
+        "E0815",
+        "O CPF do autor do pedido de registro de evento não corresponde ao CPF informado no certificado digital da assinatura do pedido.",
+        "1",
+        "V",
+        "V",
+        "X",
+        "V",
+        "-"
+      ]
+    },
+    {
+      "r": 116,
+      "cells": [
+        "113",
         "evento/",
         "Signature",
         "A assinatura do Evento deve ser válida.",
@@ -2228,9 +2328,9 @@
       ]
     },
     {
-      "r": 112,
+      "r": 117,
       "cells": [
-        "109",
+        "114",
         "evento/",
         "Signature",
         "Certificado Digital da assintura inválido:\n\n- Validade do Certificado (data início e data fim);\n- Verifica a Cadeia de Certificação;\n- Certificado do Transmissor revogado;\n- LCR indisponível ou inválida.",
@@ -2248,9 +2348,9 @@
       ]
     },
     {
-      "r": 113,
+      "r": 118,
       "cells": [
-        "110",
+        "115",
         "evento/",
         "Signature",
         "Certificado Digital da assinatura fora do padrão estabelecido pelo Sistema Nacional NFS-e:\n\n- Versão diferente de 3;\n- Se informado, Basic Constraint deve ser true (não pode ser Certificado de AC);\n- KeyUsage não define 'Assinatura Digital' e 'Não Recusa';\n- Falta a extensão de CNPJ (OtherName - OID=2.16.76.1.3.3) ou CPF (OtherName - OID=2.16.76.1.3.1);\n- Certificado Raiz difere da 'ICP-Brasil'.",
@@ -2268,9 +2368,9 @@
       ]
     },
     {
-      "r": 114,
+      "r": 119,
       "cells": [
-        "111",
+        "116",
         "evento/",
         "Signature",
         "É obrigatória a existência da assinatura do Evento quando for enviado para Web Service.",
@@ -2288,9 +2388,9 @@
       ]
     },
     {
-      "r": 115,
+      "r": 120,
       "cells": [
-        "112",
+        "117",
         "evento/",
         "Signature",
         "A assinatura deve ser feita com o certificado digital do município emissor do Evento.",

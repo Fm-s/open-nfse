@@ -43,6 +43,7 @@ import {
   assertSameLayout,
   type Layout,
 } from '../nfse/layout.js';
+import { VERSAO_DO_LAYOUT } from '../nfse/layout-ids.js';
 import type { NfseQueryResult } from '../nfse/types.js';
 import type { ConsultaOptions } from '../parametros-municipais/fetch.js';
 import type {
@@ -307,7 +308,10 @@ export class NfseClientFake<L extends Layout = Layout> {
     // POST): validarCancelamento + a montagem do pedido (TSIdPedRegEvt da
     // chave, TSVerAplic etc.) — pura, sem certificado.
     validarCancelamento(params);
-    buildCancelamentoXml({ ...params, tpAmb: params.tpAmb ?? tpAmbDoAmbiente(this.ambiente) });
+    buildCancelamentoXml(
+      { ...params, tpAmb: params.tpAmb ?? tpAmbDoAmbiente(this.ambiente) },
+      { layout: this.layout },
+    );
     const failure = this.consumeFailure('cancel');
     this.throwIfRejection(failure);
     if (failure?.kind === 'transient') {
@@ -515,7 +519,12 @@ export class NfseClientFake<L extends Layout = Layout> {
   private registrarNfse(dps: DpsFor<L>): NfseEmitResult<L> {
     const ident = dps.infDPS.prest.identificador;
     const cnpj = 'CNPJ' in ident ? ident.CNPJ : '00000000000000';
-    const chaveAcesso = synthChaveAcesso(this.state.nextSequential++, cnpj, dps.infDPS.Id);
+    const chaveAcesso = synthChaveAcesso(
+      this.state.nextSequential++,
+      cnpj,
+      dps.infDPS.Id,
+      dps.layout,
+    );
     const result: NfseEmitResult<L> = {
       chaveAcesso,
       idDps: dps.infDPS.Id,
@@ -544,9 +553,9 @@ export class NfseClientFake<L extends Layout = Layout> {
 
   private synthEventoResult(chaveAcesso: string, tipoEvento: string): EventoResult {
     return {
-      xmlEvento: `<evento versao="1.01"><infEvento Id="EVT${chaveAcesso}${tipoEvento}001"/></evento>`,
+      xmlEvento: `<evento versao="${VERSAO_DO_LAYOUT[this.layout]}"><infEvento Id="EVT${chaveAcesso}${tipoEvento}001"/></evento>`,
       evento: {
-        versao: '1.01',
+        versao: VERSAO_DO_LAYOUT[this.layout],
         infEvento: {
           Id: `EVT${chaveAcesso}${tipoEvento}001`,
           verAplic: 'NfseClientFake/0.9',
@@ -555,7 +564,7 @@ export class NfseClientFake<L extends Layout = Layout> {
           dhProc: new Date(),
           nDFSe: String(Date.now()),
           pedRegEvento: {
-            versao: '1.01',
+            versao: VERSAO_DO_LAYOUT[this.layout],
             infPedReg: {
               Id: `PRE${chaveAcesso}${tipoEvento}`,
               tpAmb: tpAmbDoAmbiente(this.ambiente),

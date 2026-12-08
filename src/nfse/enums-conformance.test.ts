@@ -53,8 +53,8 @@ describe('conformidade de enums com tiposSimples_v1.01.xsd', () => {
   });
 });
 
-// Enums exclusivos do layout nt009 — valores de schemas/1.01-nt009/tiposSimples_v1.01.xsd.
-describe('conformidade de enums com o bundle nt009 (20261124)', () => {
+// Enums exclusivos do layout nt009 — valores de schemas/1.02-nt009/tiposSimples_v1.02.xsd.
+describe('conformidade de enums com o bundle nt009 (20261208)', () => {
   it('TipoAjusteBCNt009 cobre TSRTCTpAjusteBC', () => {
     expect(Object.values(TipoAjusteBCNt009).sort()).toEqual([
       '101',
@@ -85,7 +85,7 @@ describe('conformidade de enums com o bundle nt009 (20261124)', () => {
 
   /** `<xs:enumeration>` de um `xs:simpleType` no `tiposSimples` do layout. */
   function enumeracoes(layout: Layout, tipo: string): string[] {
-    const xsd = RTC_SCHEMAS[layout].find((f) => f.fileName === 'tiposSimples_v1.01.xsd');
+    const xsd = RTC_SCHEMAS[layout].find((f) => f.fileName.startsWith('tiposSimples_v'));
     const corpo = xsd?.contents.match(
       new RegExp(`<xs:simpleType name="${tipo}">[\\s\\S]*?</xs:simpleType>`),
     )?.[0];

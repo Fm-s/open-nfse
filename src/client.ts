@@ -3,7 +3,8 @@ import {
   type Ambiente,
   type AmbienteEndpoints,
   endpointsDoLayout,
-  endpointsDoLayoutPendentes,
+  mesmaSefinEntreLayouts,
+  servicosPendentesDoLayout,
   tpAmbDoAmbiente,
 } from './ambiente.js';
 import type { CepValidator } from './cep/types.js';
@@ -56,6 +57,7 @@ import {
   fetchDpsStatus as fetchDpsStatusInternal,
 } from './nfse/fetch-dps-status.js';
 import { assertLayout, assertParamsLayout, assertSameLayout, type Layout } from './nfse/layout.js';
+import { VERSAO_DO_LAYOUT } from './nfse/layout-ids.js';
 import type { NfseQueryResult } from './nfse/types.js';
 import {
   createInMemoryParametrosCache,
@@ -154,6 +156,19 @@ function isRetryableError(err: Error): boolean {
  * achando que está assinado" → SEFIN rejeita → entrada deletada → perda
  * da operação. Vale ser conservador.
  */
+/** Atributo `versao` do elemento raiz de um XML pendente (`DPS` ou `pedRegEvento`). */
+const VERSAO_RAIZ_RE = /<(?:DPS|pedRegEvento)\b[^>]*?\bversao="([^"]*)"/;
+
+/**
+ * Layout de uma emissão pendente: o `layout` gravado (0.12+) ou, em entradas
+ * antigas sem o campo, o do XML — mesma regra do parser (`infDPS/finNFSe` só
+ * existe no `nt009`).
+ */
+function layoutDaEmissaoPendente(entry: PendingEmission): Layout {
+  if (entry.layout !== undefined) return entry.layout;
+  return /<finNFSe>/.test(entry.xmlAssinado) ? 'nt009' : 'nt004';
+}
+
 function isEventoXmlSigned(xml: string | undefined | null): boolean {
   if (typeof xml !== 'string' || xml.length === 0) return false;
   return (
@@ -188,13 +203,20 @@ export interface NfseClientConfig<L extends Layout = Layout> {
    * endpoints novos de emissão da Sefin e de compartilhamento do ADN; o `nt004`
    * segue nos atuais (versão 1.01). URLs da 1.02 pendentes: até lá o `nt009`
    * usa os atuais e, em Produção, o construtor loga `warn`
-   * `nfse.endpoints.pendentes`.
+   * `nfse.endpoints.pendentes` (com os serviços pendentes: `sefin` e/ou
+   * `adn`). Os endpoints 1.01 de Produção seguem com os schemas da NT 004:
+   * rejeitam a DPS e o pedido de evento `versao="1.02"` — cada `emitir`
+   * rejeitado ali já consumiu um `nDPS` —, e o ADN 1.01 é o que `fetchByNsu`
+   * consulta. Informe `endpoints` quando o Portal publicar as URLs.
    */
   readonly ambiente: Ambiente;
   /**
    * Sobrescreve URLs base do ambiente/layout (`sefin`, `adn`, `danfse`,
-   * `parametrosMunicipais`) — só as informadas. Normalmente omitido. Só troca
-   * a URL, não o XML enviado (veja o guia de leiautes).
+   * `parametrosMunicipais`) — só as informadas; `undefined` ou string vazia
+   * contam como campo omitido. Normalmente omitido. Serve para apontar o
+   * `nt009` para os endpoints da versão 1.02 de Produção (`sefin` **e**
+   * `adn`) assim que forem publicados, antes de um release da lib (veja o
+   * guia de leiautes).
    */
   readonly endpoints?: Partial<AmbienteEndpoints>;
   readonly certificado: CertificateInput;
@@ -282,13 +304,17 @@ export class NfseClient<L extends Layout = Layout> {
     this.provider = normalizeProvider(config.certificado);
     this.timeoutMs = config.timeoutMs ?? 60_000;
     this.logger = config.logger ?? noopLogger;
-    if (endpointsDoLayoutPendentes(config.ambiente, this.layout, config.endpoints)) {
-      // Sem a Sefin do layout, o cliente usa os endpoints da versão 1.01 — que
-      // em Produção seguem com os schemas da NT 004 e rejeitam a DPS nt009.
+    const pendentes = servicosPendentesDoLayout(config.ambiente, this.layout, config.endpoints);
+    if (pendentes.length > 0) {
+      // Sem a Sefin/ADN do layout, o cliente usa os endpoints da versão 1.01 —
+      // que em Produção seguem com os schemas da NT 004 e rejeitam a DPS e o
+      // pedido de evento nt009 (versao 1.02).
       this.logger.warn('nfse.endpoints.pendentes', {
         layout: this.layout,
         ambiente: this.ambiente,
+        pendentes,
         sefin: this.endpoints.sefin,
+        adn: this.endpoints.adn,
       });
     }
     this.dispatcherOverride = config.dispatcher;
@@ -631,9 +657,17 @@ export class NfseClient<L extends Layout = Layout> {
    * (`nfse.parse.unexpected_field`) vão para o `logger` do cliente.
    *
    * **Layout.** O XML é re-POSTado como foi assinado — a lib não converte
-   * entre layouts. Uma emissão com `entry.layout` diferente do layout do
-   * cliente gera `warn` `nfse.replay.layout_divergente`. Drene o store com o
-   * cliente do layout antigo **antes** da virada (ver guia de migração 0.12).
+   * entre layouts nem entre versões. Uma emissão de outro layout que o do
+   * cliente (pelo `entry.layout` ou, em entradas antigas sem o campo, pelo
+   * XML) gera `warn` `nfse.replay.layout_divergente`. Onde os layouts não
+   * compartilham a Sefin (Produção, ou qualquer cliente com `endpoints.sefin`
+   * sobrescrito), o 404 do `GET /dps` **deste** cliente não prova que a nota
+   * não existe: a entrada fica em `still_pending` (`warn`
+   * `nfse.replay.reconcile_outro_layout`) até ser drenada por um cliente do
+   * layout dela. Um XML com `versao` diferente da do layout do cliente (por
+   * exemplo, pendência `nt009` gravada pela `0.12.0-rc.2`) gera `warn`
+   * `nfse.replay.versao_divergente`. Drene o store com o cliente do layout
+   * antigo **antes** da virada (ver guia de migração 0.12).
    *
    * **Contrato: single-threaded.** Esta função NÃO é segura para execução
    * concorrente — dois processos chamando-a ao mesmo tempo veriam a mesma
@@ -676,6 +710,7 @@ export class NfseClient<L extends Layout = Layout> {
         // porque SEFIN deduplica por (chave + tipoEvento)
         // independente da assinatura.
         let xmlToPost = entry.xmlAssinado;
+        this.warnVersaoDivergente(entry);
         if (!isEventoXmlSigned(xmlToPost)) {
           this.logger.warn(
             'Pending event entry sem XMLDSig — re-assinando antes do replay (provavelmente dado legado de v0.7.x; pré-fix). Considere drenar o RetryStore antes de atualizar para evitar este caminho.',
@@ -729,12 +764,15 @@ export class NfseClient<L extends Layout = Layout> {
     store: RetryStore,
     entry: PendingEmission,
   ): Promise<ReplayItem> {
-    if (entry.layout !== undefined && entry.layout !== this.layout) {
+    const entryLayout = layoutDaEmissaoPendente(entry);
+    if (entryLayout !== this.layout) {
       this.logger.warn('nfse.replay.layout_divergente', {
         id: entry.id,
-        entryLayout: entry.layout,
+        entryLayout,
         clientLayout: this.layout,
       });
+    } else {
+      this.warnVersaoDivergente(entry);
     }
     let rejection: Error;
     try {
@@ -780,6 +818,24 @@ export class NfseClient<L extends Layout = Layout> {
     } catch (err) {
       const lookupError = toError(err);
       if (lookupError instanceof NotFoundError) {
+        const entryLayout = layoutDaEmissaoPendente(entry);
+        if (
+          !mesmaSefinEntreLayouts(this.ambiente, this.layout, entryLayout, this.endpoints.sefin)
+        ) {
+          // Os layouts não compartilham a Sefin aqui: a DPS pode ter sido
+          // autorizada na Sefin do layout dela, e o 404 da Sefin deste cliente
+          // não prova nada. Sem saber, não deleta — fica para um cliente desse
+          // layout.
+          this.logger.warn('nfse.replay.reconcile_outro_layout', {
+            id: entry.id,
+            idDps: entry.idDps,
+            entryLayout,
+            clientLayout: this.layout,
+            rejection: rejection.message,
+          });
+          await this.keepPending(store, entry, lookupError);
+          return { id: entry.id, status: 'still_pending', error: lookupError };
+        }
         // Nenhuma NFS-e gerada a partir desta DPS: rejeição definitiva.
         await store.delete(entry.id);
         return { id: entry.id, status: 'failed_permanent', error: rejection };
@@ -887,6 +943,24 @@ export class NfseClient<L extends Layout = Layout> {
    * previous `notBefore` (which is necessarily in the past at this point).
    * Same id, idempotent save.
    */
+  /**
+   * `warn` quando o XML pendente carrega uma `versao` diferente da que o
+   * layout do cliente serializa (pendência gravada por outra versão da lib):
+   * o re-POST tende a ser rejeitado por schema.
+   */
+  private warnVersaoDivergente(entry: PendingEvent): void {
+    const versao = VERSAO_RAIZ_RE.exec(entry.xmlAssinado)?.[1];
+    const esperada = VERSAO_DO_LAYOUT[this.layout];
+    if (versao !== undefined && versao !== esperada) {
+      this.logger.warn('nfse.replay.versao_divergente', {
+        id: entry.id,
+        versao,
+        versaoDoLayout: esperada,
+        layout: this.layout,
+      });
+    }
+  }
+
   private async keepPending(store: RetryStore, entry: PendingEvent, error: Error): Promise<void> {
     const newAttemptAt = new Date();
     // Defesa contra entry.attempts corrompido (NaN/Infinity/negativo

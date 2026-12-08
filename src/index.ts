@@ -161,6 +161,7 @@ export type {
   DpsNt004,
   DpsNt009,
   Emitente,
+  EmitRepresNt009,
   Endereco,
   EnderecoEmitente,
   EnderecoExterior,
@@ -289,6 +290,7 @@ export {
   FinalidadeNFSe,
   IndicadorDestinatario,
   IndicadorFinal,
+  IndicadorRepresentacaoNt009,
   IndicadorTotalTributos,
   JustificativaAnaliseFiscalCancelamento,
   JustificativaAnaliseFiscalCancelamentoDeferido,
@@ -335,6 +337,7 @@ export type { DpsStatusResult } from './nfse/fetch-dps-status.js';
 export { existsDpsStatus, fetchDpsStatus } from './nfse/fetch-dps-status.js';
 export type { Layout } from './nfse/layout.js';
 export { LAYOUTS } from './nfse/layout.js';
+export { VERSAO_DO_LAYOUT } from './nfse/layout-ids.js';
 export { type ParseNfseXmlOptions, parseNfseXml } from './nfse/parse-xml.js';
 export { DpsAlreadySignedError, signDpsXml } from './nfse/sign-xml.js';
 export type { NfseQueryResult } from './nfse/types.js';

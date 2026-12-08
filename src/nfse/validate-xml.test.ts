@@ -123,10 +123,11 @@ describe('validateDpsXml', () => {
 
   describe('layouts', () => {
     const xmlNt004 = buildDpsXml(minimalDps());
-    // nt009: finNFSe obrigatório após tpEmit, indDest obrigatório antes de serv
-    // (bundle 20261124) e cNBS ainda é aceito, mas a ordem mudou (cNBS/cIntContrib
-    // antes de xDescServ).
+    // nt009: versao 1.02 (bundle 20261208), finNFSe obrigatório após tpEmit,
+    // indDest obrigatório antes de serv e cNBS ainda é aceito, mas a ordem mudou
+    // (cNBS/cIntContrib antes de xDescServ).
     const xmlNt009 = xmlNt004
+      .replace('versao="1.01"', 'versao="1.02"')
       .replace('</tpEmit>', '</tpEmit><finNFSe>0</finNFSe>')
       .replace('<serv>', '<indDest>0</indDest><serv>')
       .replace(/<cNBS>[^<]*<\/cNBS>/, '');
@@ -143,10 +144,39 @@ describe('validateDpsXml', () => {
       ).toBe(false);
     });
 
+    it('a versao da DPS segue o TVerNFSe do bundle: 1.01 é rejeitada no nt009 e 1.02 no nt004', async () => {
+      const nt009Com101 = xmlNt009.replace('versao="1.02"', 'versao="1.01"');
+      const r = await validateDpsXml(nt009Com101, { layout: 'nt009', throwOnInvalid: false });
+      expect(r.valid).toBe(false);
+      expect(r.violations.map((v) => v.message).join('\n')).toContain("attribute 'versao'");
+
+      const nt004Com102 = xmlNt004.replace('versao="1.01"', 'versao="1.02"');
+      const r2 = await validateDpsXml(nt004Com102, { layout: 'nt004', throwOnInvalid: false });
+      expect(r2.valid).toBe(false);
+      expect(r2.violations.map((v) => v.message).join('\n')).toContain("attribute 'versao'");
+    });
+
     it('DPS nt004 é inválida no bundle nt009 (finNFSe obrigatório)', async () => {
-      expect(
-        (await validateDpsXml(xmlNt004, { layout: 'nt009', throwOnInvalid: false })).valid,
-      ).toBe(false);
+      // Com a versao já trocada para 1.02, sobra a violação estrutural.
+      const r = await validateDpsXml(xmlNt004.replace('versao="1.01"', 'versao="1.02"'), {
+        layout: 'nt009',
+        throwOnInvalid: false,
+      });
+      expect(r.valid).toBe(false);
+      const mensagens = r.violations.map((v) => v.message).join('\n');
+      expect(mensagens).not.toContain("attribute 'versao'");
+      expect(mensagens).toContain('finNFSe');
+    });
+
+    it('DPS nt009 com versao 1.01 forçada continua inválida no bundle nt004 pela estrutura (finNFSe)', async () => {
+      const r = await validateDpsXml(xmlNt009.replace('versao="1.02"', 'versao="1.01"'), {
+        layout: 'nt004',
+        throwOnInvalid: false,
+      });
+      expect(r.valid).toBe(false);
+      const mensagens = r.violations.map((v) => v.message).join('\n');
+      expect(mensagens).not.toContain("attribute 'versao'");
+      expect(mensagens).toContain('finNFSe');
     });
 
     it('rejeita layout desconhecido (chamadores JS)', async () => {

@@ -166,12 +166,18 @@ describe('cancelar', () => {
         return { statusCode: 201, data: mockEventoSuccessBody(CHAVE_ORIGINAL, '101101') };
       });
 
-    const r = await cancelar(httpClient, cert, createDefaultRetryPolicy(), {
-      chaveAcesso: CHAVE_ORIGINAL,
-      autor: { CNPJ: '00574753000100' },
-      cMotivo: JustificativaCancelamento.ErroEmissao,
-      xMotivo: 'erro no valor informado',
-    });
+    const r = await cancelar(
+      httpClient,
+      cert,
+      createDefaultRetryPolicy(),
+      {
+        chaveAcesso: CHAVE_ORIGINAL,
+        autor: { CNPJ: '00574753000100' },
+        cMotivo: JustificativaCancelamento.ErroEmissao,
+        xMotivo: 'erro no valor informado',
+      },
+      'nt004',
+    );
 
     expect(r.status).toBe('ok');
     if (r.status === 'ok') {
@@ -198,16 +204,22 @@ describe('cancelar', () => {
       });
 
     await expect(
-      cancelar(httpClient, cert, createDefaultRetryPolicy(), {
-        chaveAcesso: CHAVE_ORIGINAL,
-        autor: { CNPJ: '00574753000100' },
-        cMotivo: JustificativaCancelamento.ErroEmissao,
-        xMotivo: 'motivo suficientemente longo',
-      }),
+      cancelar(
+        httpClient,
+        cert,
+        createDefaultRetryPolicy(),
+        {
+          chaveAcesso: CHAVE_ORIGINAL,
+          autor: { CNPJ: '00574753000100' },
+          cMotivo: JustificativaCancelamento.ErroEmissao,
+          xMotivo: 'motivo suficientemente longo',
+        },
+        'nt004',
+      ),
     ).rejects.toMatchObject({ name: 'ReceitaRejectionError', codigo: 'E8001' });
   });
 
-  it('grava o layout recebido no PendingEvent persistido; sem layout, entrada fica sem o campo', async () => {
+  it('grava o layout recebido no PendingEvent persistido, com o pedido na versão desse layout', async () => {
     for (let i = 0; i < 2; i++) {
       mockAgent
         .get('https://sefin.example.test')
@@ -228,14 +240,38 @@ describe('cancelar', () => {
       { ...params, retryStore: comLayout },
       'nt009',
     );
-    expect((await comLayout.list())[0]?.layout).toBe('nt009');
+    const pendenteNt009 = (await comLayout.list())[0];
+    expect(pendenteNt009?.layout).toBe('nt009');
+    expect(pendenteNt009?.xmlAssinado).toContain('versao="1.02"');
 
-    const semLayout = createInMemoryRetryStore();
-    await cancelar(httpClient, cert, createDefaultRetryPolicy(), {
-      ...params,
-      retryStore: semLayout,
-    });
-    expect((await semLayout.list())[0]).not.toHaveProperty('layout');
+    const storeNt004 = createInMemoryRetryStore();
+    await cancelar(
+      httpClient,
+      cert,
+      createDefaultRetryPolicy(),
+      {
+        ...params,
+        retryStore: storeNt004,
+      },
+      'nt004',
+    );
+    const pendenteNt004 = (await storeNt004.list())[0];
+    expect(pendenteNt004?.layout).toBe('nt004');
+    expect(pendenteNt004?.xmlAssinado).toContain('versao="1.01"');
+  });
+
+  it('sem layout (chamador JS) → InvalidLayoutError sem POST', async () => {
+    const dispatch = vi.spyOn(mockAgent, 'dispatch');
+    const semLayout = cancelar as unknown as (...args: unknown[]) => Promise<unknown>;
+    await expect(
+      semLayout(httpClient, cert, createDefaultRetryPolicy(), {
+        chaveAcesso: CHAVE_ORIGINAL,
+        autor: { CNPJ: '00574753000100' },
+        cMotivo: JustificativaCancelamento.ErroEmissao,
+        xMotivo: 'pedido sem layout informado',
+      }),
+    ).rejects.toBeInstanceOf(InvalidLayoutError);
+    expect(dispatch).not.toHaveBeenCalled();
   });
 
   it('layout desconhecido (chamador JS) → InvalidLayoutError sem POST', async () => {
@@ -265,13 +301,19 @@ describe('cancelar', () => {
       .reply(500, 'boom');
 
     const retryStore = createInMemoryRetryStore();
-    const r = await cancelar(httpClient, cert, createDefaultRetryPolicy(), {
-      chaveAcesso: CHAVE_ORIGINAL,
-      autor: { CNPJ: '00574753000100' },
-      cMotivo: JustificativaCancelamento.ErroEmissao,
-      xMotivo: 'erro transitorio 5xx',
-      retryStore,
-    });
+    const r = await cancelar(
+      httpClient,
+      cert,
+      createDefaultRetryPolicy(),
+      {
+        chaveAcesso: CHAVE_ORIGINAL,
+        autor: { CNPJ: '00574753000100' },
+        cMotivo: JustificativaCancelamento.ErroEmissao,
+        xMotivo: 'erro transitorio 5xx',
+        retryStore,
+      },
+      'nt004',
+    );
 
     expect(r.status).toBe('retry_pending');
     if (r.status === 'retry_pending') {
@@ -307,13 +349,19 @@ describe('cancelar', () => {
       .reply(429, '', { headers: { 'Retry-After': '45' } });
 
     const retryStore = createInMemoryRetryStore();
-    const r = await cancelar(httpClient, cert, createDefaultRetryPolicy(), {
-      chaveAcesso: CHAVE_ORIGINAL,
-      autor: { CNPJ: '00574753000100' },
-      cMotivo: JustificativaCancelamento.ErroEmissao,
-      xMotivo: 'erro com rate limit transitorio',
-      retryStore,
-    });
+    const r = await cancelar(
+      httpClient,
+      cert,
+      createDefaultRetryPolicy(),
+      {
+        chaveAcesso: CHAVE_ORIGINAL,
+        autor: { CNPJ: '00574753000100' },
+        cMotivo: JustificativaCancelamento.ErroEmissao,
+        xMotivo: 'erro com rate limit transitorio',
+        retryStore,
+      },
+      'nt004',
+    );
 
     expect(r.status).toBe('retry_pending');
     if (r.status === 'retry_pending') {
@@ -330,34 +378,52 @@ describe('cancelar', () => {
       .reply(503, 'unavailable');
 
     await expect(
-      cancelar(httpClient, cert, createDefaultRetryPolicy(), {
-        chaveAcesso: CHAVE_ORIGINAL,
-        autor: { CNPJ: '00574753000100' },
-        cMotivo: JustificativaCancelamento.Outros,
-        xMotivo: 'servico indisponivel transiente',
-      }),
+      cancelar(
+        httpClient,
+        cert,
+        createDefaultRetryPolicy(),
+        {
+          chaveAcesso: CHAVE_ORIGINAL,
+          autor: { CNPJ: '00574753000100' },
+          cMotivo: JustificativaCancelamento.Outros,
+          xMotivo: 'servico indisponivel transiente',
+        },
+        'nt004',
+      ),
     ).rejects.toBeInstanceOf(MissingRetryStoreError);
   });
 
   it('rejects cMotivo=9 (Outros) com xMotivo vazio no 101101 sem tocar a rede', async () => {
     await expect(
-      cancelar(httpClient, cert, createDefaultRetryPolicy(), {
-        chaveAcesso: CHAVE_ORIGINAL,
-        autor: { CNPJ: '00574753000100' },
-        cMotivo: JustificativaCancelamento.Outros,
-        xMotivo: '   ', // whitespace-only conta como vazio
-      }),
+      cancelar(
+        httpClient,
+        cert,
+        createDefaultRetryPolicy(),
+        {
+          chaveAcesso: CHAVE_ORIGINAL,
+          autor: { CNPJ: '00574753000100' },
+          cMotivo: JustificativaCancelamento.Outros,
+          xMotivo: '   ', // whitespace-only conta como vazio
+        },
+        'nt004',
+      ),
     ).rejects.toMatchObject({ rule: 'e101101/xMotivo' });
   });
 
   it('rejects xMotivo com menos de 15 caracteres (TSMotivo) sem tocar a rede', async () => {
     await expect(
-      cancelar(httpClient, cert, createDefaultRetryPolicy(), {
-        chaveAcesso: CHAVE_ORIGINAL,
-        autor: { CNPJ: '00574753000100' },
-        cMotivo: JustificativaCancelamento.ErroEmissao,
-        xMotivo: 'curto', // 5 chars, abaixo de 15
-      }),
+      cancelar(
+        httpClient,
+        cert,
+        createDefaultRetryPolicy(),
+        {
+          chaveAcesso: CHAVE_ORIGINAL,
+          autor: { CNPJ: '00574753000100' },
+          cMotivo: JustificativaCancelamento.ErroEmissao,
+          xMotivo: 'curto', // 5 chars, abaixo de 15
+        },
+        'nt004',
+      ),
     ).rejects.toMatchObject({ rule: 'TSMotivo' });
   });
 
@@ -369,12 +435,18 @@ describe('cancelar', () => {
     async (_caso, xMotivo) => {
       const dispatch = vi.spyOn(mockAgent, 'dispatch');
       await expect(
-        cancelar(httpClient, cert, createDefaultRetryPolicy(), {
-          chaveAcesso: CHAVE_ORIGINAL,
-          autor: { CNPJ: '00574753000100' },
-          cMotivo: JustificativaCancelamento.ErroEmissao,
-          xMotivo: xMotivo as unknown as string,
-        }),
+        cancelar(
+          httpClient,
+          cert,
+          createDefaultRetryPolicy(),
+          {
+            chaveAcesso: CHAVE_ORIGINAL,
+            autor: { CNPJ: '00574753000100' },
+            cMotivo: JustificativaCancelamento.ErroEmissao,
+            xMotivo: xMotivo as unknown as string,
+          },
+          'nt004',
+        ),
       ).rejects.toMatchObject({ name: 'RuleViolationError', rule: 'TSMotivo' });
       expect(dispatch).not.toHaveBeenCalled();
     },
@@ -392,28 +464,42 @@ describe('cancelar', () => {
     ['quebra de linha', 'Erro na emissão\ndo valor'],
   ])('rejects xMotivo fora do pattern TSString (%s) sem tocar a rede', async (_caso, xMotivo) => {
     // O XSD oficial também rejeita — o guard espelha o schema, não o inventa.
-    const xml = signPedRegEventoXml(
-      buildCancelamentoXml({
-        chaveAcesso: CHAVE_ORIGINAL,
-        autor: { CNPJ: '00574753000100' },
-        cMotivo: JustificativaCancelamento.ErroEmissao,
-        xMotivo,
-      }),
-      cert,
-    );
+    // Pedido montado no layout de cada XSD: a única violação é a do xMotivo
+    // (não a da `versao`, que também invalidaria um pedido de outro layout).
     for (const layout of ['nt004', 'nt009'] as const) {
+      const xml = signPedRegEventoXml(
+        buildCancelamentoXml(
+          {
+            chaveAcesso: CHAVE_ORIGINAL,
+            autor: { CNPJ: '00574753000100' },
+            cMotivo: JustificativaCancelamento.ErroEmissao,
+            xMotivo,
+          },
+          { layout },
+        ),
+        cert,
+      );
       const r = await validatePedRegEventoXml(xml, { layout, throwOnInvalid: false });
       expect(r.valid).toBe(false);
+      const mensagens = r.violations.map((v) => v.message).join('\n');
+      expect(mensagens).toContain('xMotivo');
+      expect(mensagens).not.toContain("attribute 'versao'");
     }
 
     const dispatch = vi.spyOn(mockAgent, 'dispatch');
     await expect(
-      cancelar(httpClient, cert, createDefaultRetryPolicy(), {
-        chaveAcesso: CHAVE_ORIGINAL,
-        autor: { CNPJ: '00574753000100' },
-        cMotivo: JustificativaCancelamento.ErroEmissao,
-        xMotivo,
-      }),
+      cancelar(
+        httpClient,
+        cert,
+        createDefaultRetryPolicy(),
+        {
+          chaveAcesso: CHAVE_ORIGINAL,
+          autor: { CNPJ: '00574753000100' },
+          cMotivo: JustificativaCancelamento.ErroEmissao,
+          xMotivo,
+        },
+        'nt004',
+      ),
     ).rejects.toMatchObject({ name: 'RuleViolationError', rule: 'TSMotivo' });
     expect(dispatch).not.toHaveBeenCalled();
   });
@@ -421,12 +507,15 @@ describe('cancelar', () => {
   it('aceita xMotivo Latin-1 (acentos, cedilha, NBSP interno) — dentro do pattern TSString', async () => {
     const xMotivo = 'Correção de preço:\u00A0serviço não prestado';
     const xml = signPedRegEventoXml(
-      buildCancelamentoXml({
-        chaveAcesso: CHAVE_ORIGINAL,
-        autor: { CNPJ: '00574753000100' },
-        cMotivo: JustificativaCancelamento.ErroEmissao,
-        xMotivo,
-      }),
+      buildCancelamentoXml(
+        {
+          chaveAcesso: CHAVE_ORIGINAL,
+          autor: { CNPJ: '00574753000100' },
+          cMotivo: JustificativaCancelamento.ErroEmissao,
+          xMotivo,
+        },
+        { layout: 'nt009' },
+      ),
       cert,
     );
     await expect(validatePedRegEventoXml(xml, { layout: 'nt009' })).resolves.toBeUndefined();
@@ -434,12 +523,18 @@ describe('cancelar', () => {
       .get('https://sefin.example.test')
       .intercept({ path: `/SefinNacional/nfse/${CHAVE_ORIGINAL}/eventos`, method: 'POST' })
       .reply(201, mockEventoSuccessBody(CHAVE_ORIGINAL, '101101'));
-    const r = await cancelar(httpClient, cert, createDefaultRetryPolicy(), {
-      chaveAcesso: CHAVE_ORIGINAL,
-      autor: { CNPJ: '00574753000100' },
-      cMotivo: JustificativaCancelamento.ErroEmissao,
-      xMotivo,
-    });
+    const r = await cancelar(
+      httpClient,
+      cert,
+      createDefaultRetryPolicy(),
+      {
+        chaveAcesso: CHAVE_ORIGINAL,
+        autor: { CNPJ: '00574753000100' },
+        cMotivo: JustificativaCancelamento.ErroEmissao,
+        xMotivo,
+      },
+      'nt009',
+    );
     expect(r.status).toBe('ok');
   });
 });
@@ -656,7 +751,7 @@ describe('substituir — emite a DPS com <subst> (105102 gerado pelo sistema)', 
 
   // ---------------------------------------------------------------------------
   // nt009 ponta a ponta: a DPS com <subst> sai serializada, na ordem do XSD, e
-  // válida contra schemas/1.01-nt009 — via função livre e via NfseClient<'nt009'>.
+  // válida contra schemas/1.02-nt009 — via função livre e via NfseClient<'nt009'>.
   // ---------------------------------------------------------------------------
 
   const SUBST_NT009_RE = new RegExp(
@@ -887,6 +982,62 @@ describe('substituir — emite a DPS com <subst> (105102 gerado pelo sistema)', 
     },
   );
 
+  it('TSChaveNFSe por layout: a chave do release 3 (alfanumérico em 46–49) só passa no nt009', async () => {
+    const chaveRelease3 = trocar(CHAVE_ORIGINAL, 45, 'A1B2');
+    let captured: string | undefined;
+    mockEmitSuccess((b) => {
+      captured = b;
+    }, SAMPLE_XML_NT009);
+    const r = await substituir(
+      httpClient,
+      cert,
+      policy,
+      {
+        chaveOriginal: chaveRelease3,
+        cMotivo: JustificativaSubstituicao.Outros,
+        xMotivo: 'Correção de valor do serviço',
+        skipCepValidation: true,
+        novaDps: minimalNovaDpsNt009(),
+      },
+      'nt009',
+    );
+    expect(r.status).toBe('ok');
+    // Sem skipValidation: a DPS com a chave nova em chSubstda passou no XSD da versão 1.02.
+    expect(capturedDpsXml(captured)).toContain(`<chSubstda>${chaveRelease3}</chSubstda>`);
+
+    const dispatch = vi.spyOn(mockAgent, 'dispatch');
+    await expect(
+      substituir(httpClient, cert, policy, {
+        ...baseSubstParams,
+        chaveOriginal: chaveRelease3,
+        novaDps: minimalNovaDps(),
+      }),
+    ).rejects.toMatchObject({ name: 'RuleViolationError', rule: 'TSChaveNFSe' });
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  it('TSChaveNFSe por layout: letra na posição 7 só no nt004; na posição 22 só no nt009', async () => {
+    // nt004: `[0-9]{6}[0-9A-Z]{14}[0-9]{30}` (alfanumérico em 7–20);
+    // nt009: `[0-9]{9}[0-9A-Z]{14}[0-9]{22}[0-9A-Z]{4}[0-9]` (alfanumérico em 10–23 e 46–49).
+    // Quando o formato passa, o guard seguinte (E0042) é quem barra: a chave
+    // adulterada não corresponde mais ao Id da DPS.
+    const letraPos7 = trocar(CHAVE_ORIGINAL, 6, 'A');
+    const letraPos22 = trocar(CHAVE_ORIGINAL, 21, 'A');
+    const casos = [
+      [letraPos7, minimalNovaDps(), 'E0042'],
+      [letraPos7, minimalNovaDpsNt009(), 'TSChaveNFSe'],
+      [letraPos22, minimalNovaDps(), 'TSChaveNFSe'],
+      [letraPos22, minimalNovaDpsNt009(), 'E0042'],
+    ] as const;
+    const dispatch = vi.spyOn(mockAgent, 'dispatch');
+    for (const [chaveOriginal, novaDps, rule] of casos) {
+      await expect(
+        substituir(httpClient, cert, policy, { ...baseSubstParams, chaveOriginal, novaDps }),
+      ).rejects.toMatchObject({ name: 'RuleViolationError', rule });
+    }
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+
   it('E0042: só cMun/tpInsc/inscrição contam — ambGer e demais posições da chave podem diferir', async () => {
     mockEmitSuccess();
     // ambGer (pos 7) e nNFSe (pos 23+) diferentes do sample — mesmo emitente.
@@ -903,12 +1054,15 @@ describe('substituir — emite a DPS com <subst> (105102 gerado pelo sistema)', 
 describe('signPedRegEventoXml + buildCancelamentoXml wiring', () => {
   it('produces a signed pedRegEvento whose Signature references #PRE...', () => {
     const cert = selfSignedCert();
-    const xml = buildCancelamentoXml({
-      chaveAcesso: CHAVE_ORIGINAL,
-      autor: { CNPJ: '00574753000100' },
-      cMotivo: JustificativaCancelamento.Outros,
-      xMotivo: 'teste de assinatura',
-    });
+    const xml = buildCancelamentoXml(
+      {
+        chaveAcesso: CHAVE_ORIGINAL,
+        autor: { CNPJ: '00574753000100' },
+        cMotivo: JustificativaCancelamento.Outros,
+        xMotivo: 'teste de assinatura',
+      },
+      { layout: 'nt004' },
+    );
     const signed = signPedRegEventoXml(xml, cert);
     expect(signed).toContain('<Signature xmlns="http://www.w3.org/2000/09/xmldsig#">');
     expect(signed).toContain(`<Reference URI="#PRE${CHAVE_ORIGINAL}101101">`);
@@ -916,38 +1070,47 @@ describe('signPedRegEventoXml + buildCancelamentoXml wiring', () => {
 
   it('also works for substituição (105102 pedRegEvento)', () => {
     const cert = selfSignedCert();
-    const xml = buildSubstituicaoXml({
-      chaveOriginal: CHAVE_ORIGINAL,
-      chaveSubstituta: CHAVE_NOVA,
-      autor: { CNPJ: '00574753000100' },
-      cMotivo: JustificativaSubstituicao.Outros,
-      xMotivo: 'Correção de cadastro',
-    });
+    const xml = buildSubstituicaoXml(
+      {
+        chaveOriginal: CHAVE_ORIGINAL,
+        chaveSubstituta: CHAVE_NOVA,
+        autor: { CNPJ: '00574753000100' },
+        cMotivo: JustificativaSubstituicao.Outros,
+        xMotivo: 'Correção de cadastro',
+      },
+      { layout: 'nt004' },
+    );
     const signed = signPedRegEventoXml(xml, cert);
     expect(signed).toContain(`<Reference URI="#PRE${CHAVE_ORIGINAL}105102">`);
   });
 
   it('signed cancelamento (101101) validates against pedRegEvento XSD', async () => {
     const cert = selfSignedCert();
-    const xml = buildCancelamentoXml({
-      chaveAcesso: CHAVE_ORIGINAL,
-      autor: { CNPJ: '00574753000100' },
-      cMotivo: JustificativaCancelamento.ErroEmissao,
-      xMotivo: 'Valor incorreto',
-    });
+    const xml = buildCancelamentoXml(
+      {
+        chaveAcesso: CHAVE_ORIGINAL,
+        autor: { CNPJ: '00574753000100' },
+        cMotivo: JustificativaCancelamento.ErroEmissao,
+        xMotivo: 'Valor incorreto',
+      },
+      { layout: 'nt004' },
+    );
     const signed = signPedRegEventoXml(xml, cert);
     await expect(validatePedRegEventoXml(signed, { layout: 'nt004' })).resolves.toBeUndefined();
   });
 
   it('signed substituição (105102) validates against pedRegEvento XSD', async () => {
     const cert = selfSignedCert();
-    const xml = buildSubstituicaoXml({
-      chaveOriginal: CHAVE_ORIGINAL,
-      chaveSubstituta: CHAVE_NOVA,
-      autor: { CNPJ: '00574753000100' },
-      cMotivo: JustificativaSubstituicao.Outros,
-      xMotivo: 'Correção de valor',
-    });
+    const xml = buildSubstituicaoXml(
+      {
+        chaveOriginal: CHAVE_ORIGINAL,
+        chaveSubstituta: CHAVE_NOVA,
+        autor: { CNPJ: '00574753000100' },
+        cMotivo: JustificativaSubstituicao.Outros,
+        xMotivo: 'Correção de valor',
+      },
+      { layout: 'nt004' },
+    );
     const signed = signPedRegEventoXml(xml, cert);
     await expect(validatePedRegEventoXml(signed, { layout: 'nt004' })).resolves.toBeUndefined();
   });

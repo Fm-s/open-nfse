@@ -103,10 +103,11 @@ const xmlBuilder = new XMLBuilder({
 
 /**
  * Serializes a typed `DPS` DTO to canonical XML. Inverse of `parseNfseXml`'s
- * DPS branch. Element order and namespace declarations follow RTC v1.01 of the
- * DPS's `layout` (`schemas/1.01/` for `'nt004'`, `schemas/1.01-nt009/` for
- * `'nt009'`). The `layout` field itself is never serialized — both layouts
- * emit the `versao` of `VERSAO_DO_LAYOUT` (carried in `dps.versao`).
+ * DPS branch. Element order and namespace declarations follow the XSD bundle of
+ * the DPS's `layout` (`schemas/1.01/` for `'nt004'`, `schemas/1.02-nt009/` for
+ * `'nt009'`). The `layout` field itself is never serialized; the `versao`
+ * attribute is `dps.versao`, which must be one the layout's `TVerNFSe` accepts
+ * (`VERSAO_DO_LAYOUT`: `1.01` for `nt004`, `1.02` for `nt009`).
  */
 export function buildDpsXml(dps: DPS, options?: BuildDpsXmlOptions): string {
   // Layout desconhecido → InvalidLayoutError; campo do outro layout →
@@ -452,7 +453,7 @@ function buildInfoValoresNt009(v: InfoValoresNt009): object {
     vServPrest: buildVServPrest(v.vServPrest),
     ...onlyDefined('vDescCondIncond', v.vDescCondIncond && buildVDescCondIncond(v.vDescCondIncond)),
     ...onlyDefined('vAjusteBC', mapIfDefined(v.vAjusteBC, buildInfoAjusteBCNt009)),
-    trib: buildInfoTributacao(v.trib),
+    ...onlyDefined('trib', mapIfDefined(v.trib, buildInfoTributacao)),
   };
 }
 
@@ -768,9 +769,10 @@ function buildRtcCobrancaCondominioNt009(c: RtcCobrancaCondominioNt009): object 
 
 function buildRtcDescontoCondominioNt009(d: RtcDescontoCondominioNt009): object {
   return {
+    // Ordem do XSD da versão 1.02 (NT 009 item 2.19): xTpDesconto antes de vDesconto.
     tpDesconto: d.tpDesconto,
-    vDesconto: formatDecimal(d.vDesconto),
     xTpDesconto: d.xTpDesconto,
+    vDesconto: formatDecimal(d.vDesconto),
   };
 }
 

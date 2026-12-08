@@ -304,7 +304,7 @@ function renderValores(doc: Doc, nfse: NFSe): void {
   field(
     doc,
     'Alíquota ISSQN',
-    percent(valores.pAliqAplic ?? trib.tribMun.pAliq),
+    percent(valores.pAliqAplic ?? trib?.tribMun.pAliq),
     x + 215,
     y + 14,
     90,

@@ -55,8 +55,8 @@
   },
   {
     "seq": 6,
-    "caminho": null,
-    "campo": null,
+    "caminho": "evento/infEvento/",
+    "campo": "id",
     "regra": "O id do evento gerado já existe no ADN.",
     "contexto": null,
     "aplic": "Obrig.",
@@ -108,7 +108,7 @@
     "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r13"
   },
   {
-    "seq": 13,
+    "seq": 17,
     "caminho": "evento/pedRegEvento/",
     "campo": "versao",
     "regra": "Prazo de aceitação da versão do leiaute do pedido de registro de evento ultrapassado.",
@@ -123,10 +123,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r16"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r20"
   },
   {
-    "seq": 15,
+    "seq": 19,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "id",
     "regra": "Campo identificador do Pedido de Registro de Evento (PRE) inválido.\n\nIdentificador do PRE difere da concatenação dos campos correspondentes existente no leiaute do PRE.\n\nA formação deste identificador considera o literal \"PRE\" associado a outras 56 posições numéricas, conforme descrito abaixo:\n\n\"PRE\" +\nChave de acesso da NFS-e (50) +\nCódigo do evento (6)",
@@ -141,10 +141,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r18"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r22"
   },
   {
-    "seq": 16,
+    "seq": 20,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "id",
     "regra": "Não é permitido o compartilhamento dos seguintes eventos pelo município com o ADN são:\n202201 - Manifestação de NFS-e de Confirmação do Prestador;\n203202 - Manifestação de NFS-e de Confirmação do Tomador;\n204203 - Manifestação de NFS-e de Confirmação do Intermediário;\n202205 - Manifestação de NFS-e de Rejeição do Prestador;\n203206 - Manifestação de NFS-e de Rejeição do Tomador;\n204207 - Manifestação de NFS-e de Rejeição do Intermediário;",
@@ -159,10 +159,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r19"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r23"
   },
   {
-    "seq": 17,
+    "seq": 21,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "tpAmb",
     "regra": "Tipo do ambiente informado difere do ambiente utilizado.",
@@ -177,10 +177,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r20"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r24"
   },
   {
-    "seq": 19,
+    "seq": 23,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "dhEvento",
     "regra": "A data de emissão do pedido do registro do evento não pode ser posterior à data de recebimento do lote\nem que o Evento está sendo recebido pelo Sistema Nacional NFS-e.",
@@ -195,10 +195,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r22"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r26"
   },
   {
-    "seq": 20,
+    "seq": 24,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "CNPJAutor",
     "regra": "Se o autor do pedido de registro de evento for identificado por um CNPJ este deve corresponder ao mesmo CNPJ do certificado digital da assinatura, se informada no pedido.\n\nVerificar apenas o CNPJ base.",
@@ -213,10 +213,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r23"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r27"
   },
   {
-    "seq": 21,
+    "seq": 25,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "CNPJAutor",
     "regra": "O CNPJ autor identificado no pedido de registro de evento deve corresponder ao CNPJ conforme o \"AUTOR DO PEDIDO DE REGISTRO DE EVENTO\" da planilha \"Tipo Eventos\".",
@@ -231,10 +231,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r24"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r28"
   },
   {
-    "seq": 22,
+    "seq": 26,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "CPFAutor",
     "regra": "Se o autor do pedido de registro de evento for identificado por um CPF este deve corresponder ao mesmo CPF do certificado digital da assinatura, se informada no pedido.",
@@ -249,10 +249,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r25"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r29"
   },
   {
-    "seq": 23,
+    "seq": 27,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "CPFAutor",
     "regra": "O CPF autor identificado no pedido de registro de evento deve corresponder ao CPF conforme o \"AUTOR DO PEDIDO DE REGISTRO DE EVENTO\" da planilha \"Tipo Eventos\".",
@@ -267,10 +267,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r26"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r30"
   },
   {
-    "seq": 24,
+    "seq": 28,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "chNFSe",
     "regra": "A NFS-e indicada não existe no ADN NFS-e.",
@@ -285,10 +285,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r27"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r31"
   },
   {
-    "seq": 25,
+    "seq": 29,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "chNFSe",
     "regra": "Não é permitido realizar o evento de NFS-e, para a chave de NFS-e indicada neste pedido de registro de evento, pois, o emitente da nota possui um registro de bloqueio parametrizado e vigente para o evento pretendido, conforme parametrização do município emissor da NFS-e.",
@@ -303,10 +303,10 @@
     "execAdn": "X",
     "adnDecisao": "X",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r28"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r32"
   },
   {
-    "seq": 26,
+    "seq": 30,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "chNFSe",
     "regra": "Não pode ocorrer cancelamento de NFS-e fora do prazo limite para o cancelamento da NFS-e, conforme parametrização do município emissor da NFS-e.",
@@ -321,10 +321,10 @@
     "execAdn": "X",
     "adnDecisao": "X",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r29"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r33"
   },
   {
-    "seq": 27,
+    "seq": 31,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "chNFSe",
     "regra": "Não pode ocorrer cancelamento de NFS-e acima de valor permitido pelo município emissor da NFS-e, conforme parametrização do município emissor da NFS-e.",
@@ -339,10 +339,10 @@
     "execAdn": "X",
     "adnDecisao": "X",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r30"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r34"
   },
   {
-    "seq": 28,
+    "seq": 32,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "chNFSe",
     "regra": "Não pode ocorrer o cancelamento de NFS-e que não esteja identificado o tomador de serviço para NFS-e emitidas por prestador de serviço (tpEmit = 1), conforme parametrização do município emissor da NFS-e.",
@@ -357,10 +357,10 @@
     "execAdn": "X",
     "adnDecisao": "X",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r31"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r35"
   },
   {
-    "seq": 29,
+    "seq": 33,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "chNFSe",
     "regra": "Não é permitido realizar um Evento de Cancelamento para NFS-e que possua Evento de Tributos Recolhidos vinculado, conforme parametrização do município de incidência do ISSQN da NFS-e.",
@@ -375,10 +375,10 @@
     "execAdn": "X",
     "adnDecisao": "X",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r32"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r36"
   },
   {
-    "seq": 30,
+    "seq": 34,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "chNFSe",
     "regra": "O pedido de registro deste evento de NFS-e deve ser enviado para o ambiente que gerou a NFS-e referenciada no pedido.",
@@ -393,10 +393,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r33"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r37"
   },
   {
-    "seq": 31,
+    "seq": 35,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "chNFSe",
     "regra": "Somente é permitido um único evento do tipo Manifestação de NFS-e (Confirmação e Rejeição), se o autor do evento, informado nos campos CNPJAutor ou CPFAutor, corresponder aos possíveis não emitentes da NFS-e indicada pela chave de acesso.",
@@ -411,10 +411,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r34"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r38"
   },
   {
-    "seq": 32,
+    "seq": 36,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "chNFSe",
     "regra": "Somente é permitido um único evento do tipo Manifestação de NFS-e (Anulação da Rejeição) para cada Evento de Manifestação de NFS-e - Rejeição, emitido por cada um dos possíveis não emitentes da NFS-e indicada pela chave de acesso.",
@@ -429,10 +429,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r35"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r39"
   },
   {
-    "seq": 33,
+    "seq": 37,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e101101",
     "regra": "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE CANCELAMENTO NFS-e, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
@@ -447,10 +447,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r36"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r40"
   },
   {
-    "seq": 34,
+    "seq": 38,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e101101",
     "regra": "Não é permitido o cancelamento a NFS-e referida no Pedido de Registro de Evento de NFS-e (chNFSe) pois, o Evento de Cancelamento de NFS-e de está contido em um registro de bloqueio ativo na parametrização do município emissor da NFS-e referida, e a data de competência desta NFS-e está compreendida na data de vigência do registro de bloqueio ativo.",
@@ -465,10 +465,10 @@
     "execAdn": "X",
     "adnDecisao": "X",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r37"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r41"
   },
   {
-    "seq": 38,
+    "seq": 42,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e105102",
     "regra": "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE CANCELAMENTO DE NFS-e POR SUBSTITUIÇÃO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
@@ -483,10 +483,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r41"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r45"
   },
   {
-    "seq": 39,
+    "seq": 43,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e105102",
     "regra": "Não é permitido cancelar a NFS-e referida (chNFSe) no Pedido de Registro de Evento de NFS-e, pois existe um Bloqueio de Evento de Cancelamento de NFS-e por substituição registrada e vigente para o contribuinte na parametrização do Município emissor da NFS-e.",
@@ -501,10 +501,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r42"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r46"
   },
   {
-    "seq": 44,
+    "seq": 48,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e101103",
     "regra": "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE SOLICITAÇÃO DE ANÁLISE FISCAL PARA CANCELAMENTO DE NFS-e, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
@@ -519,10 +519,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r47"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r51"
   },
   {
-    "seq": 48,
+    "seq": 52,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e105104",
     "regra": "Não é permitida a recepção do deferimento de uma solicitação de cancelamento por análise fiscal sem que haja um Evento de Solicitação de Análise Fiscal para Cancelamento de NFS-e, que esteja pendente de deferimento ou indeferimento.",
@@ -537,10 +537,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r51"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r55"
   },
   {
-    "seq": 49,
+    "seq": 53,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e105104",
     "regra": "Não é permitido deferir o cancelamento a NFS-e referida no Pedido de Registro de Evento de NFS-e (chNFSe) pois, o Evento de Cancelamento de NFS-e Deferido por Análise Fiscal de está contido em um registro de bloqueio ativo na parametrização do município emissor da NFS-e referida, e a data de competência desta NFS-e está compreendida na data de vigência do registro de bloqueio ativo.",
@@ -555,10 +555,10 @@
     "execAdn": "X",
     "adnDecisao": "X",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r52"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r56"
   },
   {
-    "seq": 55,
+    "seq": 59,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e105105",
     "regra": "Não é permitida a recepção do indeferimento de uma solicitação de cancelamento por análise fiscal sem que haja um Evento de Solicitação de Análise Fiscal para Cancelamento de NFS-e, que esteja pendente de deferimento ou indeferimento.",
@@ -573,10 +573,10 @@
     "execAdn": true,
     "adnDecisao": null,
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r58"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r62"
   },
   {
-    "seq": 56,
+    "seq": 60,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e105105",
     "regra": "Não é permitido indeferir o cancelamento da NFS-e referida no Pedido de Registro de Evento de NFS-e (chNFSe) pois, o Evento de Cancelamento de NFS-e Indeferido por Análise Fiscal de está contido em um registro de bloqueio ativo na parametrização do município emissor da NFS-e referida, e a data de competência desta NFS-e está compreendida na data de vigência do registro de bloqueio ativo.",
@@ -591,10 +591,10 @@
     "execAdn": "X",
     "adnDecisao": "X",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r59"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r63"
   },
   {
-    "seq": 62,
+    "seq": 66,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e202201",
     "regra": "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO PRESTADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
@@ -609,10 +609,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r65"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r69"
   },
   {
-    "seq": 64,
+    "seq": 68,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e203202",
     "regra": "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO TOMADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
@@ -627,10 +627,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r67"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r71"
   },
   {
-    "seq": 66,
+    "seq": 70,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e204203",
     "regra": "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO DO INTERMEDIÁRIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
@@ -645,10 +645,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r69"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r73"
   },
   {
-    "seq": 68,
+    "seq": 72,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e205204",
     "regra": "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - CONFIRMAÇÃO TÁCITA, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
@@ -663,10 +663,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r71"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r75"
   },
   {
-    "seq": 71,
+    "seq": 75,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e202205",
     "regra": "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO PRESTADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
@@ -681,10 +681,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r74"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r78"
   },
   {
-    "seq": 74,
+    "seq": 78,
     "caminho": "evento/pedRegEvento/infPedReg/e202205/",
     "campo": "xMotivo",
     "regra": "Se o campo cMotivo for igual a \"9, - Outros\", então a descrição do motivo tem preenchimento obrigatório.",
@@ -699,10 +699,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r77"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r81"
   },
   {
-    "seq": 75,
+    "seq": 79,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e203206",
     "regra": "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO TOMADOR, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
@@ -717,10 +717,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r78"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r82"
   },
   {
-    "seq": 78,
+    "seq": 82,
     "caminho": "evento/pedRegEvento/infPedReg/e203206/",
     "campo": "xMotivo",
     "regra": "Se o campo cMotivo for igual a \"9, - Outros\", então a descrição do motivo tem preenchimento obrigatório.",
@@ -735,10 +735,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r81"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r85"
   },
   {
-    "seq": 79,
+    "seq": 83,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e204207",
     "regra": "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - REJEIÇÃO DO INTERMEDIÁRIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
@@ -753,10 +753,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r82"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r86"
   },
   {
-    "seq": 82,
+    "seq": 86,
     "caminho": "evento/pedRegEvento/infPedReg/e204207/",
     "campo": "xMotivo",
     "regra": "Se o campo cMotivo for igual a \"9, - Outros\", então a descrição do motivo tem preenchimento obrigatório.",
@@ -771,10 +771,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r85"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r89"
   },
   {
-    "seq": 83,
+    "seq": 87,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e205208",
     "regra": "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE MANIFESTAÇÃO DE NFS-e - ANULAÇÃO DA REJEIÇÃO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
@@ -789,10 +789,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r86"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r90"
   },
   {
-    "seq": 85,
+    "seq": 89,
     "caminho": "evento/pedRegEvento/infPedReg/e205208/",
     "campo": "idEvManifRej",
     "regra": "O identificador do Evento de Manifestação de NFS-e - Rejeição a ser anulado deve existir no Sistema Nacional NFS-e e corresponder a um identificador de evento de rejeição vinculada à NFS-e informada no evento.",
@@ -807,10 +807,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r88"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r92"
   },
   {
-    "seq": 87,
+    "seq": 91,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e305101",
     "regra": "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE CANCELAMENTO DE NFS-e POR OFÍCIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
@@ -825,10 +825,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r90"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r94"
   },
   {
-    "seq": 88,
+    "seq": 92,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e305101",
     "regra": "Não é permitido o cancelamento por ofício da NFS-e referida no Pedido de Registro de Evento de NFS-e (chNFSe) pois, o Evento de Cancelamento de NFS-e por Ofício está contido em um registro de bloqueio ativo na parametrização do município emissor da NFS-e referida, e a data de competência desta NFS-e está compreendida na data de vigência do registro de bloqueio ativo.",
@@ -843,10 +843,10 @@
     "execAdn": "X",
     "adnDecisao": "X",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r91"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r95"
   },
   {
-    "seq": 93,
+    "seq": 97,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e305102",
     "regra": "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE BLOQUEIO DE NFS-e POR OFÍCIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
@@ -861,10 +861,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r96"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r100"
   },
   {
-    "seq": 97,
+    "seq": 101,
     "caminho": "evento/pedRegEvento/infPedReg/e305102/",
     "campo": "codEvento",
     "regra": "O Evento de Bloqueio de NFS-e para um tipo de evento, deve ser rejeitado se já houver um evento de bloqueio de NFS-e para o mesmo tipo do evento que não esteja desbloquedo.\n\nObs: Verificar se para cada evento de bloqueio de NFS-e para um tipo de evento existe o correspondente desbloqueio.\n\nSe os possíveis eventos de bloqueios de NFS-e para um tipo de evento não estiverem todos pareados com os seus respectivos desbloqueios, então o eveto de bloqueio de NFS-e do mesmo tipo que está sendo recepcionado pelo Sistema Nacional NFS-e deverá ser rejeitado.",
@@ -879,10 +879,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r100"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r104"
   },
   {
-    "seq": 98,
+    "seq": 102,
     "caminho": "evento/pedRegEvento/infPedReg/",
     "campo": "e305103",
     "regra": "O Sistema Nacional NFS-e deve responder à recepção do EVENTO DE DESBLOQUEIO DE NFS-e POR OFÍCIO, conforme indicado nas linhas da respectiva coluna deste evento na planilha \"RN EVENTOSxEVENTOS - Sistema Nacional NFS-e\".",
@@ -897,10 +897,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r101"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r105"
   },
   {
-    "seq": 101,
+    "seq": 105,
     "caminho": "evento/pedRegEvento/infPedReg/e305103/",
     "campo": "idBloqOfic",
     "regra": "O evento de Evento de Desbloqueio de NFS-e deve ser rejeitado se o identificador do bloqueio de oficio, indicado neste evento, não existir.",
@@ -915,10 +915,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r104"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r108"
   },
   {
-    "seq": 102,
+    "seq": 106,
     "caminho": "evento/pedRegEvento/infPedReg/e305103/",
     "campo": "idBloqOfic",
     "regra": "O Evento de Desbloqueio de NFS-e deve ser rejeitado se o identificador do bloqueio de oficio, indicado neste evento, já tiver sido desbloqueado.",
@@ -933,10 +933,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r105"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r109"
   },
   {
-    "seq": 103,
+    "seq": 107,
     "caminho": "evento/pedRegEvento/",
     "campo": "Signature",
     "regra": "A assinatura do Pedido de Registro de Evento deve ser válida.",
@@ -951,10 +951,10 @@
     "execAdn": "X",
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r106"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r110"
   },
   {
-    "seq": 104,
+    "seq": 108,
     "caminho": "evento/pedRegEvento/",
     "campo": "Signature",
     "regra": "Certificado Digital da assintura inválido:\n\n- Validade do Certificado (data início e data fim);\n- Verifica a Cadeia de Certificação;\n- Certificado do Transmissor revogado;\n- LCR indisponível ou inválida.",
@@ -969,10 +969,10 @@
     "execAdn": "X",
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r107"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r111"
   },
   {
-    "seq": 105,
+    "seq": 109,
     "caminho": "evento/pedRegEvento/",
     "campo": "Signature",
     "regra": "Certificado Digital da assinatura fora do padrão estabelecido pelo projeto NFS-e:\n\n- Versão diferente de 3;\n- Se informado, Basic Constraint deve ser true (não pode ser Certificado de AC);\n- KeyUsage não define 'Assinatura Digital' e 'Não Recusa';\n- Falta a extensão de CNPJ (OtherName - OID=2.16.76.1.3.3) ou CPF (OtherName - OID=2.16.76.1.3.1);\n- Certificado Raiz difere da 'ICP-Brasil'.",
@@ -987,10 +987,10 @@
     "execAdn": "X",
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r108"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r112"
   },
   {
-    "seq": 106,
+    "seq": 110,
     "caminho": "evento/pedRegEvento/",
     "campo": "Signature",
     "regra": "É obrigatória a existência da assinatura do Pedido de Registro de Evento quando for enviado para Web Service.",
@@ -1005,28 +1005,46 @@
     "execAdn": "X",
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r109"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r113"
   },
   {
-    "seq": 107,
+    "seq": 111,
     "caminho": "evento/pedRegEvento/",
     "campo": "Signature",
-    "regra": "A assinatura deve ser feita com o certificado digital do emitente do Pedido de Registro de Evento.",
+    "regra": "A assinatura deve ser feita com o certificado digital do autor do pedido de registro de evento ou, quando for diferente, deve existir uma representação válida de acordo com as regras e situações abaixo:\nRegras:\na) Validar CNPJ BASE - Uma matriz pode representar uma filial e vice-versa. A validação ocorre pela comparação do CNPJ base (8 primeiras posições). Sendo igual, a representação é válida;\nb) Validar ENQUADRAMENTO NO MEI (autor do pedido de registro de evento for PJ) - Sendo uma PF quem assina o pedido de registro de evento e sendo o autor do pedido de registro de evento uma PJ enquadrada como MEI (validação no sistema do Simples Nacional), com o mesmo CPF da assinatura, a representação é válida;\nc) Validar PROCURAÇÃO - Sendo o assinador do pedido de registro de evento uma PF ou uma PJ, se existir uma representação ativa no sistema de procurações para o autor informado, a representação é válida;\nd)Validar REPRESENTANTE LEGAL do CNPJ - Sendo o autor do pedido de registro de evento uma PJ, ao obter do sistema CNPJ o CPF do responsável da empresa (seja para matriz ou filial) e o assinador do pedido de registro de evento for uma PF com CPF igual ao do responsável, a representação é válida.\nSituações:\nA validação ocorre respeitando a ordem de verificação aplicada nos cenários abaixo (sendo válida, não é necessário verificar as demais):\n1) PJ (assinatura) representando outra PJ (Autor do pedido do registro de evento)\nA-Validar CNPJ BASE\nB-Validar PROCURAÇÃO\n2) PJ (assinatura)representando uma PF (Autor do pedido do registro de evento)\nA-Validar PROCURAÇÃO",
     "contexto": null,
     "aplic": "Obrig.",
     "efeito": "Rej.",
-    "codErro": "E0718",
-    "msgErro": "A assinatura deve ser feita com o certificado digital do emitente do XML.",
+    "codErro": "E0812",
+    "msgErro": "O CNPJ do autor do pedido de registro de evento não corresponde à base do CNPJ informada no certificado digital da assinatura do pedido.",
     "nivel": "1",
     "execSefin": true,
     "sefinDecisao": "V",
     "execAdn": "X",
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r110"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r114"
   },
   {
-    "seq": 108,
+    "seq": 112,
+    "caminho": "evento/pedRegEvento/",
+    "campo": "Signature",
+    "regra": "A assinatura deve ser feita com o certificado digital do autor do pedido de registro de evento ou, quando for diferente, deve existir uma representação válida de acordo com as regras e situações abaixo:\nRegras:\na) Validar CNPJ BASE - Uma matriz pode representar uma filial e vice-versa. A validação ocorre pela comparação do CNPJ base (8 primeiras posições). Sendo igual, a representação é válida;\nb) Validar ENQUADRAMENTO NO MEI (autor do pedido de registro de evento for PJ) - Sendo uma PF quem assina o pedido de registro de evento e sendo o autor do pedido de registro de evento uma PJ enquadrada como MEI (validação no sistema do Simples Nacional), com o mesmo CPF da assinatura, a representação é válida;\nc) Validar PROCURAÇÃO - Sendo o assinador do pedido de registro de evento uma PF ou uma PJ, se existir uma representação ativa no sistema de procurações para o autor informado, a representação é válida;\nd)Validar REPRESENTANTE LEGAL do CNPJ - Sendo o autor do pedido de registro de evento uma PJ, ao obter do sistema CNPJ o CPF do responsável da empresa (seja para matriz ou filial) e o assinador do pedido de registro de evento for uma PF com CPF igual ao do responsável, a representação é válida.\nSituações:\n1) PF (assinatura) representando uma PJ (Autor do pedido do registro de evento)\nA-Validar ENQUADRAMENTO NO MEI (Autor do pedido do registro de evento for PJ)\nB-Validar REPRESENTANTE LEGAL do CNPJ\nC-Validar PROCURAÇÃO\n2)PF (assinatura) representando outra PF(Autor do pedido do registro de evento)\nA-Validar PROCURAÇÃO",
+    "contexto": null,
+    "aplic": "Obrig.",
+    "efeito": "Rej.",
+    "codErro": "E0815",
+    "msgErro": "O CPF do autor do pedido de registro de evento não corresponde ao CPF informado no certificado digital da assinatura do pedido.",
+    "nivel": "1",
+    "execSefin": true,
+    "sefinDecisao": "V",
+    "execAdn": "X",
+    "adnDecisao": "V",
+    "obs": null,
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r115"
+  },
+  {
+    "seq": 113,
     "caminho": "evento/",
     "campo": "Signature",
     "regra": "A assinatura do Evento deve ser válida.",
@@ -1041,10 +1059,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r111"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r116"
   },
   {
-    "seq": 109,
+    "seq": 114,
     "caminho": "evento/",
     "campo": "Signature",
     "regra": "Certificado Digital da assintura inválido:\n\n- Validade do Certificado (data início e data fim);\n- Verifica a Cadeia de Certificação;\n- Certificado do Transmissor revogado;\n- LCR indisponível ou inválida.",
@@ -1059,10 +1077,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r112"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r117"
   },
   {
-    "seq": 110,
+    "seq": 115,
     "caminho": "evento/",
     "campo": "Signature",
     "regra": "Certificado Digital da assinatura fora do padrão estabelecido pelo Sistema Nacional NFS-e:\n\n- Versão diferente de 3;\n- Se informado, Basic Constraint deve ser true (não pode ser Certificado de AC);\n- KeyUsage não define 'Assinatura Digital' e 'Não Recusa';\n- Falta a extensão de CNPJ (OtherName - OID=2.16.76.1.3.3) ou CPF (OtherName - OID=2.16.76.1.3.1);\n- Certificado Raiz difere da 'ICP-Brasil'.",
@@ -1077,10 +1095,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r113"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r118"
   },
   {
-    "seq": 111,
+    "seq": 116,
     "caminho": "evento/",
     "campo": "Signature",
     "regra": "É obrigatória a existência da assinatura do Evento quando for enviado para Web Service.",
@@ -1095,10 +1113,10 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r114"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r119"
   },
   {
-    "seq": 112,
+    "seq": 117,
     "caminho": "evento/",
     "campo": "Signature",
     "regra": "A assinatura deve ser feita com o certificado digital do município emissor do Evento.",
@@ -1113,6 +1131,6 @@
     "execAdn": true,
     "adnDecisao": "V",
     "obs": null,
-    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r115"
+    "fonte": "AnexoII!RN EVENTO_PED.REG.EVENTO:r120"
   }
 ]

@@ -1,7 +1,9 @@
 import { InvalidXmlError } from '../errors/validation.js';
 import type { Signature } from '../nfse/domain.js';
+import type { EmitRepresNt009 } from '../nfse/domain-nt009.js';
 import type {
   AmbienteGeradorEvento,
+  IndicadorRepresentacaoNt009,
   JustificativaAnaliseFiscalCancelamento,
   JustificativaAnaliseFiscalCancelamentoDeferido,
   JustificativaAnaliseFiscalCancelamentoIndeferido,
@@ -37,6 +39,12 @@ export interface InfEvento {
    * de cancelamento já aceitas pela SEFIN. Ver `parseInfEvento`.
    */
   readonly nDFSe: string;
+  /**
+   * Representante do emitente (`TCEmitRepres`) — só no XSD da versão 1.02
+   * (`nt009`, bundle `20261208`), quando o evento foi registrado por
+   * representação.
+   */
+  readonly emitRepres?: EmitRepresNt009;
   readonly pedRegEvento: PedRegEvento;
 }
 
@@ -201,8 +209,31 @@ function parseInfEvento(node: XmlObject): InfEvento {
     nSeqEvento: requireText(node, 'nSeqEvento'),
     dhProc: coerceDate(requireText(node, 'dhProc')),
     nDFSe: requireText(node, 'nDFSe'),
+    ...optionalAssign('emitRepres', parseEmitRepres(optionalChild(node, 'emitRepres'))),
     pedRegEvento: parsePedRegEvento(requireChild(node, 'pedRegEvento')),
   };
+}
+
+/**
+ * Leniente: o grupo é informativo e este parser roda sobre a resposta de um
+ * evento **já registrado** (dentro do `postEvento`). Um `emitRepres` fora do
+ * esperado é ignorado — não pode transformar um evento aceito em falha. As
+ * fontes oficiais divergem no nome do indicador (XSD `indRepresentacao`, NT 009
+ * `indRepres`, Anexo II `indReprentacao`); os três são lidos.
+ */
+function parseEmitRepres(node: XmlObject | undefined): EmitRepresNt009 | undefined {
+  if (node === undefined) return undefined;
+  const ind =
+    optionalText(node, 'indRepresentacao') ??
+    optionalText(node, 'indRepres') ??
+    optionalText(node, 'indReprentacao');
+  if (ind === undefined) return undefined;
+  const indRepresentacao = ind as IndicadorRepresentacaoNt009;
+  const cnpj = optionalText(node, 'CNPJ');
+  if (cnpj !== undefined) return { indRepresentacao, identificador: { CNPJ: cnpj } };
+  const cpf = optionalText(node, 'CPF');
+  if (cpf !== undefined) return { indRepresentacao, identificador: { CPF: cpf } };
+  return undefined;
 }
 
 function parsePedRegEvento(node: XmlObject): PedRegEvento {

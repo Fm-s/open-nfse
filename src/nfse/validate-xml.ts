@@ -2,9 +2,12 @@ import { XsdValidationError, type XsdViolation } from '../errors/validation.js';
 import { RTC_SCHEMAS } from './_rtc-schemas.generated.js';
 import { assertLayout, type Layout } from './layout.js';
 
-const DPS_SCHEMA_FILE = 'DPS_v1.01.xsd';
-const PED_REG_EVENTO_SCHEMA_FILE = 'pedRegEvento_v1.01.xsd';
-const EVENTO_SCHEMA_FILE = 'evento_v1.01.xsd';
+// Prefixo do XSD raiz de cada documento. O sufixo de versão varia por bundle
+// (`DPS_v1.01.xsd` no nt004, `DPS_v1.02.xsd` no nt009), então o arquivo é
+// localizado pelo prefixo dentro do bundle do layout.
+const DPS_SCHEMA_PREFIX = 'DPS_v';
+const PED_REG_EVENTO_SCHEMA_PREFIX = 'pedRegEvento_v';
+const EVENTO_SCHEMA_PREFIX = 'evento_v';
 
 export interface ValidateDpsXmlOptions {
   /** Leiaute (bundle XSD) contra o qual validar: `'nt004'` (produção) ou `'nt009'`. Obrigatório. */
@@ -23,7 +26,7 @@ export interface ValidateDpsXmlResult {
 }
 
 /**
- * Valida um XML de DPS contra o schema RTC v1.01 do `layout` informado usando libxml2 (via WASM).
+ * Valida um XML de DPS contra o schema RTC do `layout` informado (v1.01 no `nt004`, v1.02 no `nt009`) usando libxml2 (via WASM).
  *
  * Por default lança `XsdValidationError` se inválido. Passe `throwOnInvalid: false`
  * para obter `{ valid, violations }` sem lançar.
@@ -44,12 +47,12 @@ export async function validateDpsXml(
   xml: string,
   options: ValidateDpsXmlOptions,
 ): Promise<ValidateDpsXmlResult | undefined> {
-  return validateAgainst(xml, DPS_SCHEMA_FILE, 'dps.xml', options);
+  return validateAgainst(xml, DPS_SCHEMA_PREFIX, 'dps.xml', options);
 }
 
 /**
  * Valida um XML de pedRegEvento (cancelamento/substituição/etc, 101101/105102/...)
- * contra o schema RTC v1.01. Mesmo contrato de `validateDpsXml`.
+ * contra o schema RTC do `layout`. Mesmo contrato de `validateDpsXml`.
  */
 export async function validatePedRegEventoXml(
   xml: string,
@@ -63,12 +66,12 @@ export async function validatePedRegEventoXml(
   xml: string,
   options: ValidateDpsXmlOptions,
 ): Promise<ValidateDpsXmlResult | undefined> {
-  return validateAgainst(xml, PED_REG_EVENTO_SCHEMA_FILE, 'pedRegEvento.xml', options);
+  return validateAgainst(xml, PED_REG_EVENTO_SCHEMA_PREFIX, 'pedRegEvento.xml', options);
 }
 
 /**
  * Valida um XML de `<evento>` (a resposta da Sefin que envelopa o
- * pedRegEvento + metadados de processamento) contra o schema RTC v1.01.
+ * pedRegEvento + metadados de processamento) contra o schema RTC do `layout`.
  */
 export async function validateEventoXml(
   xml: string,
@@ -82,18 +85,18 @@ export async function validateEventoXml(
   xml: string,
   options: ValidateDpsXmlOptions,
 ): Promise<ValidateDpsXmlResult | undefined> {
-  return validateAgainst(xml, EVENTO_SCHEMA_FILE, 'evento.xml', options);
+  return validateAgainst(xml, EVENTO_SCHEMA_PREFIX, 'evento.xml', options);
 }
 
 async function validateAgainst(
   xml: string,
-  mainSchemaFile: string,
+  mainSchemaPrefix: string,
   xmlLabel: string,
   options: ValidateDpsXmlOptions,
 ): Promise<ValidateDpsXmlResult | undefined> {
   const layout = assertLayout(options?.layout);
   const throwOnInvalid = options.throwOnInvalid ?? true;
-  const result = await runValidation(xml, mainSchemaFile, xmlLabel, layout);
+  const result = await runValidation(xml, mainSchemaPrefix, xmlLabel, layout);
 
   if (result.valid) {
     return throwOnInvalid ? undefined : result;
@@ -106,21 +109,21 @@ async function validateAgainst(
 
 async function runValidation(
   xml: string,
-  mainSchemaFile: string,
+  mainSchemaPrefix: string,
   xmlLabel: string,
   layout: Layout,
 ): Promise<ValidateDpsXmlResult> {
   const schemas = RTC_SCHEMAS[layout];
   const { validateXML } = await import('xmllint-wasm');
 
-  const main = schemas.find((s) => s.fileName === mainSchemaFile);
+  const main = schemas.find((s) => s.fileName.startsWith(mainSchemaPrefix));
   if (!main) {
     throw new Error(
-      `schema principal ${mainSchemaFile} ausente nos bundled XSDs do layout ${layout}.`,
+      `schema principal ${mainSchemaPrefix}*.xsd ausente nos bundled XSDs do layout ${layout}.`,
     );
   }
   const preload = schemas
-    .filter((s) => s.fileName !== mainSchemaFile)
+    .filter((s) => s !== main)
     .map((s) => ({
       fileName: s.fileName,
       contents: s.contents,

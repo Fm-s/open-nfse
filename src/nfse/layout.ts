@@ -5,7 +5,7 @@ import {
 } from '../errors/validation.js';
 import type { DPS } from './domain.js';
 import { MotivoEmissaoTomadorIntermediario, TipoEmitenteDps } from './enums.js';
-import { LAYOUTS, type Layout } from './layout-ids.js';
+import { LAYOUTS, type Layout, VERSOES_ACEITAS } from './layout-ids.js';
 
 export { LAYOUTS, type Layout };
 
@@ -90,7 +90,7 @@ function inNfse(xmlPath: readonly string[]): ForeignLayoutField {
 /**
  * Elementos que existem num layout e não no outro, dentro de grupos comuns aos
  * dois — diff estrutural de `schemas/1.01/tiposComplexos_v1.01.xsd` (nt004) ×
- * `schemas/1.01-nt009/tiposComplexos_v1.01.xsd` (nt009). Grupos exclusivos
+ * `schemas/1.02-nt009/tiposComplexos_v1.02.xsd` (nt009). Grupos exclusivos
  * inteiros (`vDedRed`, `vAjusteBC`…) entram pela raiz; os grupos
  * reestruturados (`TCRTCInfoImovel`; `TCRTCInfoTributosIBSCBS` ×
  * `TCRTCInfoTribIBSCBS`) entram filho a filho. A chave é o layout do documento
@@ -135,6 +135,7 @@ export const FOREIGN_LAYOUT_FIELDS: Readonly<Record<Layout, readonly ForeignLayo
     inDps(['IBSCBS', 'valores', 'trib', 'CST']), // TCRTCInfoTribIBSCBS
     inDps(['IBSCBS', 'valores', 'trib', 'cClassTrib']),
     inNfse(['verCalcIBSCBS']), // TCInfNFSe
+    inNfse(['emitRepres']), // idem (bundle 20261208)
     inNfse(['valores', 'vCalcAjusteBCISSQN']), // TCValoresNFSe
     inNfse(['IBSCBS', 'valores', 'vCalcAjusteBCLocImoveis']), // TCRTCValoresIBSCBS
     inNfse(['IBSCBS', 'valores', 'vCalcAjusteBCIBSCBS']),
@@ -156,6 +157,17 @@ export const FOREIGN_LAYOUT_FIELDS: Readonly<Record<Layout, readonly ForeignLayo
  */
 export function assertNoForeignLayoutFields(dps: DPS): void {
   const layout = assertLayout((dps as { readonly layout?: unknown }).layout);
+  // `versao` fora do TVerNFSe do bundle do layout (ex.: DPS nt009 montada pela
+  // 0.12.0-rc.2, versao 1.01): barrada aqui para o fake e para a emissão com
+  // skipValidation, que não passam pelo XSD.
+  const versao = (dps as { readonly versao?: unknown }).versao;
+  const aceitas: readonly string[] = VERSOES_ACEITAS[layout];
+  if (typeof versao !== 'string' || !aceitas.includes(versao)) {
+    throw new RuleViolationError(
+      `DPS do layout "${layout}" com versao=${JSON.stringify(versao)}: o XSD desse layout só aceita ${aceitas.join(' ou ')} — per TVerNFSe`,
+      'TVerNFSe',
+    );
+  }
   for (const { dpsPath } of FOREIGN_LAYOUT_FIELDS[layout]) {
     if (dpsPath === undefined) continue;
     let node: unknown = dps;
@@ -173,7 +185,7 @@ export function assertNoForeignLayoutFields(dps: DPS): void {
 }
 
 /**
- * Regras fechadas (Rej., executadas pela SEFIN) do Anexo I `20261124`
+ * Regras fechadas (Rej., executadas pela SEFIN) do Anexo I `20261208`
  * (`specs/ruleset/nt009/emissao.regras.json`) sobre campos que o XSD nt009
  * ainda aceita:
  * - **E0034** — "Não é permitido informar nenhuma chave de acesso de NFSe" em

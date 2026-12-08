@@ -17,6 +17,7 @@ import type {
   DpsNt004,
   DpsNt009,
   Emitente,
+  EmitRepresNt009,
   Endereco,
   EnderecoEmitente,
   EnderecoExterior,
@@ -119,6 +120,7 @@ import type {
   FinalidadeNFSe,
   IndicadorDestinatario,
   IndicadorFinal,
+  IndicadorRepresentacaoNt009,
   IndicadorTotalTributos,
   JustificativaSubstituicao,
   MecanismoApoioComExPrestador,
@@ -269,11 +271,35 @@ function parseInfNFSeNt009(node: XmlObject, ctx: ParseContext): InfNFSeNt009 {
   return {
     ...parseInfNFSeBase(node),
     ...optionalAssign('verCalcIBSCBS', optionalText(node, 'verCalcIBSCBS')),
+    ...optionalAssign(
+      'emitRepres',
+      mapIfPresent(optionalChild(node, 'emitRepres'), parseEmitRepresNt009),
+    ),
     valores: parseValoresNFSeNt009(requireChild(node, 'valores')),
     ...optionalAssign('xOutInf', optionalText(node, 'xOutInf')),
     ...optionalAssign('IBSCBS', mapIfPresent(optionalChild(node, 'IBSCBS'), parseRtcIbsCbsNt009)),
     DPS: parseDpsNt009(requireChild(node, 'DPS'), ctx),
   };
+}
+
+/**
+ * `TCEmitRepres` (`infNFSe/emitRepres`). Leniente: o grupo é informativo e
+ * gerado pela Sefin, e as fontes oficiais divergem no nome do indicador (XSD
+ * `indRepresentacao`, NT 009 `indRepres`, Anexo I `indReprentacao`). Um grupo
+ * fora do esperado é ignorado — não torna ilegível uma nota autorizada.
+ */
+function parseEmitRepresNt009(node: XmlObject): EmitRepresNt009 | undefined {
+  const ind =
+    optionalText(node, 'indRepresentacao') ??
+    optionalText(node, 'indRepres') ??
+    optionalText(node, 'indReprentacao');
+  if (ind === undefined) return undefined;
+  const indRepresentacao = ind as IndicadorRepresentacaoNt009;
+  const cnpj = optionalText(node, 'CNPJ');
+  if (cnpj !== undefined) return { indRepresentacao, identificador: { CNPJ: cnpj } };
+  const cpf = optionalText(node, 'CPF');
+  if (cpf !== undefined) return { indRepresentacao, identificador: { CPF: cpf } };
+  return undefined;
 }
 
 /** Campos de `TCInfNFSe` idênticos nos dois layouts (tudo exceto valores/IBSCBS/DPS). */
@@ -1101,7 +1127,7 @@ function parseRtcTotalTribCompraGov(node: XmlObject): RtcTotalTribCompraGov {
 }
 
 // ---------------------------------------------------------------------------
-// Layout nt009 (NT 009 release 2, bundle 20261124) — espelha os walkers `build*Nt009` de build-xml.ts.
+// Layout nt009 (NT 009 releases 1 a 3, bundle 20261208) — espelha os walkers `build*Nt009` de build-xml.ts.
 // ---------------------------------------------------------------------------
 
 function parseDpsNt009(node: XmlObject, ctx: ParseContext): DpsNt009 {
@@ -1119,7 +1145,7 @@ function parseInfDPSNt009(node: XmlObject, ctx: ParseContext): InfDPSNt009 {
     | MotivoEmissaoTomadorIntermediario
     | undefined;
   const chNFSeRej = optionalText(node, 'chNFSeRej');
-  // Os dois estão no XSD nt009, mas o Anexo I `20261124` sempre os rejeita
+  // Os dois estão no XSD nt009, mas o Anexo I `20261208` sempre os rejeita
   // (ver InfDPSNt009). O parser é sem perdas: mantém o valor e só avisa.
   if (
     cMotivoEmisTI !== undefined &&
@@ -1181,7 +1207,7 @@ function parseInfoValoresNt009(node: XmlObject): InfoValoresNt009 {
       'vAjusteBC',
       mapIfPresent(optionalChild(node, 'vAjusteBC'), parseInfoAjusteBCNt009),
     ),
-    trib: parseInfoTributacao(requireChild(node, 'trib')),
+    ...optionalAssign('trib', mapIfPresent(optionalChild(node, 'trib'), parseInfoTributacao)),
   };
 }
 
@@ -1260,8 +1286,8 @@ function parseRtcInfoCondominiosNt009(node: XmlObject): RtcInfoCondominiosNt009 
     if (!isObject(entry)) throw new InvalidXmlError('gDesconto não é um elemento');
     return {
       tpDesconto: requireText(entry, 'tpDesconto') as TipoDescontoCondominioNt009,
-      vDesconto: coerceNumber(requireText(entry, 'vDesconto')),
       xTpDesconto: requireText(entry, 'xTpDesconto'),
+      vDesconto: coerceNumber(requireText(entry, 'vDesconto')),
     };
   });
   return {

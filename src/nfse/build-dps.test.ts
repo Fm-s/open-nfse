@@ -365,7 +365,7 @@ describe('buildDps', () => {
 
   // E0424 — vReceb não deve ser informado quando o emitente é prestador ou tomador
   // (nt004, Anexo I 20260209: tpEmit 1 ou 2) ou também intermediário (nt009,
-  // Anexo I 20261124: tpEmit 1, 2 ou 3); buildDps usa tpEmit=1.
+  // Anexo I 20261208: tpEmit 1, 2 ou 3); buildDps usa tpEmit=1.
   it('throws RuleViolationError (E0424) when vReceb is set (buildDps is always tpEmit=1)', () => {
     expect(() => buildDps({ ...baseParams(), valores: { vServ: 100, vReceb: 50 } })).toThrow(
       RuleViolationError,
@@ -533,7 +533,7 @@ describe('buildDps — incidência por serviço (E0532)', () => {
     ).not.toThrow();
   });
 
-  it('nt009: E0532 cobre todo 99.XX.XX (Anexo I 20261124)', () => {
+  it('nt009: E0532 cobre todo 99.XX.XX (Anexo I 20261208)', () => {
     for (const cTribNac of ['990101', '990301', '990401']) {
       const params: BuildDpsParamsNt009 = {
         ...baseParams(),
@@ -552,7 +552,7 @@ describe('buildDps — incidência por serviço (E0532)', () => {
   });
 });
 
-// E0313 — só existe no Anexo I 20261124 (nt009): MEI não informa cTribMun.
+// E0313 — só existe no Anexo I 20261208 (nt009): MEI não informa cTribMun.
 describe('buildDps — cTribMun de MEI (E0313)', () => {
   const mei = (layout: 'nt004' | 'nt009') =>
     ({
@@ -588,7 +588,7 @@ describe('buildDps — layout', () => {
   it("layout 'nt009' produz InfDPSNt009 com finNFSe Regular e XML válido no XSD nt009", async () => {
     const dps = buildDps({ ...baseParams(), layout: 'nt009' });
     expect(dps.layout).toBe('nt009');
-    expect(dps.versao).toBe('1.01');
+    expect(dps.versao).toBe('1.02');
     expect(dps.infDPS.finNFSe).toBe(FinalidadeNFSe.Regular);
     const xml = buildDpsXml(dps);
     expect(xml).toContain('<finNFSe>0</finNFSe>');
@@ -639,7 +639,7 @@ describe('nt009 inputs de alto nível', () => {
 
   /**
    * Locação de imóvel (99.03.01) mínima e válida pelas regras fechadas do
-   * Anexo I 20261124: tribISSQN=4 (E0532), cNBS (E0322), gLocacao (E0937),
+   * Anexo I 20261208: tribISSQN=4 (E0532), cNBS (E0322), gLocacao (E0937),
    * cIndOp 02XXXX (E0902) com gUnidImob (E0938).
    */
   function paramsNt009Locacao(): BuildDpsParamsNt009 {
@@ -679,7 +679,7 @@ describe('nt009 inputs de alto nível', () => {
 
   /**
    * Todos os inputs de alto nível do nt009 que cabem numa mesma DPS, sem violar
-   * nenhuma regra fechada do Anexo I 20261124 (bensMoveis exige 99.04.01 e
+   * nenhuma regra fechada do Anexo I 20261208 (bensMoveis exige 99.04.01 e
    * gLocacao exige 99.03 — por isso bens móveis ficam em
    * {@link paramsNt009BensMoveis}).
    */
@@ -862,7 +862,7 @@ describe('nt009 inputs de alto nível', () => {
       xDescServ: 'Locação de imóvel',
       cNBS: '123456789',
     });
-    expect(dps.infDPS.valores.trib.tribMun.tribISSQN).toBe(TipoTribISSQN.NaoIncidencia);
+    expect(dps.infDPS.valores.trib?.tribMun.tribISSQN).toBe(TipoTribISSQN.NaoIncidencia);
     // Anotação de TCVServPrest/vServ (E1547): no 99.03, vServ = pCopropriedade ×
     // vTotOper — vTotOper é o total da operação, não a parte do coproprietário.
     const gLocacao = dps.infDPS.IBSCBS?.imovel?.gLocacao;
@@ -1230,7 +1230,7 @@ describe('nt009 inputs de alto nível', () => {
     ).not.toThrow();
   });
 
-  describe('regras fechadas do Anexo I 20261124 (só nt009)', () => {
+  describe('regras fechadas do Anexo I 20261208 (só nt009)', () => {
     const MEI = {
       opSimpNac: OpcaoSimplesNacional.Mei,
       regEspTrib: RegimeEspecialTributacao.Nenhum,
@@ -1406,11 +1406,6 @@ describe('nt009 inputs de alto nível', () => {
         'E0903',
         'tpEnteGov sem tpOper',
         () => comIbsCbs(paramsNt009Minimos(), { tpEnteGov: TipoEnteGovernamental.Uniao }),
-      ],
-      [
-        'E0903',
-        'cTribNac 25.05 sem tpOper',
-        () => comIbsCbs(comServico(paramsNt009Minimos(), { cTribNac: '250501' }), {}),
       ],
       [
         'E0905',
@@ -1600,13 +1595,20 @@ describe('nt009 inputs de alto nível', () => {
           }),
         ),
       ).not.toThrow();
+      // E0904 (Anexo I 20261208): fora da compra governamental, tpOper só nos
+      // subitens 17.12 e 10.05.
       expect(() =>
         buildDps(
-          comIbsCbs(comServico(base, { cTribNac: '250501' }), {
+          comIbsCbs(comServico(base, { cTribNac: '171201' }), {
             tpOper: TipoOperacao.FornecimentoRecebimentoConcomitantes,
           }),
         ),
       ).not.toThrow();
+      // E0903 (Anexo I 20261208): sem tpEnteGov, tpOper não é exigido — nem nos
+      // subitens 25.05/15.09/17.12/10.05, que a regra listava até o 20261124.
+      for (const cTribNac of ['250501', '150901', '171201', '100501']) {
+        expect(() => buildDps(comIbsCbs(comServico(base, { cTribNac }), {}))).not.toThrow();
+      }
     });
 
     it('E0915: em águas marítimas (cLocPrestacao 0000000) só os cIndOp 10XXXX listados', () => {

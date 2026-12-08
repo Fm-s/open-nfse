@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Reads the official XSD bundle of each layout (schemas/1.01 = nt004,
-// schemas/1.01-nt009 = nt009) and emits src/nfse/_rtc-schemas.generated.ts
+// schemas/1.02-nt009 = nt009) and emits src/nfse/_rtc-schemas.generated.ts
 // with the contents inlined as template literals. Run this whenever a new
 // Nota Técnica lands and the XSDs are updated:
 //
@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, '..');
 // layout -> diretório do bundle (relativo à raiz do repo)
-const BUNDLES = { nt004: 'schemas/1.01', nt009: 'schemas/1.01-nt009' };
+const BUNDLES = { nt004: 'schemas/1.01', nt009: 'schemas/1.02-nt009' };
 const OUTPUT = join(REPO_ROOT, 'src', 'nfse', '_rtc-schemas.generated.ts');
 
 function renderBundle(dir) {

@@ -290,6 +290,31 @@ describe('buildDpsXml — layout nt009', () => {
     expect(result.valid).toBe(true);
   });
 
+  it('DPS nt009 sem valores/trib (opcional no XSD da versão 1.02) serializa sem o grupo e valida', async () => {
+    const base = dpsNt009Completa();
+    const { trib: _drop, ...valores } = base.infDPS.valores;
+    const xml = buildDpsXml({ ...base, infDPS: { ...base.infDPS, valores } });
+    // O `trib` de IBSCBS/valores continua; o de infDPS/valores some.
+    expect(xml).not.toContain('<tribMun>');
+    const result = await validateDpsXml(xml, { layout: 'nt009', throwOnInvalid: false });
+    expect(result.violations).toEqual([]);
+    const envelope = readFileSync(
+      join(__dirname, '__fixtures__', 'nfse-nt009-sintetica.xml'),
+      'utf-8',
+    );
+    const lida = parseNfseXml(
+      envelope.replace(/<DPS [\s\S]*<\/DPS>/, xml.replace(/^<\?xml[^>]*\?>/, '')),
+    );
+    if (lida.layout !== 'nt009') throw new Error('esperava nt009');
+    expect('trib' in lida.infNFSe.DPS.infDPS.valores).toBe(false);
+  });
+
+  it('DPS nt009 serializa versao="1.02" (TVerNFSe do bundle 20261208)', () => {
+    expect(buildDpsXml(dpsNt009Completa())).toContain(
+      '<DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.02">',
+    );
+  });
+
   it('DPS nt009 completa é inválida no XSD nt004', async () => {
     const xml = buildDpsXml(dpsNt009Completa());
     expect((await validateDpsXml(xml, { layout: 'nt004', throwOnInvalid: false })).valid).toBe(
@@ -391,7 +416,7 @@ describe('buildDpsXml — layout nt009', () => {
     const xml = buildDpsXml(dpsNt009Max());
     expect(xml).toContain('</bensMoveis><condominios><dVencOrig>2026-12-15</dVencOrig><gCobranca>');
     expect(xml).toContain(
-      '<gDesconto><tpDesconto>1</tpDesconto><vDesconto>10</vDesconto><xTpDesconto>Pontualidade</xTpDesconto></gDesconto></condominios><valores>',
+      '<gDesconto><tpDesconto>1</tpDesconto><xTpDesconto>Pontualidade</xTpDesconto><vDesconto>10</vDesconto></gDesconto></condominios><valores>',
     );
     const base = dpsNt009Max();
     const ibscbs = base.infDPS.IBSCBS;
