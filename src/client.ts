@@ -184,18 +184,17 @@ export interface NfseClientConfig<L extends Layout = Layout> {
   readonly layout: L;
   /**
    * Ambiente (Produção ou Produção Restrita). Junto com o `layout`, define os
-   * endpoints: o `nt009` (NT 009, versão 1.02 dos leiautes) usa os endpoints
-   * novos de emissão da Sefin e de compartilhamento do ADN; o `nt004` segue nos
-   * atuais (versão 1.01). URLs da 1.02 pendentes: até lá o `nt009` usa os
-   * atuais e o construtor loga `warn` `nfse.endpoints.pendentes`.
+   * endpoints: em Produção, o `nt009` (NT 009, versão 1.02 dos leiautes) usa os
+   * endpoints novos de emissão da Sefin e de compartilhamento do ADN; o `nt004`
+   * segue nos atuais (versão 1.01). URLs da 1.02 pendentes: até lá o `nt009`
+   * usa os atuais e, em Produção, o construtor loga `warn`
+   * `nfse.endpoints.pendentes`.
    */
   readonly ambiente: Ambiente;
   /**
    * Sobrescreve URLs base do ambiente/layout (`sefin`, `adn`, `danfse`,
-   * `parametrosMunicipais`) — só as informadas. Normalmente omitido. Não muda
-   * o XML: enquanto a lib não adota o XSD da 1.02, a DPS `nt009` sai com
-   * `versao="1.01"` e a estrutura do release 2, então apontar `sefin` para os
-   * endpoints 1.02 não habilita a emissão nesses endpoints.
+   * `parametrosMunicipais`) — só as informadas. Normalmente omitido. Só troca
+   * a URL, não o XML enviado (veja o guia de leiautes).
    */
   readonly endpoints?: Partial<AmbienteEndpoints>;
   readonly certificado: CertificateInput;
@@ -1131,7 +1130,6 @@ export class NfseClient<L extends Layout = Layout> {
   }
 
   private async buildState(): Promise<ClientState> {
-    const endpoints = this.endpoints;
     // Always load the certificate: mTLS uses it as the client identity, and
     // emission signs the DPS with the same key/cert. When the user injects
     // their own dispatcher (e.g. MockAgent in tests), we skip the Agent build
@@ -1168,25 +1166,25 @@ export class NfseClient<L extends Layout = Layout> {
       ownsDispatcher,
       certificate,
       sefin: new HttpClient({
-        baseUrl: endpoints.sefin,
+        baseUrl: this.endpoints.sefin,
         dispatcher,
         timeoutMs: this.timeoutMs,
         logger: this.logger,
       }),
       adn: new HttpClient({
-        baseUrl: endpoints.adn,
+        baseUrl: this.endpoints.adn,
         dispatcher,
         timeoutMs: this.timeoutMs,
         logger: this.logger,
       }),
       parametros: new HttpClient({
-        baseUrl: endpoints.parametrosMunicipais,
+        baseUrl: this.endpoints.parametrosMunicipais,
         dispatcher,
         timeoutMs: this.timeoutMs,
         logger: this.logger,
       }),
       danfse: new HttpClient({
-        baseUrl: endpoints.danfse,
+        baseUrl: this.endpoints.danfse,
         dispatcher,
         timeoutMs: this.timeoutMs,
         logger: this.logger,

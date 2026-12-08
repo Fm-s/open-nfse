@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import forge from 'node-forge';
 import { MockAgent } from 'undici';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Ambiente, TipoAmbiente } from './ambiente.js';
+import { Ambiente, endpointsDoLayout, TipoAmbiente } from './ambiente.js';
 import type { CepInfo, CepValidator } from './cep/types.js';
 import type { CertificateProvider } from './certificate/types.js';
 import { ClientClosedError, NfseClient, type NfseClientConfig } from './client.js';
@@ -129,17 +129,17 @@ describe('NfseClient', () => {
     const corpo = {
       tipoAmbiente: 1,
       versaoAplicativo: '1.0.0',
-      dataHoraProcessamento: '2026-12-07T12:00:00-03:00',
+      dataHoraProcessamento: '2026-12-08T12:00:00-03:00',
       chaveAcesso: CHAVE,
       nfseXmlGZipB64: gzipBase64Encode(XML_SAMPLE),
     };
-    // nt009 sem override: URLs 1.02 pendentes → Sefin atual (troque pela da
-    // 1.02 quando LAYOUT_ENDPOINTS.nt009 for preenchido).
+    // Sem override: a Sefin que `endpointsDoLayout` resolve para o layout.
+    const sefinDoLayout = new URL(endpointsDoLayout(Ambiente.Producao, 'nt009').sefin);
     mockAgent
-      .get('https://sefin.nfse.gov.br')
-      .intercept({ path: `/SefinNacional/nfse/${CHAVE}`, method: 'GET' })
+      .get(sefinDoLayout.origin)
+      .intercept({ path: `${sefinDoLayout.pathname}/nfse/${CHAVE}`, method: 'GET' })
       .reply(200, corpo);
-    // nt009 com override: só o sefin muda.
+    // Com override: só o sefin muda.
     mockAgent
       .get('https://sefin-102.example.test')
       .intercept({ path: `/SefinNacional/nfse/${CHAVE}`, method: 'GET' })
@@ -162,9 +162,12 @@ describe('NfseClient', () => {
     expect((await semOverride.fetchByChave(CHAVE)).chaveAcesso).toBe(CHAVE);
     expect((await comOverride.fetchByChave(CHAVE)).chaveAcesso).toBe(CHAVE);
     mockAgent.assertNoPendingInterceptors();
+    await semOverride.close();
+    await comOverride.close();
   });
 
-  it('avisa (nfse.endpoints.pendentes) quando o nt009 cairia nos endpoints 1.01', () => {
+  // Estado atual: URLs 1.02 de Produção pendentes (ver LAYOUT_ENDPOINTS).
+  it('avisa (nfse.endpoints.pendentes) quando o nt009 cairia nos endpoints 1.01 de Produção', () => {
     const warn = vi.fn();
     const logger: Logger = { debug() {}, info() {}, warn, error() {} };
     const base = { certificado: { pfx, password: senha }, dispatcher: mockAgent, logger };
@@ -179,6 +182,8 @@ describe('NfseClient', () => {
 
     warn.mockClear();
     new NfseClient({ ...base, layout: 'nt004', ambiente: Ambiente.Producao });
+    // Produção Restrita: os releases da NT 009 saem nos endpoints atuais.
+    new NfseClient({ ...base, layout: 'nt009', ambiente: Ambiente.ProducaoRestrita });
     new NfseClient({
       ...base,
       layout: 'nt009',
