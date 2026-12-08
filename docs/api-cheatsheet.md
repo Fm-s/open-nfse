@@ -74,6 +74,7 @@ Após `close()`, qualquer método lança `ClientClosedError`.
 |--------------------|-----------------------------------|---------------------------------|----------------------------------------|
 | `layout`           | `L extends Layout` (`'nt004' \| 'nt009'`) | — (sem default)          | sempre                                 |
 | `ambiente`         | `Ambiente`                        | —                               | sempre                                 |
+| `endpoints`        | `Partial<AmbienteEndpoints>?`     | os do ambiente + layout         | sobrescrever URL (não muda o XML)      |
 | `certificado`      | `CertificateInput`                | —                               | sempre                                 |
 | `emitente`         | `EmitenteConfig?`                 | —                               | (reservado)                            |
 | `timeoutMs`        | `number?`                         | `60_000`                        | —                                      |

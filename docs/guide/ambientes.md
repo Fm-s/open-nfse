@@ -145,6 +145,19 @@ endpoints.danfse;
 endpoints.parametrosMunicipais;
 ```
 
+Esses são os endpoints da versão 1.01, usados pelo layout `nt004`. Em Produção, a partir de 08/12/2026, a NT 009 (layout `nt009`) usa **endpoints novos** de emissão da Sefin e de compartilhamento do ADN (versão 1.02); o cliente os escolhe pelo próprio `layout`. Enquanto a lib não traz as URLs da 1.02, o `nt009` usa os atuais e, em Produção, o construtor loga `warn` `nfse.endpoints.pendentes`; em Produção Restrita o `nt009` segue nos endpoints atuais (detalhes em [Leiautes](./layouts.md)). `NfseClientConfig.endpoints` sobrescreve URLs campo a campo (por exemplo, para consultas e distribuição pelo ADN 1.02):
+
+```typescript
+const cliente = new NfseClient({
+  layout: 'nt009',
+  ambiente: Ambiente.Producao,
+  certificado: { pfx, password },
+  endpoints: { adn: '<URL do ADN 1.02>' },
+});
+```
+
+O override só troca a URL, não o XML enviado: apontar `sefin` para os endpoints 1.02 **não** habilita a emissão `nt009` neles (veja [Leiautes](./layouts.md)).
+
 ## Checklist para passar de `ProducaoRestrita` para `Producao`
 
 1. ✅ Certificado A1 **do CNPJ real** (o de produção, não o de testes).

@@ -212,7 +212,7 @@ export class NfseClientFake<L extends Layout = Layout> {
     if (params.dryRun) {
       return {
         dryRun: true,
-        xmlDpsAssinado: `<?xml version="1.0"?><DPS versao="1.01"><infDPS Id="${dpsValidada.infDPS.Id}"/></DPS>`,
+        xmlDpsAssinado: `<?xml version="1.0"?><DPS versao="${dpsValidada.versao}"><infDPS Id="${dpsValidada.infDPS.Id}"/></DPS>`,
         xmlDpsGZipB64: 'FAKE_GZIP_B64',
       };
     }
@@ -519,7 +519,7 @@ export class NfseClientFake<L extends Layout = Layout> {
     const result: NfseEmitResult<L> = {
       chaveAcesso,
       idDps: dps.infDPS.Id,
-      xmlNfse: `<NFSe versao="1.01"><infNFSe Id="NFS${chaveAcesso}"/></NFSe>`,
+      xmlNfse: `<NFSe versao="${dps.versao}"><infNFSe Id="NFS${chaveAcesso}"/></NFSe>`,
       // synthNfse preserva o layout da DPS.
       nfse: synthNfse(dps, chaveAcesso, this.ambiente) as NfseFor<L>,
       alertas: [],

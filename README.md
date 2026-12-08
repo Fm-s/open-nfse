@@ -20,8 +20,8 @@ Cliente TypeScript/Node.js para o **Padrão Nacional de NFS-e** (nfse.gov.br) �
 
 A **0.12** suporta **dois leiautes ao mesmo tempo**, escolhidos explicitamente pela opção **`layout`, obrigatória** em `new NfseClient`, `new NfseClientFake`, `buildDps` e nos validadores de XSD — sem default e sem seleção automática por data:
 
-- **`'nt004'`** — leiaute vigente em produção (RTC v1.01, bundle XSD **20260727**: NT 004 + `tpRetPisCofins` da NT 007 + **CNPJ alfanumérico**). Vale até a NT 009 entrar em produção (07/12/2026, pelo cronograma do CGNFS-e de 25/11/2026).
-- **`'nt009'`** — **NT 009/2026 releases 1 e 2** (bundle `esquemas-xsd-producao-restrita-20261124`), que entra em produção em **07/12/2026**: `vAjusteBC` no lugar de `vDedRed`/`gReeRepRes`, `finNFSe` e `indDest`/`dest` na raiz da DPS, CST/cClassTrib reposicionados, imóvel reestruturado, bens móveis, `comExt` refatorado, grupo de condomínio. Os tipos `*Nt009` e os inputs `destinatario`/`ajusteBC`/`ibsCbs` podem mudar entre RCs (uma `0.12.0-rc.N` por novo bundle de Produção Restrita) até a `0.12.0` final.
+- **`'nt004'`** — leiaute vigente em produção (RTC v1.01, bundle XSD **20260727**: NT 004 + `tpRetPisCofins` da NT 007 + **CNPJ alfanumérico**). Usa os endpoints atuais (versão 1.01), que seguem com os schemas da NT 004 durante a transição para a NT 009 (desligamento a ser divulgado em nova Nota Técnica; adequação recomendada até 01/01/2027).
+- **`'nt009'`** — **NT 009/2026 releases 1 e 2** (bundle `esquemas-xsd-producao-restrita-20261124`), com produção em **08/12/2026** como versão 1.02 dos leiautes, em endpoints novos da Sefin e do ADN (o cliente os escolhe pelo `layout`; URLs e XSD da 1.02 ainda pendentes de publicação, veja [Leiautes](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/layouts.md)): `vAjusteBC` no lugar de `vDedRed`/`gReeRepRes`, `finNFSe` e `indDest`/`dest` na raiz da DPS, CST/cClassTrib reposicionados, imóvel reestruturado, bens móveis, `comExt` refatorado, grupo de condomínio. Os tipos `*Nt009` e os inputs `destinatario`/`ajusteBC`/`ibsCbs` podem mudar entre RCs (uma `0.12.0-rc.N` por novo bundle de Produção Restrita) até a `0.12.0` final.
 
 O parser lê NFS-e dos dois leiautes sem perda (detecta pelo `infDPS/finNFSe`), então notas antigas que chegam por consulta/DF-e depois da virada continuam legíveis. Quem vem da 0.11: [migração 0.11 → 0.12](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/migracao-0.12.md) (inclui o roteiro para drenar o `RetryStore` antes de trocar para o `nt009`); detalhes em [Leiautes](https://github.com/Fm-s/open-nfse/blob/nt009/docs/guide/layouts.md).
 
@@ -31,7 +31,7 @@ Histórico por versão (auditorias de conformidade, breaking renames pré-1.0, d
 
 ### Radar do padrão (nov/2026)
 
-- **NT 009/2026 v1.01 entra em produção em 07/12/2026** (adiada de 01/12; cronograma do CGNFS-e de 25/11/2026). O layout `nt009` desta RC segue o **release 2** (bundle `20261124`, em Produção Restrita desde 24/11/2026: `indDest`/`dest` na raiz da DPS, `comExt` refatorado, entre outros). O **release 3** chega a Produção Restrita e Produção no mesmo dia (07/12) e ainda não tem bundle: traz as regras de condomínio e a série da DPS na chave da NFS-e (posições hoje numéricas passam a aceitar letras). O release 4 (Simples Nacional) está previsto para 24/12. Cada bundle vira uma nova `0.12.0-rc.N`.
+- **NT 009/2026 (releases 1, 2 e 3) com produção em 08/12/2026 (adiada de 07/12), como versão 1.02 dos leiautes, em endpoints novos** de emissão da Sefin e de compartilhamento do ADN; os endpoints atuais (1.01) seguem com os schemas da NT 004 durante a transição ([notícia do CGNFS-e de 04/12/2026, atualizada em 07/12](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-da-nota-tecnica-009-entram-em-producao-em-07-de-dezembro)). O layout `nt009` desta RC segue o **release 2** (bundle `20261124`: `indDest`/`dest` na raiz da DPS, `comExt` refatorado, entre outros). O pacote XSD da 1.02 (com o release 3) e as URLs novas ainda não estavam publicados no Portal na checagem de 08/12. As leituras por chave já aceitam a chave do release 3 (série da DPS + código aleatório alfanumérico). O release 4 (Simples Nacional) está previsto para 24/12. Cada bundle vira uma nova `0.12.0-rc.N`.
 - **CNPJ alfanumérico** em produção desde 10/08/2026 (bundle `20260727`, adotado na v0.11.0): validação XSD, builders de Id e consultas por chave aceitam `[0-9A-Z]` na inscrição, nos dois leiautes.
 - **IBS/CBS**: grupos obrigatórios desde 03/08/2026 no leiaute vigente; pelas orientações do CGNFS-e (07/08 e 29/10/2026), a omissão do grupo ainda não rejeita a nota (destaque escalonado: 01/10/2026 para serviços da LC 116 em geral; o Ato Conjunto RFB/CGIBS nº 7, de 11/11/2026, adiou o lote de 01/12/2026 para 01/01/2027 e 01/03/2027, inclusive para o Simples Nacional). Se o grupo for preenchido, todos os campos obrigatórios dele passam a ser exigidos.
 - **Simples Nacional** obrigado ao Emissor Nacional desde **01/11/2026** (Resolução CGSN nº 191; critério: data de competência).
@@ -60,7 +60,7 @@ import {
 import { readFileSync } from 'node:fs';
 
 const cliente = new NfseClient({
-  layout: 'nt004', // obrigatório: 'nt004' (produção até 30/11/2026) ou 'nt009' (a partir de 01/12/2026)
+  layout: 'nt004', // obrigatório: 'nt004' (endpoints 1.01) ou 'nt009' (NT 009, endpoints 1.02)
   ambiente: Ambiente.ProducaoRestrita,
   certificado: { pfx: readFileSync('./cert.pfx'), password: process.env.CERT_PASSWORD! },
   dpsCounter: createInMemoryDpsCounter(),

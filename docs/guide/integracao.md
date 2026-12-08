@@ -419,9 +419,9 @@ O `id` de uma emissão é `emission:<idDps>` (de um evento, `<chave>:<tipoEvento
 
 ### Virada de layout (`nt004` → `nt009`) {#virada-layout}
 
-O `layout` é fixo por cliente (`new NfseClient({ layout })`, sem default e sem troca automática por data); o `nt009` entra em produção em **07/12/2026** (cronograma do CGNFS-e de 25/11/2026). O `RetryStore` não muda de layout junto: uma emissão `nt004` pendente reenviada por um cliente `nt009` gera `warn` `nfse.replay.layout_divergente` e, como o XML `nt004` não tem `infDPS/finNFSe` (obrigatório no `nt009`), deve ser rejeitada por schema (E1235) — e cai na reconciliação acima. Eventos pendentes não são afetados (o leiaute de evento não muda nos releases 1 e 2).
+O `layout` é fixo por cliente (`new NfseClient({ layout })`, sem default e sem troca automática por data) e define os endpoints: o `nt009` entra em produção em **08/12/2026** nos endpoints novos da versão 1.02, e o `nt004` segue nos atuais (1.01), que continuam funcionando durante a transição (notícia do CGNFS-e de 04/12/2026, atualizada em 07/12; desligamento a ser divulgado em nova Nota Técnica). O `RetryStore` não muda de layout junto: o replay reenvia o XML pelos endpoints do cliente que o roda, e uma emissão `nt004` pendente reenviada por um cliente `nt009` gera `warn` `nfse.replay.layout_divergente` e iria aos endpoints 1.02, que esperam o leiaute novo. Se for rejeitada por schema, cai na reconciliação acima. Eventos pendentes não são afetados (o leiaute de evento não muda nos releases 1 e 2).
 
-Roteiro: antes de 01/12, pare de emitir com o cliente `nt004`, drene o store com ele mesmo até não sobrar emissão (olhe `store.list()`, não os itens — entradas com `notBefore` no futuro não aparecem no resultado), e só então crie o cliente `nt009`. Passo a passo, com o laço de drenagem: [Migração 0.11 → 0.12 §7](./migracao-0.12.md#virada-retrystore).
+Roteiro: pare de emitir com o cliente `nt004`, drene o store com ele mesmo até não sobrar emissão (olhe `store.list()`, não os itens — entradas com `notBefore` no futuro não aparecem no resultado), e só então crie o cliente `nt009`. Passo a passo, com o laço de drenagem: [Migração 0.11 → 0.12 §7](./migracao-0.12.md#virada-retrystore).
 
 ### Reconciliação residual
 
@@ -487,7 +487,7 @@ Nunca disparam em operação normal. Se dispararem, investigue a infra entre seu
 1. Cert de Produção Restrita habilitado para o CNPJ.
 2. `examples/emit-nfse/` como smoke test.
 3. Cenários: emissão normal, rejeição por CNPJ inválido, timeout simulado, NSU com paginação real, `substituir` (`ok` e `retry_pending` transiente).
-4. Antes de 07/12/2026, repita o ciclo com um cliente `layout: 'nt009'` em Produção Restrita (bundle `esquemas-xsd-producao-restrita-20261124`) e ensaie a [drenagem do store](#virada-layout).
+4. Antes de trocar para o `nt009` em produção, repita o ciclo com um cliente `layout: 'nt009'` em Produção Restrita e ensaie a [drenagem do store](#virada-layout).
 5. Só vá para `Ambiente.Producao` depois do ciclo completo em homologação — cada nota em produção é documento fiscal oficial.
 
 Signatures e parâmetros exatos: [API cheat sheet](../api-cheatsheet.md) · [API completa (TypeDoc)](../api/).

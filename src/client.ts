@@ -1,5 +1,11 @@
 import { Agent, type Dispatcher } from 'undici';
-import { AMBIENTE_ENDPOINTS, type Ambiente, tpAmbDoAmbiente } from './ambiente.js';
+import {
+  type Ambiente,
+  type AmbienteEndpoints,
+  endpointsDoLayout,
+  endpointsDoLayoutPendentes,
+  tpAmbDoAmbiente,
+} from './ambiente.js';
 import type { CepValidator } from './cep/types.js';
 import { normalizeProvider } from './certificate/provider.js';
 import type { A1Certificate, CertificateInput, CertificateProvider } from './certificate/types.js';
@@ -176,7 +182,21 @@ export interface NfseClientConfig<L extends Layout = Layout> {
    * de leitura aceitam documentos de qualquer layout.
    */
   readonly layout: L;
+  /**
+   * Ambiente (Produção ou Produção Restrita). Junto com o `layout`, define os
+   * endpoints: em Produção, o `nt009` (NT 009, versão 1.02 dos leiautes) usa os
+   * endpoints novos de emissão da Sefin e de compartilhamento do ADN; o `nt004`
+   * segue nos atuais (versão 1.01). URLs da 1.02 pendentes: até lá o `nt009`
+   * usa os atuais e, em Produção, o construtor loga `warn`
+   * `nfse.endpoints.pendentes`.
+   */
   readonly ambiente: Ambiente;
+  /**
+   * Sobrescreve URLs base do ambiente/layout (`sefin`, `adn`, `danfse`,
+   * `parametrosMunicipais`) — só as informadas. Normalmente omitido. Só troca
+   * a URL, não o XML enviado (veja o guia de leiautes).
+   */
+  readonly endpoints?: Partial<AmbienteEndpoints>;
   readonly certificado: CertificateInput;
   readonly emitente?: EmitenteConfig;
   readonly timeoutMs?: number;
@@ -240,6 +260,7 @@ export class NfseClient<L extends Layout = Layout> {
   /** Layout configurado (ver `NfseClientConfig.layout`). */
   readonly layout: L;
   private readonly ambiente: Ambiente;
+  private readonly endpoints: AmbienteEndpoints;
   private readonly provider: CertificateProvider;
   private readonly timeoutMs: number;
   private readonly logger: Logger;
@@ -257,9 +278,19 @@ export class NfseClient<L extends Layout = Layout> {
     // Chamadores JS podem omitir ou errar o layout — falha cedo, no construtor.
     this.layout = assertLayout(config.layout) as L;
     this.ambiente = config.ambiente;
+    this.endpoints = endpointsDoLayout(config.ambiente, this.layout, config.endpoints);
     this.provider = normalizeProvider(config.certificado);
     this.timeoutMs = config.timeoutMs ?? 60_000;
     this.logger = config.logger ?? noopLogger;
+    if (endpointsDoLayoutPendentes(config.ambiente, this.layout, config.endpoints)) {
+      // Sem a Sefin do layout, o cliente usa os endpoints da versão 1.01 — que
+      // em Produção seguem com os schemas da NT 004 e rejeitam a DPS nt009.
+      this.logger.warn('nfse.endpoints.pendentes', {
+        layout: this.layout,
+        ambiente: this.ambiente,
+        sefin: this.endpoints.sefin,
+      });
+    }
     this.dispatcherOverride = config.dispatcher;
     this.cepValidator = config.cepValidator;
     this.retryStore = config.retryStore;
@@ -1104,7 +1135,6 @@ export class NfseClient<L extends Layout = Layout> {
   }
 
   private async buildState(): Promise<ClientState> {
-    const endpoints = AMBIENTE_ENDPOINTS[this.ambiente];
     // Always load the certificate: mTLS uses it as the client identity, and
     // emission signs the DPS with the same key/cert. When the user injects
     // their own dispatcher (e.g. MockAgent in tests), we skip the Agent build
@@ -1141,25 +1171,25 @@ export class NfseClient<L extends Layout = Layout> {
       ownsDispatcher,
       certificate,
       sefin: new HttpClient({
-        baseUrl: endpoints.sefin,
+        baseUrl: this.endpoints.sefin,
         dispatcher,
         timeoutMs: this.timeoutMs,
         logger: this.logger,
       }),
       adn: new HttpClient({
-        baseUrl: endpoints.adn,
+        baseUrl: this.endpoints.adn,
         dispatcher,
         timeoutMs: this.timeoutMs,
         logger: this.logger,
       }),
       parametros: new HttpClient({
-        baseUrl: endpoints.parametrosMunicipais,
+        baseUrl: this.endpoints.parametrosMunicipais,
         dispatcher,
         timeoutMs: this.timeoutMs,
         logger: this.logger,
       }),
       danfse: new HttpClient({
-        baseUrl: endpoints.danfse,
+        baseUrl: this.endpoints.danfse,
         dispatcher,
         timeoutMs: this.timeoutMs,
         logger: this.logger,

@@ -48,6 +48,7 @@ import {
   TipoTribISSQN,
 } from './enums.js';
 import { assertLayout, type Layout, unknownLayout } from './layout.js';
+import { VERSAO_DO_LAYOUT } from './layout-ids.js';
 
 /** Regime tributário do emitente. Casa com os grupos do `TCRegTrib`. */
 export interface RegimeTributario {
@@ -505,7 +506,7 @@ export function buildDps(params: BuildDpsParams): DPS {
   switch (params.layout) {
     case 'nt004': {
       const infDPS: InfDPSNt004 = comum;
-      return { layout: 'nt004', versao: '1.01', infDPS };
+      return { layout: 'nt004', versao: VERSAO_DO_LAYOUT.nt004, infDPS };
     }
     case 'nt009': {
       // nt009: mesmos campos + `finNFSe` obrigatório (só "Regular" por ora) +
@@ -530,7 +531,7 @@ export function buildDps(params: BuildDpsParams): DPS {
         },
         ...(params.ibsCbs ? { IBSCBS: buildIbsCbsNt009(params.ibsCbs) } : {}),
       };
-      return { layout: 'nt009', versao: '1.01', infDPS };
+      return { layout: 'nt009', versao: VERSAO_DO_LAYOUT.nt009, infDPS };
     }
     default:
       return unknownLayout(params);

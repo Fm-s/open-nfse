@@ -5,11 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [Unreleased] — 0.12.0
+
+NT 009 com produção em **08/12/2026** (adiada de 07/12) como **versão 1.02** dos leiautes, em **endpoints novos** de emissão da Sefin Nacional e de compartilhamento do ADN; os endpoints atuais (1.01) continuam funcionando durante a transição, com os schemas da NT 004 ([notícia do CGNFS-e de 04/12/2026, atualizada em 07/12](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-da-nota-tecnica-009-entram-em-producao-em-07-de-dezembro)). O pacote XSD da 1.02 e as URLs novas ainda não estavam publicados no Portal da NFS-e na checagem de 08/12/2026; o que depende deles está em **Pendente**.
+
+### Added
+
+- **Endpoints por layout**: o `NfseClient` escolhe os endpoints pelo próprio `layout`: `nt004` nos atuais (1.01), `nt009` nos da 1.02 em Produção (Sefin e ADN; DANFSe e parâmetros municipais não mudam). Enquanto as URLs 1.02 estão pendentes, o `nt009` usa os atuais e, em Produção, o construtor loga `warn` `nfse.endpoints.pendentes`. Em Produção Restrita o `nt009` segue nos endpoints atuais.
+- **`NfseClientConfig.endpoints?: Partial<AmbienteEndpoints>`**: sobrescreve URLs base campo a campo. Não muda o XML: não habilita a emissão `nt009` nos endpoints 1.02 antes da adoção do XSD da 1.02.
+
+### Changed
+
+- **Chave de acesso do release 3** (NT 009 v1.02, item 2.17): a chave passa a levar a série da DPS (5) e um código aleatório **alfanumérico** de 4 posições no lugar do código numérico de 9. `fetchByChave`, `consultarDanfse` e o `NfseClientFake` aceitam `[0-9A-Z]` nas posições 46–49; chaves antigas continuam válidas.
+- A `versao` da DPS passa a vir de uma fonte única por layout (`buildDps`, `synthNfse`, `NfseClientFake`); um teste amarra a versão de cada layout ao `TVerNFSe` do bundle embarcado.
+- Guias: o `nt004` não é mais tratado como rejeitado na virada — segue nos endpoints 1.01 durante a transição; o roteiro de drenagem do `RetryStore` continua valendo, sem prazo de 07/12.
 
 ### Fixed
 
 - **`idDps` de `NfseEmitResult` e de `UnreadableAuthorizedNfseError` passa a ser o `infDPS.Id` da DPS enviada.** No `POST /nfse` a SEFIN devolve no campo `idDps` do corpo o Id da **NFS-e** (`NFS` + chave, 53 chars), e a lib repassava esse valor; quem o persistia para reconciliar via `GET /dps/{id}` gravava um Id que não é de DPS. `emitDpsPronta`, `emitDpsProntaSeguro`, `emitir` e o replay (`replayPendingEvents`, com o `idDps` do pendente) usam o Id da DPS que já conhecem, em vez do campo do corpo. ([#2](https://github.com/Fm-s/open-nfse/issues/2))
+
+### Pendente (antes da `0.12.0` final)
+
+- **URLs dos endpoints 1.02** (Sefin e ADN, em Produção), na tabela interna de endpoints por layout. Entram junto com a versão 1.02 (um teste exige as duas mudanças juntas); até lá, o `nt009` usa os endpoints atuais.
+- **Pacote XSD da 1.02** (releases 1–3) em `schemas/` e no validador WASM; com ele, o `nt009` passa a serializar `versao="1.02"` (hoje `1.01`, porque o bundle 20261124 só aceita `1.00|1.01` em `TVerNFSe`), e os guards que espelham o XSD (`subst/chSubstda`, Id do pedido de evento) passam a aceitar a chave nova. Itens do release 3 que dependem do XSD: grupo `emitRepres` na NFS-e (item 2.18), reordenação de `gDesconto` (item 2.19), regras de `tpOper` (item 2.20).
+- Release 4 (Simples Nacional, previsto para 24/12/2026: `cAtvSN`, `regApIBSCBSSN`, `gTribSN`, `opSimpNac=4`) ainda sem XSD.
 
 ## [0.12.0-rc.2] — 2026-11-27
 
