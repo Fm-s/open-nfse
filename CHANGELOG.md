@@ -20,6 +20,10 @@ NT 009 com produção em **08/12/2026** (adiada de 07/12) como **versão 1.02** 
 - A `versao` da DPS passa a vir de uma fonte única por layout (`buildDps`, `synthNfse`, `NfseClientFake`); um teste amarra a versão de cada layout ao `TVerNFSe` do bundle embarcado.
 - Guias: o `nt004` não é mais tratado como rejeitado na virada — segue nos endpoints 1.01 durante a transição; o roteiro de drenagem do `RetryStore` continua valendo, sem prazo de 07/12.
 
+### Fixed
+
+- **`idDps` de `NfseEmitResult` e de `UnreadableAuthorizedNfseError` passa a ser o `infDPS.Id` da DPS enviada.** No `POST /nfse` a SEFIN devolve no campo `idDps` do corpo o Id da **NFS-e** (`NFS` + chave, 53 chars), e a lib repassava esse valor; quem o persistia para reconciliar via `GET /dps/{id}` gravava um Id que não é de DPS. `emitDpsPronta`, `emitDpsProntaSeguro`, `emitir` e o replay (`replayPendingEvents`, com o `idDps` do pendente) usam o Id da DPS que já conhecem, em vez do campo do corpo. ([#2](https://github.com/Fm-s/open-nfse/issues/2))
+
 ### Pendente (antes da `0.12.0` final)
 
 - **URLs dos endpoints 1.02** (Sefin e ADN, em Produção), na tabela interna de endpoints por layout. Entram junto com a versão 1.02 (um teste exige as duas mudanças juntas); até lá, o `nt009` usa os endpoints atuais.
