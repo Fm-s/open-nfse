@@ -710,8 +710,8 @@ export class NfseClient<L extends Layout = Layout> {
       const emission = await replayEmission(
         state.sefin,
         entry.xmlAssinado,
-        this.logger,
         entry.idDps,
+        this.logger,
       );
       await store.delete(entry.id);
       return { id: entry.id, status: 'success_emission', emission };

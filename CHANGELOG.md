@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **`idDps` de `NfseEmitResult` e de `UnreadableAuthorizedNfseError` passa a ser o `infDPS.Id` da DPS enviada.** No `POST /nfse` a SEFIN devolve no campo `idDps` do corpo o Id da **NFS-e** (`NFS` + chave, 53 chars), e a lib repassava esse valor; quem o persistia para reconciliar via `GET /dps/{id}` gravava um Id que não é de DPS. `emitDpsPronta`, `emitDpsProntaSeguro`, `emitir` e o replay (`replayEmission`, que ganhou o parâmetro opcional `idDps`) usam o Id da DPS que já conhecem; o campo do corpo só vale quando nenhum é informado. ([#2](https://github.com/Fm-s/open-nfse/issues/2))
+- **`idDps` de `NfseEmitResult` e de `UnreadableAuthorizedNfseError` passa a ser o `infDPS.Id` da DPS enviada.** No `POST /nfse` a SEFIN devolve no campo `idDps` do corpo o Id da **NFS-e** (`NFS` + chave, 53 chars), e a lib repassava esse valor; quem o persistia para reconciliar via `GET /dps/{id}` gravava um Id que não é de DPS. `emitDpsPronta`, `emitDpsProntaSeguro`, `emitir` e o replay (`replayPendingEvents`, com o `idDps` do pendente) usam o Id da DPS que já conhecem, em vez do campo do corpo. ([#2](https://github.com/Fm-s/open-nfse/issues/2))
 
 ## [0.12.0-rc.2] — 2026-11-27
 

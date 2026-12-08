@@ -747,14 +747,15 @@ export async function emitSeguro<L extends Layout>(
  * (E0014 — série/número já existe), não como sucesso: quem decide é o
  * `replayPendingEvents`, que reconcilia via `GET /dps/{id}` +
  * `fetchEmissionByDpsStatus`. Resposta 201 ilegível →
- * `UnreadableAuthorizedNfseError`. `idDps` (o `infDPS.Id` do pendente) é o
- * que sai no resultado; sem ele, vale o campo do corpo da SEFIN.
+ * `UnreadableAuthorizedNfseError`. `idDps` é o `infDPS.Id` do pendente
+ * (`PendingEvent.idDps`) e é o que sai no resultado, não o campo do corpo da
+ * SEFIN.
  */
 export async function replayEmission(
   httpClient: HttpClient,
   xmlSignedDps: string,
+  idDps: string,
   logger?: Logger,
-  idDps?: string,
 ): Promise<NfseEmitResult> {
   const dpsXmlGZipB64 = gzipBase64Encode(xmlSignedDps);
   const body = await httpClient.post<SefinPostBody | undefined>(
@@ -762,7 +763,7 @@ export async function replayEmission(
     { dpsXmlGZipB64 },
     { acceptedStatuses: [400] },
   );
-  return toEmitResult<Layout>(successBodyOrThrow(body), undefined, logger, idDps ? { idDps } : {});
+  return toEmitResult<Layout>(successBodyOrThrow(body), undefined, logger, { idDps });
 }
 
 interface SefinNfseGetBody {

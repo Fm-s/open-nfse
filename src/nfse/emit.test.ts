@@ -718,9 +718,19 @@ describe('emissão — NFS-e autorizada com resposta ilegível', () => {
     expect((err as UnreadableAuthorizedNfseError).idDps).toBe(minimalDps().infDPS.Id);
   });
 
-  it('replayEmission: com o Id da DPS pendente, ignora o "NFS…" do corpo da SEFIN', async () => {
+  it('emitDpsProntaSeguro: idDps do resultado é o Id da DPS enviada, não o "NFS…" do corpo da SEFIN', async () => {
     replyPost(successBody(SAMPLE_XML, `NFS${CHAVE_SAMPLE}`));
-    const result = await replayEmission(httpClient, '<DPS/>', undefined, minimalDps().infDPS.Id);
+    const r = await emitDpsProntaSeguro(httpClient, cert, minimalDps(), {
+      retryStore: createInMemoryRetryStore(),
+      retryPolicy: createDefaultRetryPolicy(),
+    });
+    if (r.status !== 'ok') throw new Error(`status inesperado: ${r.status}`);
+    expect(r.nfse.idDps).toBe(minimalDps().infDPS.Id);
+  });
+
+  it('replayEmission: o resultado carrega o Id da DPS pendente, não o "NFS…" do corpo da SEFIN', async () => {
+    replyPost(successBody(SAMPLE_XML, `NFS${CHAVE_SAMPLE}`));
+    const result = await replayEmission(httpClient, '<DPS/>', minimalDps().infDPS.Id);
     expect(result.idDps).toBe(minimalDps().infDPS.Id);
   });
 
