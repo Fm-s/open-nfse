@@ -1413,6 +1413,25 @@ describe('NfseClient — NFS-e autorizada com resposta ilegível, logger e recon
     await c.close();
   });
 
+  // A SEFIN devolve no campo `idDps` do corpo o Id da NFS-e ("NFS" + chave), não o da DPS.
+  it('replay: o resultado carrega o Id da DPS pendente, não o "NFS…" do corpo da SEFIN', async () => {
+    replyPost(201, successBody(XML_SAMPLE, `NFS${CHAVE}`));
+    const c = client({ retryStore: await storeComEmissao() });
+    const [item] = await c.replayPendingEvents();
+    if (item?.status !== 'success_emission') throw new Error('status inesperado');
+    expect(item.emission.idDps).toBe(ID_DPS);
+    await c.close();
+  });
+
+  it('replay ilegível: o erro carrega o Id da DPS pendente, não o "NFS…" do corpo da SEFIN', async () => {
+    replyPost(201, successBody(XML_ILEGIVEL, `NFS${CHAVE}`));
+    const c = client({ retryStore: await storeComEmissao() });
+    const [item] = await c.replayPendingEvents();
+    if (item?.status !== 'success_emission_unreadable') throw new Error('status inesperado');
+    expect(item.error.idDps).toBe(ID_DPS);
+    await c.close();
+  });
+
   it('replay: repassa o logger ao parser da NFS-e re-POSTada', async () => {
     replyPost(201, successBody(XML_CAMPO_ESTRANHO, ID_DPS));
     const { logger, warns } = recordingLogger();

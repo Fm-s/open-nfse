@@ -457,7 +457,9 @@ describe('emitSeguro', () => {
     expect(await counter.next({ emitenteCnpj: '00574753000100', serie: '1' })).toBe('12');
   });
 
-  function mockPostOkComXml(xml: string) {
+  const ID_DPS_ENVIADA = 'DPS211130020057475300010000001000000000000001';
+
+  function mockPostOkComXml(xml: string, idDps = ID_DPS_ENVIADA) {
     mockAgent
       .get('https://sefin.example.test')
       .intercept({ path: '/SefinNacional/nfse', method: 'POST' })
@@ -465,11 +467,45 @@ describe('emitSeguro', () => {
         tipoAmbiente: 2,
         versaoAplicativo: 'v',
         dataHoraProcessamento: '2026-04-17T12:00:00-03:00',
-        idDps: 'DPS211130020057475300010000001000000000000001',
+        idDps,
         chaveAcesso: CHAVE,
         nfseXmlGZipB64: gzipBase64Encode(xml),
       });
   }
+
+  // A SEFIN devolve no campo `idDps` do corpo o Id da NFS-e ("NFS" + chave), não o da DPS.
+  it('idDps do resultado é o Id da DPS enviada, não o "NFS…" do corpo da SEFIN', async () => {
+    mockPostOkComXml(SAMPLE_XML, `NFS${CHAVE}`);
+    const r = await emitSeguro(
+      {
+        httpClient,
+        certificate: cert,
+        dpsCounter: createInMemoryDpsCounter(),
+        retryStore: createInMemoryRetryStore(),
+        retryPolicy: createDefaultRetryPolicy(),
+        layout: 'nt004',
+      },
+      baseParams(),
+    );
+    expect(r).toMatchObject({ status: 'ok', nfse: { idDps: ID_DPS_ENVIADA } });
+  });
+
+  it('201 ilegível: o erro carrega o Id da DPS enviada, não o "NFS…" do corpo da SEFIN', async () => {
+    mockPostOkComXml(SAMPLE_XML.replace(/<nNFSe>[^<]*<\/nNFSe>/, ''), `NFS${CHAVE}`);
+    const err = await emitSeguro(
+      {
+        httpClient,
+        certificate: cert,
+        dpsCounter: createInMemoryDpsCounter(),
+        retryStore: createInMemoryRetryStore(),
+        retryPolicy: createDefaultRetryPolicy(),
+        layout: 'nt004',
+      },
+      baseParams(),
+    ).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(UnreadableAuthorizedNfseError);
+    expect(err).toMatchObject({ idDps: ID_DPS_ENVIADA });
+  });
 
   it('201 com NFS-e ilegível: lança UnreadableAuthorizedNfseError com a chave — nunca retry_pending, mesmo com isTransient permissivo', async () => {
     const ilegivel = SAMPLE_XML.replace(/<nNFSe>[^<]*<\/nNFSe>/, '');
@@ -491,7 +527,7 @@ describe('emitSeguro', () => {
     expect(err).toBeInstanceOf(UnreadableAuthorizedNfseError);
     expect(err).toMatchObject({
       chaveAcesso: CHAVE,
-      idDps: 'DPS211130020057475300010000001000000000000001',
+      idDps: ID_DPS_ENVIADA,
       xmlNfse: ilegivel,
     });
     expect(await retryStore.list()).toHaveLength(0);

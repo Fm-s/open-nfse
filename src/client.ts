@@ -707,7 +707,12 @@ export class NfseClient<L extends Layout = Layout> {
     }
     let rejection: Error;
     try {
-      const emission = await replayEmission(state.sefin, entry.xmlAssinado, this.logger);
+      const emission = await replayEmission(
+        state.sefin,
+        entry.xmlAssinado,
+        entry.idDps,
+        this.logger,
+      );
       await store.delete(entry.id);
       return { id: entry.id, status: 'success_emission', emission };
     } catch (err) {
