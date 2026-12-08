@@ -17,7 +17,7 @@ resultado.versaoAplicativo;                     // versão do app SEFIN
 resultado.dataHoraProcessamento;                // Date
 ```
 
-A chave é pré-validada antes de tocar a rede. Os XSDs oficiais divergem sobre onde fica o CNPJ alfanumérico, e a lib aceita as duas formas: `TSChaveNFSe` (letras nas posições 7–20) e a regra de formação de `TSIdNFSe` (Cód. Mun. + Amb. Ger. + Tipo de Inscrição + inscrição, letras nas posições 10–23).
+A chave é pré-validada antes de tocar a rede. Os XSDs oficiais divergem sobre onde fica o CNPJ alfanumérico, e a lib aceita as duas formas: `TSChaveNFSe` (letras nas posições 7–20) e a regra de formação de `TSIdNFSe` (Cód. Mun. + Amb. Ger. + Tipo de Inscrição + inscrição, letras nas posições 10–23). Nas duas, as posições 46–49 aceitam letras: a chave do release 3 da NT 009 leva a série da DPS e um código aleatório alfanumérico antes do DV. Vale para qualquer `layout` do cliente.
 
 ### Leiaute da nota: `nt004` ou `nt009`
 
@@ -44,7 +44,7 @@ O parser é leniente e sem perdas: um campo exclusivo do outro leiaute é ignora
 
 ### Navegando o `NFSe` parseado
 
-Toda a árvore RTC v1.01 está tipada. O trecho abaixo usa só campos presentes nos dois leiautes:
+Toda a árvore dos dois leiautes (versão 1.01 no `nt004`, 1.02 no `nt009`) está tipada. O trecho abaixo usa só campos presentes nos dois leiautes:
 
 ```typescript
 const inf = resultado.nfse.infNFSe;
@@ -83,6 +83,8 @@ if (inf.IBSCBS) {
   console.log(inf.IBSCBS.totCIBS.gIBS?.vIBSTot);   // gIBS/gCBS são opcionais no nt009
 }
 ```
+
+No `nt009` (versão 1.02), a NFS-e pode trazer `infNFSe.emitRepres` — gerado pela Sefin quando a nota foi emitida por representante legal ou procurador; o mesmo grupo aparece em `infEvento.emitRepres` nos eventos — e o grupo `infDPS.valores.trib` é opcional (trate `undefined`). `emitRepres` só existe no tipo `NfseNt009`: estreite por `nfse.layout === 'nt009'` antes de ler. Detalhes em [Leiautes](./layouts.md#versao-1-02).
 
 ::: tip Textos já decodificados
 Os campos de texto do DTO chegam decodificados, nos dois leiautes: entidades predefinidas e referências numéricas de caractere (`&#231;`/`&#xE7;` → `ç`) viram o caractere. Na 0.11 as referências numéricas chegavam literais (`'Concei&#231;&#227;o'`); se você decodificava por conta própria, remova esse passo. `xmlNfse` continua sendo o XML cru, sem tratamento.

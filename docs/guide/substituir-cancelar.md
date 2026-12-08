@@ -8,7 +8,7 @@
 Ambos usam o mesmo `RetryStore` do `emitir` — falhas transientes entram no mesmo pipeline de replay (cron de `replayPendingEvents`).
 
 ::: info Layout
-`cancelar` não depende do layout: o pedido de evento (`tiposEventos_v1.01.xsd`) é idêntico no `nt004` e no `nt009`, e a lib não faz checagem de layout nele — o `layout` do cliente só é gravado no `PendingEvent` de uma falha transiente. `substituir` **emite uma DPS**, então segue as regras de [layout](./layouts.md) da emissão: a `novaDps` precisa ser do layout do cliente (`buildDps({ layout })` com o mesmo valor do `new NfseClient({ layout })`); outra → `LayoutMismatchError` antes de qualquer I/O.
+`cancelar` segue o `layout` do cliente: o pedido de evento sai com `versao="1.01"` no `nt004` e `versao="1.02"` no `nt009`, e a chave é checada contra o `TSIdPedRegEvt` do layout (o do `nt009` aceita a chave do release 3 da NT 009, com código aleatório alfanumérico; o do `nt004`, não). Os campos do pedido são os mesmos nos dois, e o `layout` também é gravado no `PendingEvent` de uma falha transiente. `substituir` **emite uma DPS**, então segue as regras de [layout](./layouts.md) da emissão: a `novaDps` precisa ser do layout do cliente (`buildDps({ layout })` com o mesmo valor do `new NfseClient({ layout })`); outra → `LayoutMismatchError` antes de qualquer I/O.
 :::
 
 ## `cancelar` — evento 101101
@@ -26,7 +26,7 @@ const r = await cliente.cancelar({
 });
 ```
 
-Defaults do pedido: `tpAmb` do `ambiente` do cliente (`Ambiente.Producao` → `'1'`, `Ambiente.ProducaoRestrita` → `'2'`), `verAplic = 'open-nfse/<versão>'` (ex.: `open-nfse/0.12.0rc1`; override de 1 a 20 caracteres, senão `RuleViolationError` rule `TSVerAplic`) e `dhEvento = agora`. Um `tpAmb` explícito prevalece; divergir do ambiente de recebimento é rejeitado pela Sefin com E1845. A free function `cancelar` (sem cliente) mantém o default `'2'`.
+Defaults do pedido: `tpAmb` do `ambiente` do cliente (`Ambiente.Producao` → `'1'`, `Ambiente.ProducaoRestrita` → `'2'`), `verAplic = 'open-nfse/<versão>'` (ex.: `open-nfse/0.12.0rc1`; override de 1 a 20 caracteres, senão `RuleViolationError` rule `TSVerAplic`) e `dhEvento = agora`. Um `tpAmb` explícito prevalece; divergir do ambiente de recebimento é rejeitado pela Sefin com E1845. A free function `cancelar` (sem cliente) mantém o default `'2'` e recebe o `layout` como último argumento, obrigatório.
 
 O `Id` do pedido é **determinístico** — `PRE` + chave + tipoEvento — para que um reenvio não crie um segundo evento: com a NFS-e já cancelada, a Sefin rejeita o novo pedido (E0840).
 
@@ -205,7 +205,7 @@ Rodar o replay N vezes não cria nota nem evento novos:
 - **Cancelamentos** — o reenvio usa o mesmo `Id` (`PRE` + chave + tipoEvento) e não cria segundo evento. Mas a lib **não reconcilia eventos**: se o POST original foi registrado antes do timeout, o re-POST volta rejeitado (id do evento já existe — E0802 — ou NFS-e já cancelada — E0840) e o item sai como `failed_permanent`. Antes de tratar como falha, confira se a NFS-e já está cancelada (eventos via distribuição por NSU).
 
 ::: warning Virada para o `nt009`
-O replay reenvia o XML assinado como está — não converte entre layouts. Drene as **emissões** pendentes com o cliente `nt004` antes de criar o cliente `nt009` (roteiro em [Migração 0.12 §7](./migracao-0.12.md#virada-retrystore)). Cancelamentos pendentes não são afetados: o pedido de evento é o mesmo nos dois layouts.
+O replay reenvia o XML assinado como está — não converte entre layouts. Drene as pendências (**emissões e cancelamentos**) com o cliente `nt004` antes de criar o cliente `nt009` (roteiro em [Migração 0.12 §7](./migracao-0.12.md#virada-retrystore)). O pedido de cancelamento leva a `versao` do layout que o assinou, e o XSD da 1.02 só aceita `versao="1.02"`; um cancelamento pendente rejeitado no replay não é reconciliado — sai como `failed_permanent`.
 :::
 
 ## Interface `RetryStore`
@@ -237,7 +237,7 @@ Rodam **antes** de assinar ou enviar qualquer coisa (e, no `NfseClientFake`, ant
 
 **`cancelar`**
 - **`xMotivo` segue `TSMotivo`**: obrigatório, 15 a 255 caracteres, só U+0020–U+00FF (Latin-1) e sem espaço nas pontas — travessão `–`, aspas curvas, tab e quebra de linha colados de editor de texto são rejeitados localmente (`RuleViolationError`, rule `TSMotivo`) em vez de voltarem como erro de schema da Sefin. Com `cMotivo = '9'` (Outros), `xMotivo` ausente ou só de espaços → rule `e101101/xMotivo`.
-- **`chaveAcesso`** fora da forma exigida pelo `Id` do pedido (`TSIdPedRegEvt`: 50 caracteres, posição 9 = tipo de inscrição `1`|`2`, inscrição alfanumérica só com CNPJ) → `InvalidEventoPedidoIdParamError` (`field: 'chaveAcesso'`).
+- **`chaveAcesso`** fora da forma exigida pelo `Id` do pedido (`TSIdPedRegEvt` do layout do cliente) → `InvalidEventoPedidoIdParamError` (`field: 'chaveAcesso'`). No `nt004`: 50 caracteres, posição 9 = tipo de inscrição `1`|`2`, inscrição alfanumérica só com CNPJ, demais posições numéricas. No `nt009`: `[0-9]{9}[0-9A-Z]{14}[0-9]{22}[0-9A-Z]{4}[0-9]` — inscrição nas posições 10–23 e código aleatório alfanumérico nas posições 46–49 (chave do release 3 da NT 009); as chaves antigas continuam casando.
 - **`verAplic`** informado fora de 1–20 caracteres → rule `TSVerAplic`.
 
 **`substituir`** (nesta ordem)
@@ -245,7 +245,7 @@ Rodam **antes** de assinar ou enviar qualquer coisa (e, no `NfseClientFake`, ant
 2. **`subst` coerente com os parâmetros** — se a `novaDps` já traz `infDPS.subst`, `chSubstda`/`cMotivo`/`xMotivo` precisam ser idênticos a `chaveOriginal`/`cMotivo`/`xMotivo` (rule `infDPS/subst`). Sem `subst`, a lib o monta a partir dos parâmetros.
 3. **`cMotivo = '99'` exige `xMotivo`** (rule `E0078` do Anexo I).
 4. **`xMotivo` segue `TSMotivo`** quando presente (mesma regra do `cancelar`; em `subst` o campo é opcional).
-5. **Forma da chave substituída** — `chaveOriginal` no pattern `TSChaveNFSe` do XSD (`[0-9]{6}[0-9A-Z]{14}[0-9]{30}`), rule `TSChaveNFSe`.
+5. **Forma da chave substituída** — `chaveOriginal` no pattern `TSChaveNFSe` do XSD do layout da `novaDps`, rule `TSChaveNFSe`: `[0-9]{6}[0-9A-Z]{14}[0-9]{30}` no `nt004`; `[0-9]{9}[0-9A-Z]{14}[0-9]{22}[0-9A-Z]{4}[0-9]` no `nt009` (aceita a chave do release 3 da NT 009; o `nt004` a rejeita quando o código aleatório tem letra).
 6. **`infDPS.Id` válido** (`TSIdDPS`) → senão `InvalidDpsIdError`.
 7. **A chave substituída é do mesmo emitente** (rule `E0042` do Anexo I): Cód.Mun., Tipo de Inscrição e Inscrição de `chaveOriginal` devem ser iguais aos do `infDPS.Id` da nova DPS. O DV da chave (a outra metade da E0042) fica com a Sefin.
 

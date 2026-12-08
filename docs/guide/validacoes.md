@@ -39,11 +39,11 @@ try {
 }
 ```
 
-O conjunto de regras depende do layout (Anexo I `20260209` no `nt004`, `20261124` no `nt009`):
+O conjunto de regras depende do layout (Anexo I `20260209` no `nt004`, `20261208` no `nt009`):
 
 - **Nos dois layouts:** regime do Simples (E0162, E0166), `aliqIss` acima de 5% (E0595), `aliqIss` com MEI ou com `tribISSQN` 2/3/4 (E0600, E0602), retenção com `tribISSQN` 2/3/4 (E0580), `vReceb` (E0424), total de tributos por regime (E0710, E0712, E0713), `cTribMun` `'000'` (E0315) e 20.01.01 em águas marítimas (E1402).
 - **Muda por layout:** E0532 (`tribISSQN: '4'` obrigatório) vale só para o 99.01.01 no `nt004` e para todo 99.XX.XX no `nt009`.
-- **Só no `nt009`:** E0313 (MEI sem `cTribMun`), as regras do `ajusteBC` e do `ibsCbs` e, numa DPS montada à mão, E0031/E0034 (`cMotivoEmisTI`, `chNFSeRej`). Lista completa em [Leiautes](./layouts.md#inputs-de-alto-nivel-do-nt009).
+- **Só no `nt009`:** E0313 (MEI sem `cTribMun`), as regras do `ajusteBC` e do `ibsCbs` e, numa DPS montada à mão, E0031/E0034 (`cMotivoEmisTI`, `chNFSeRej`). Lista completa em [Leiautes](./layouts.md#inputs-de-alto-nivel-do-nt009). As regras do grupo de condomínio (E0975–E0987, E0438, E0456, E0457, E0927) não são checadas: o grupo não tem input de alto nível e fica com a SEFIN.
 
 Nem todo `err.rule` é um código E: os guards de formato usam o nome do tipo do XSD ou do campo — `'aliqIss'` (valor que parece fração, ex. `0.025` em vez de `2.5`), `'TSVerAplic'`, `'TSDec'` (decimal negativo/não finito), e nos eventos `'TSMotivo'`, `'e101101/xMotivo'`, `'TSChaveNFSe'`, `'infDPS/subst'` (além de E0078 e E0042 em `substituir` — ver [Substituir e cancelar](./substituir-cancelar.md)).
 
@@ -71,22 +71,22 @@ try {
 
 ### O que é validado em `emitir`
 
-O `buildDps` já confere os documentos dos inputs (emitente, tomador e, no `nt009`, os fornecedores do `ajusteBC` e o destinatário do `ibsCbs`). Depois, `collectIdentifiersFromDps` extrai todos os identificadores CNPJ/CPF da DPS montada e valida cada um — o mesmo passo roda em `emitirDpsPronta`, `emitirEmLote` e `substituir`. Os caminhos variam por layout:
+O `buildDps` já confere os documentos dos inputs (emitente, tomador e, no `nt009`, os fornecedores do `ajusteBC` e o `destinatario`). Depois, `collectIdentifiersFromDps` extrai todos os identificadores CNPJ/CPF da DPS montada e valida cada um — o mesmo passo roda em `emitirDpsPronta`, `emitirEmLote` e `substituir`. Os caminhos variam por layout:
 
-- **Nos dois:** `prest`, `toma`, `interm`, `IBSCBS.dest`.
-- **`nt004`:** `fornec` dos documentos de `valores.vDedRed` e de `IBSCBS.valores.gReeRepRes`.
-- **`nt009`:** `fornec` dos documentos de `valores.vAjusteBC`.
+- **Nos dois:** `prest`, `toma`, `interm`.
+- **`nt004`:** `IBSCBS.dest` e `fornec` dos documentos de `valores.vDedRed` e de `IBSCBS.valores.gReeRepRes`.
+- **`nt009`:** `dest` (na raiz de `infDPS`) e `fornec` dos documentos de `valores.vAjusteBC`.
 
 NIF e cNaoNIF são ignorados — não têm DV brasileiro. `skipCpfCnpjValidation` desliga as duas etapas.
 
 ## XSD do layout
 
-`validateDpsXml()` valida o XML da DPS contra o bundle XSD do `layout` informado, usando libxml2 (via WASM). Os dois layouts serializam `versao="1.01"`, mas os bundles são diferentes:
+`validateDpsXml()` valida o XML da DPS contra o bundle XSD do `layout` informado, usando libxml2 (via WASM). Cada layout tem o seu bundle e a sua `versao` (`1.01` no `nt004`, `1.02` no `nt009`):
 
 | `layout` | Bundle                                   | Diretório no repo     |
 |----------|------------------------------------------|-----------------------|
 | `nt004`  | RTC v1.01 `20260727` (produção)           | `schemas/1.01/`       |
-| `nt009`  | NT 009 release 2, `esquemas-xsd-producao-restrita-20261124` | `schemas/1.01-nt009/` |
+| `nt009`  | NT 009 releases 1 a 3 (versão 1.02), `esquemas-xsd-producao-restrita-20261208` | `schemas/1.02-nt009/` |
 
 Pega erros estruturais que o SEFIN rejeitaria com round-trip:
 
@@ -95,7 +95,7 @@ Pega erros estruturais que o SEFIN rejeitaria com round-trip:
 - Valor fora do enum (ex: `tribISSQN` não definido)
 - Ordem de elementos errada
 
-`layout` é obrigatório — sem ele (ou com valor desconhecido) a chamada lança `InvalidLayoutError`. Valide sempre contra o layout da própria DPS: um XML `nt004` validado com `layout: 'nt009'` falha (falta `infDPS/finNFSe`, obrigatório no `nt009`). Em `emitir`, a lib usa o layout da DPS.
+`layout` é obrigatório — sem ele (ou com valor desconhecido) a chamada lança `InvalidLayoutError`. Valide sempre contra o layout da própria DPS: um XML `nt004` validado com `layout: 'nt009'` falha (`versao="1.01"` fora do `TVerNFSe` da 1.02 e falta de `infDPS/finNFSe`, obrigatório no `nt009`). Em `emitir`, a lib usa o layout da DPS.
 
 ### Uso standalone
 
@@ -126,7 +126,7 @@ if (!r.valid) {
 A primeira chamada ao validador carrega o runtime libxml2 (~1MB). Chamadas subsequentes reusam. Em emissão em lote, o custo é amortizado instantaneamente.
 
 ::: tip Bundle dos XSDs
-Os XSDs dos dois bundles (10 por layout) estão inlineados em `src/nfse/_rtc-schemas.generated.ts` (`RTC_SCHEMAS`, por layout), regenerado via `scripts/generate-schemas.mjs` a partir de `schemas/1.01/` e `schemas/1.01-nt009/`. Quando sai um bundle novo, rode o script e commit — sem runtime file I/O.
+Os XSDs dos dois bundles (10 por layout) estão inlineados em `src/nfse/_rtc-schemas.generated.ts` (`RTC_SCHEMAS`, por layout), regenerado via `scripts/generate-schemas.mjs` a partir de `schemas/1.01/` e `schemas/1.02-nt009/`. Quando sai um bundle novo, rode o script e commit — sem runtime file I/O.
 :::
 
 ## CEP (ViaCEP)
@@ -193,9 +193,8 @@ const cliente = new NfseClient({ layout: 'nt004', ..., cepValidator: brasilApi})
 - `prest.end` (prestador)
 - `toma.end`, `interm.end`
 - `serv.obra.end`, `serv.atvEvento.end`
-- `IBSCBS.dest.end`
-- **`nt004`:** `IBSCBS.imovel.end` e `valores.vDedRed.documentos.docDedRed[].fornec.end`
-- **`nt009`:** `IBSCBS.imovel.gUnidImob[].end` e `valores.vAjusteBC.documentos.docAjusteBC[].fornec.end`
+- **`nt004`:** `IBSCBS.dest.end`, `IBSCBS.imovel.end` e `valores.vDedRed.documentos.docDedRed[].fornec.end`
+- **`nt009`:** `dest.end` (na raiz de `infDPS`), `IBSCBS.imovel.gUnidImob[].end` e `valores.vAjusteBC.documentos.docAjusteBC[].fornec.end`
 
 Exterior (`endExt`) é **ignorado** — não tem CEP brasileiro.
 

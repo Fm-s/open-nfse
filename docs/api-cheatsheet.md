@@ -74,7 +74,7 @@ Após `close()`, qualquer método lança `ClientClosedError`.
 |--------------------|-----------------------------------|---------------------------------|----------------------------------------|
 | `layout`           | `L extends Layout` (`'nt004' \| 'nt009'`) | — (sem default)          | sempre                                 |
 | `ambiente`         | `Ambiente`                        | —                               | sempre                                 |
-| `endpoints`        | `Partial<AmbienteEndpoints>?`     | os do ambiente + layout         | sobrescrever URL (não muda o XML)      |
+| `endpoints`        | `Partial<AmbienteEndpoints>?`     | os do ambiente + layout         | sobrescrever URL, campo a campo — `nt009` em Produção: `sefin`/`adn` da versão 1.02, ainda não publicadas ([Ambientes](./guide/ambientes.md#endpoints-1-02)) |
 | `certificado`      | `CertificateInput`                | —                               | sempre                                 |
 | `emitente`         | `EmitenteConfig?`                 | —                               | (reservado)                            |
 | `timeoutMs`        | `number?`                         | `60_000`                        | —                                      |
@@ -94,11 +94,11 @@ Reexportados do pacote raiz. As funções que recebem `httpClient` (`consultarDa
 |----------------------------|-------------------------------------------------------------------------------------|----------------------------------------------------------|
 | `buildDps`                 | `(params: BuildDpsParamsNt004) → DpsNt004` · `(params: BuildDpsParamsNt009) → DpsNt009` | Monta DPS de ~10 campos; `layout` obrigatório; `totTrib` por regime (MEI `indTotTrib` / ME-EPP `pTotTribSN` / Não Optante `vTotTrib`·`pTotTrib`); valida DV CPF/CNPJ; no `nt009` aceita `destinatario`/`ajusteBC`/`ibsCbs` com as regras do Anexo I (`RuleViolationError`) |
 | `buildDpsId`               | `(params: BuildDpsIdParams) → string`                                               | Gera os 45 chars do `infDPS.Id`                          |
-| `buildDpsXml`              | `(dps: DPS, options?: BuildDpsXmlOptions) → string`                                 | Serializa DPS em XML (sem assinar); `versao="1.01"` nos dois layouts |
+| `buildDpsXml`              | `(dps: DPS, options?: BuildDpsXmlOptions) → string`                                 | Serializa DPS em XML (sem assinar); a `versao` é a do DTO — `1.01` no `nt004`, `1.02` no `nt009` (`buildDps` preenche) |
 | `signDpsXml`               | `(xml: string, cert: A1Certificate) → string`                                       | XMLDSig (RSA-SHA256 + exc-c14n + enveloped)              |
 | `parseNfseXml`             | `(xml: string, options?: ParseNfseXmlOptions /* { logger? } */) → NFSe`             | XML → DTO tipado; detecta o layout por `infDPS/finNFSe`; campo do outro layout → `warn` `nfse.parse.unexpected_field` |
 | `parseEventoXml`           | `(xml: string) → EventoProcessado`                                                  | XML de evento → DTO tipado                                |
-| `validateDpsXml`           | `(xml: string, options: ValidateDpsXmlOptions /* { layout, throwOnInvalid? } */) → void \| ValidateDpsXmlResult` | XSD RTC v1.01 do layout via libxml2 WASM; `throwOnInvalid: false` devolve as violações |
+| `validateDpsXml`           | `(xml: string, options: ValidateDpsXmlOptions /* { layout, throwOnInvalid? } */) → void \| ValidateDpsXmlResult` | XSD do layout (v1.01 no `nt004`, v1.02 no `nt009`) via libxml2 WASM; `throwOnInvalid: false` devolve as violações |
 | `validatePedRegEventoXml` / `validateEventoXml` | `(xml: string, options: ValidateDpsXmlOptions) → void \| ValidateDpsXmlResult` | Mesmo, para pedido de evento / evento                    |
 | `validateCnpj`             | `(cnpj: string) → void`                                                             | Formato + DV (aceita CNPJ alfanumérico); lança `InvalidCnpjError` |
 | `validateCpf`              | `(cpf: string) → void`                                                              | Formato + DV; lança `InvalidCpfError`                    |
@@ -108,12 +108,12 @@ Reexportados do pacote raiz. As funções que recebem `httpClient` (`consultarDa
 | `createInMemoryParametrosCache` | `() → ParametrosCache`                                                         | Cache em memória (default do client)                     |
 | `gerarDanfse`              | `(nfse: NFSe, options?: GerarDanfseOptions) → Buffer`                               | PDF local (pdfkit + QR code)                             |
 | `consultarDanfse`          | `(httpClient: HttpClient, chaveAcesso: string) → Buffer`                            | GET /danfse/{chave} raw (uso interno do cliente; endpoint suspenso pela NT 008/2026) |
-| `buildCancelamentoXml`     | `(params: BuildCancelamentoXmlParams, options?) → string`                           | XML do pedRegEvento 101101                               |
-| `buildSubstituicaoXml`     | `(params: BuildSubstituicaoXmlParams, options?) → string`                           | **Deprecated**: XML do pedRegEvento 105102, só para inspeção/testes de XSD — o 105102 é gerado pelo Sistema Nacional; use `substituir` |
-| `buildEventoPedidoId`      | `(params: BuildEventoPedidoIdParams) → string`                                      | `infPedReg.Id` canônico                                  |
+| `buildCancelamentoXml`     | `(params: BuildCancelamentoXmlParams, options: BuildEventoXmlOptions /* { layout, includeXmlDeclaration? } */) → string` | XML do pedRegEvento 101101; `layout` obrigatório — define a `versao` (`1.01`/`1.02`) e o pattern da chave no `Id` |
+| `buildSubstituicaoXml`     | `(params: BuildSubstituicaoXmlParams, options: BuildEventoXmlOptions) → string`     | **Deprecated**: XML do pedRegEvento 105102, só para inspeção/testes de XSD — o 105102 é gerado pelo Sistema Nacional; use `substituir` |
+| `buildEventoPedidoId`      | `(params: BuildEventoPedidoIdParams /* { layout, chaveAcesso, tipoEvento } */) → string` | `infPedReg.Id` canônico; a chave é checada contra o `TSIdPedRegEvt` do `layout` (obrigatório) |
 | `signPedRegEventoXml`      | `(xml: string, cert: A1Certificate) → string`                                       | XMLDSig para eventos                                     |
 | `postEvento`               | `(httpClient, cert, chave, xml, options?: { xmlJaAssinado? }) → EventoResult & { xmlAssinado }` | POST /nfse/{chave}/eventos raw                |
-| `cancelar`                 | `(httpClient, cert, retryPolicy: RetryPolicy, params: CancelarParams, layout?) → CancelarResult`     | Impl pura; use `cliente.cancelar` em app code (passe `createDefaultRetryPolicy()`) |
+| `cancelar`                 | `(httpClient, cert, retryPolicy: RetryPolicy, params: CancelarParams, layout: Layout) → CancelarResult` | Impl pura (`layout` obrigatório); use `cliente.cancelar` em app code (passe `createDefaultRetryPolicy()`) |
 | `substituir`               | `(httpClient, cert, retryPolicy: RetryPolicy, params: SubstituirParams<L>, layout?: L, logger?) → SubstituirResult<L>` | Impl pura; use `cliente.substituir` em app code (passe `createDefaultRetryPolicy()`) |
 | `fetchDpsStatus` / `existsDpsStatus` | `(httpClient, idDps: string) → DpsStatusResult` / `boolean`               | Impl pura dos métodos homônimos do cliente               |
 | `fetchAliquota`, `fetchHistoricoAliquotas`, `fetchBeneficio`, `fetchConvenio`, `fetchRegimesEspeciais`, `fetchRetencoes` | `(httpClient, …args, cache?, options?) → Consulta*Result` | Impl pura dos `consultar*` do cliente |
@@ -206,6 +206,7 @@ Exportados da raiz. Usados como tipos nos DTOs e como valor quando se monta para
 | `TipoEventoNfse`                  | `Cancelamento='101101'`, `CancelamentoPorSubstituicao='105102'`, ...                                 |
 | `FinalidadeNFSe`                  | `Regular='0'` — `finNFSe` (`nt004`: dentro de `IBSCBS`; `nt009`: filho direto de `infDPS`)            |
 | `TipoAjusteBCNt009`, `TipoAjusteBCLocImoveisNt009` | tipos de ajuste da BC (`nt009`)                                                      |
+| `IndicadorRepresentacaoNt009`     | `RepresentanteLegal='1'`, `CnpjRaiz='2'`, `Procurador='3'` — `emitRepres/indRepresentacao` (`nt009`, só leitura) |
 | `TipoDedRedNt004`, `TipoReembolsoRepasseNt004` | tipos de dedução/redução e reembolso/repasse (`nt004`)                                   |
 | `StatusDistribuicao`              | `DocumentosEncontrados`, `NenhumDocumento`, `Rejeicao`                                                |
 | `TipoDocumento`, `TipoEvento`     | enums de distribuição NSU                                                                             |
@@ -232,10 +233,10 @@ Todos herdam de `OpenNfseError` — a maioria via os grupos `HttpError` (→ `Ht
 | `InvalidLayoutError`              | `layout` desconhecido (chamador JS); carrega `received`                      |
 | `LayoutMismatchError`             | Params/DPS de outro layout que o do cliente; `expected`, `received`          |
 | `RuleViolationError`              | Regra de negócio checada offline; `rule` traz o código (ex.: `E0322`)        |
-| `InvalidChaveAcessoError`         | Chave de acesso fora do formato (50 chars; aceita CNPJ alfanumérico)         |
+| `InvalidChaveAcessoError`         | Chave de acesso fora do formato (50 chars; aceita CNPJ alfanumérico e a chave do release 3 da NT 009) |
 | `InvalidDpsIdError`               | `idDps` fora do formato do `infDPS.Id`                                       |
 | `InvalidXmlError`                 | XML estruturalmente inválido                                                 |
-| `XsdValidationError`              | XSD RTC v1.01 do layout violado; carrega `violations[]`                      |
+| `XsdValidationError`              | XSD do layout violado; carrega `violations[]`                                |
 | `InvalidCepError`                 | `reason`: `'format'` / `'not_found'` (CEP inexistente) / `'api_unavailable'` |
 | `InvalidCnpjError` / `InvalidCpfError` | DV incorreto ou formato                                                |
 | `InvalidDpsIdParamError`          | Params de `buildDpsId` fora do formato                                       |
@@ -249,7 +250,7 @@ Todos herdam de `OpenNfseError` — a maioria via os grupos `HttpError` (→ `Ht
 
 ## Types principais
 
-Todos os DTOs de domínio (RTC v1.01) em `src/nfse/domain.ts` são reexportados. Tipos que mudam entre os layouts — ou que só existem num deles — levam o sufixo `Nt004`/`Nt009`, sem alias sem sufixo.
+Todos os DTOs de domínio (`src/nfse/domain.ts`; versão 1.01 no `nt004`, 1.02 no `nt009`) são reexportados. Tipos que mudam entre os layouts — ou que só existem num deles — levam o sufixo `Nt004`/`Nt009`, sem alias sem sufixo.
 
 | Tipo                         | Variantes / forma                                                                                  |
 |------------------------------|----------------------------------------------------------------------------------------------------|
@@ -258,6 +259,7 @@ Todos os DTOs de domínio (RTC v1.01) em `src/nfse/domain.ts` são reexportados.
 | `DpsFor<L>` / `NfseFor<L>`    | o membro da união para o layout `L`                                                                |
 | `BuildDpsParams`              | `BuildDpsParamsNt004 \| BuildDpsParamsNt009` (`BuildDpsParamsFor<L>`); inputs `nt009`: `AjusteBCInputNt009`, `IbsCbsInputNt009`, `ClassificacaoIbsCbsInputNt009`, `DestinatarioInputNt009`, `ImovelInputNt009`, `UnidadeImobiliariaInputNt009`, `BemMovelInputNt009`, `DocumentoAjusteBCInputNt009` |
 | `EmitirParams<L>`             | `BuildDpsParamsFor<L>` sem `layout` (vem do cliente), `nDPS` opcional + `EmitOptions`              |
+| `EmitRepresNt009`             | `{ indRepresentacao: IndicadorRepresentacaoNt009, identificador: { CNPJ } \| { CPF } }` — `InfNFSeNt009.emitRepres?` e `InfEvento.emitRepres?`; gerado pela Sefin na emissão por representação |
 | `NfseQueryResult`             | `{ chaveAcesso, xmlNfse, nfse: NFSe, tipoAmbiente, versaoAplicativo, dataHoraProcessamento }`      |
 | `NsuQueryResult`              | `{ status, documentos[], alertas[], erros[], ultimoNsu, ... }`                                      |
 | `NfseEmitResult<L>`           | `{ chaveAcesso, idDps, xmlNfse, nfse: NfseFor<L>, alertas[], ... }`                                 |

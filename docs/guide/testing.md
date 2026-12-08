@@ -98,8 +98,8 @@ Como no cliente real, as validações offline rodam **antes** da falha programad
 
 - `emitir`: layout dos params (`LayoutMismatchError`) e todos os guards do `buildDps` — regras do Anexo I do layout (`RuleViolationError` com `err.rule`, ex.: as de `ajusteBC`/`ibsCbs` no `nt009`) e DV de CPF/CNPJ (ver [Validações](./validacoes.md#regras-do-anexo-i)).
 - `emitirDpsPronta` / `emitirEmLote` / `substituir`: DPS de outro layout ou com campo do outro layout (`LayoutMismatchError`; `emitirEmLote` checa o lote inteiro antes), E0031/E0034 numa DPS `nt009` e DV de CPF/CNPJ (respeitando `skipCpfCnpjValidation`).
-- `cancelar`: `xMotivo` obrigatório com `cMotivo` 9 e dentro de `TSMotivo`, chave/`verAplic` do pedido.
-- `substituir`: E0078, `TSMotivo`, `TSChaveNFSe`, E0042, `infDPS.subst` divergente dos params e `InvalidDpsIdError`.
+- `cancelar`: `xMotivo` obrigatório com `cMotivo` 9 e dentro de `TSMotivo`, chave (contra o `TSIdPedRegEvt` do layout do fake) e `verAplic` do pedido.
+- `substituir`: E0078, `TSMotivo`, `TSChaveNFSe` (do layout da DPS), E0042, `infDPS.subst` divergente dos params e `InvalidDpsIdError`.
 
 O `dryRun` também não consome a falha.
 
@@ -186,11 +186,11 @@ describe('PedidoService', () => {
 
 ## A NFS-e sintetizada
 
-`emitir`/`emitirDpsPronta`/`substituir` devolvem uma NFS-e montada por `synthNfse(dps, chaveAcesso, ambiente)` (também exportado em `open-nfse/testing`) a partir da DPS. Ela preserva o layout da DPS (`nfse.layout`), e nos resultados o tipo vem estreitado pelo layout do fake (`NfseClientFake<'nt009'>` → `NfseNt009`).
+`emitir`/`emitirDpsPronta`/`substituir` devolvem uma NFS-e montada por `synthNfse(dps, chaveAcesso, ambiente)` (também exportado em `open-nfse/testing`) a partir da DPS. Ela preserva o layout da DPS (`nfse.layout`) e leva a `versao` dele (`1.01` no `nt004`, `1.02` no `nt009`, como o evento sintetizado por `cancelar`), e nos resultados o tipo vem estreitado pelo layout do fake (`NfseClientFake<'nt009'>` → `NfseNt009`).
 
-A chave vem de `synthChaveAcesso(sequential, cnpj, idDps?)` (também exportado). Com `idDps`, segue a regra de formação de `TSIdNFSe`: Cód.Mun., Tipo de Inscrição e Inscrição copiados do `infDPS.Id` + Amb.Ger. `2` + nNFSe (13) + AAMM + Cód.Num. (9) + DV **fictício** (o algoritmo do DV não está nas fontes oficiais) — por isso uma nota do fake passa na correspondência da E0042 ao ser substituída. Sem `idDps`, gera o formato legado das versões anteriores.
+A chave vem de `synthChaveAcesso(sequential, cnpj, idDps?, layout?)` (também exportado). Com `idDps`, segue a regra de formação de `TSIdNFSe`: Cód.Mun., Tipo de Inscrição e Inscrição copiados do `infDPS.Id` + Amb.Ger. `2` + nNFSe (13) + AAMM + o sufixo do layout + DV **fictício** (o fake não calcula o módulo 11). No `nt004` o sufixo é o Cód.Num. de 9 dígitos; no `nt009` é o do release 3 da NT 009 — série da DPS (5) + código de 4 posições que **sempre traz uma letra** —, para que um código que presuma chave só numérica falhe já contra o fake. Como a inscrição vem do Id da DPS, uma nota do fake passa na correspondência da E0042 ao ser substituída. Sem `idDps`, gera o formato legado das versões anteriores.
 
-O grupo `infNFSe.valores` segue as fórmulas do Anexo I: `vCalcDR` (`nt004`) / `vCalcAjusteBCISSQN` (`nt009`) a partir do ajuste da BC informado, `vBC`, `vISSQN = vBC × pAliq`, `vTotalRet` e `vLiq` (ISSQN, PIS e COFINS só são subtraídos quando retidos). Em `substituir`, a DPS embutida carrega `infDPS.subst` com a chave original. No `nt009`, DPS com `IBSCBS` gera `infNFSe.IBSCBS.totCIBS.vTotNF = vLiq` (regra de 2026).
+O grupo `infNFSe.valores` segue as fórmulas do Anexo I: `vCalcDR` (`nt004`) / `vCalcAjusteBCISSQN` (`nt009`) a partir do ajuste da BC informado, `vBC`, `vISSQN = vBC × pAliq`, `vTotalRet` e `vLiq` (ISSQN, PIS e COFINS só são subtraídos quando retidos). Uma DPS `nt009` sem `valores.trib` (opcional na versão 1.02) sai sem ISSQN nem retenções. Em `substituir`, a DPS embutida carrega `infDPS.subst` com a chave original. No `nt009`, DPS com `IBSCBS` gera `infNFSe.IBSCBS.totCIBS.vTotNF = vLiq` (regra de 2026).
 
 O fake não conhece parâmetros municipais nem alíquotas de IBS/CBS: usa a alíquota de ISSQN informada na DPS (`aliqIss`), não sintetiza `tpBM`, `cLocIncid` nem os valores de IBS/CBS (`gIBS`, `gCBS`), e não soma IBS/CBS a `vTotNF` (regra a partir de 2027). Não use o fake para validar cálculos que dependem desses parâmetros.
 

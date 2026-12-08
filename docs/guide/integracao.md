@@ -29,13 +29,13 @@ O leiaute da NFS-e aceita **CNPJ alfanumérico** (IN RFB nº 2.229/2024: 12 posi
     ADD CONSTRAINT dps_counters_cnpj_check CHECK (cnpj ~ '^[A-Z0-9]{12}\d{2}$');
   ALTER TABLE nfse_autorizadas  DROP CONSTRAINT nfse_autorizadas_chave_acesso_check,
     ADD CONSTRAINT nfse_autorizadas_chave_acesso_check
-    CHECK (chave_acesso ~ '^([0-9]{6}[0-9A-Z]{14}[0-9]{30}|[0-9]{9}[0-9A-Z]{14}[0-9]{27})$');
+    CHECK (chave_acesso ~ '^([0-9]{6}[0-9A-Z]{14}[0-9]{25}|[0-9]{9}[0-9A-Z]{14}[0-9]{22})[0-9A-Z]{4}[0-9]$');
   -- idem para emitentes.cnpj, nsu_cursors.cnpj e demais CHECKs numéricos
   ```
 
   (nomes das constraints: confira com `\d nome_da_tabela` no psql — os default do Postgres seguem esse formato).
 
-  A chave aceita **as duas formas** que os XSDs oficiais trazem: `TSChaveNFSe` põe as letras nas posições 7–20, mas a regra de formação da chave (`TSIdNFSe`: município(7) + ambiente gerador(1) + tipo de inscrição(1) + inscrição(14) + …) as põe nas posições 10–23. Um CHECK só com a primeira forma recusa chaves reais de CNPJ alfanumérico — é o mesmo par de patterns que a lib usa nas leituras.
+  A chave aceita **as duas formas** que os XSDs oficiais trazem: `TSChaveNFSe` põe as letras nas posições 7–20, mas a regra de formação da chave (`TSIdNFSe`: município(7) + ambiente gerador(1) + tipo de inscrição(1) + inscrição(14) + …) as põe nas posições 10–23. Um CHECK só com a primeira forma recusa chaves reais de CNPJ alfanumérico. As posições 46–49 aceitam letras: a partir do release 3 da NT 009 (versão 1.02), a chave leva a série da DPS (41–45) e um código aleatório **alfanumérico** (46–49) antes do DV — um CHECK que exija só dígitos ali (como o das versões anteriores deste guia, `…[0-9]{30}`/`…[0-9]{27}`) recusa as NFS-e novas e precisa ser trocado pelo de cima. É o mesmo pattern que a lib usa nas leituras.
 - Colunas **numéricas** (`BIGINT`/`NUMERIC`/`DECIMAL`) para CNPJ, chave de acesso ou `id_dps`: **precisam virar texto** (`CHAR(14)`/`CHAR(50)`/`CHAR(45)`). Tipo numérico não comporta letras e já corrompia zeros à esquerda (`00574753000100` → `574753000100`). Migre com `ALTER TABLE ... ALTER COLUMN cnpj TYPE CHAR(14) USING lpad(cnpj::text, 14, '0')` — o `lpad` restaura os zeros perdidos — e refaça índices/FKs que apontavam para a coluna.
 - O mesmo vale para **código da aplicação**: qualquer `parseInt`/`Number()` sobre CNPJ, chave ou `id_dps` quebra com letras. Esses identificadores sempre foram `string` na API da lib — mantenha-os como texto de ponta a ponta.
 :::
@@ -86,7 +86,7 @@ const pgDpsCounter: DpsCounter = {
 | `cancelamento_por_substituicao` | **legado** (≤ v0.8.x) — o `substituir()` atual não gera mais; mantido para replay de dados antigos |
 | `rollback_cancelamento`         | **legado** (≤ v0.8.x) — idem                                                             |
 
-Desde a 0.12 as entradas gravadas pelo `NfseClient` carregam `layout` (`'nt004'` | `'nt009'`, o layout do cliente que as gerou); entradas gravadas na 0.11 ou antes não têm o campo (nem as da função livre `cancelar` chamada sem `layout`). O replay re-POSTa o XML assinado **como está** — não converte entre layouts — e usa o `layout` só para avisar (`warn` `nfse.replay.layout_divergente`) quando uma **emissão** é reenviada por um cliente de outro layout. Persista a coluna para não perder esse aviso na [virada para o `nt009`](#virada-layout).
+Desde a 0.12 as entradas gravadas pelo `NfseClient` carregam `layout` (`'nt004'` | `'nt009'`, o layout do cliente que as gerou); entradas gravadas na 0.11 ou antes não têm o campo. O replay re-POSTa o XML assinado **como está** — não converte entre layouts — e usa o `layout` só para avisar (`warn` `nfse.replay.layout_divergente`) quando uma **emissão** é reenviada por um cliente de outro layout (para cancelamentos não há aviso). Persista a coluna para não perder esse aviso na [virada para o `nt009`](#virada-layout).
 
 ```sql
 CREATE TABLE nfse_pending_events (
@@ -193,7 +193,7 @@ Documento fiscal oficial assinado pela Sefin. **Retenção mínima 5 anos** (CTN
 ```sql
 CREATE TABLE nfse_autorizadas (
   chave_acesso          CHAR(50) PRIMARY KEY
-                          CHECK (chave_acesso ~ '^([0-9]{6}[0-9A-Z]{14}[0-9]{30}|[0-9]{9}[0-9A-Z]{14}[0-9]{27})$'),
+                          CHECK (chave_acesso ~ '^([0-9]{6}[0-9A-Z]{14}[0-9]{25}|[0-9]{9}[0-9A-Z]{14}[0-9]{22})[0-9A-Z]{4}[0-9]$'),
   emitente_cnpj         CHAR(14) NOT NULL CHECK (emitente_cnpj ~ '^[A-Z0-9]{12}\d{2}$'),
   id_dps                CHAR(45) NOT NULL UNIQUE,
   nnfse                 VARCHAR(30) NOT NULL,     -- nº da NFS-e (sequencial por emitente, gerado pela Sefin Nacional)
@@ -209,6 +209,14 @@ CREATE TABLE nfse_autorizadas (
 CREATE INDEX ix_nfse_emitente_dhproc ON nfse_autorizadas (emitente_cnpj, dh_proc DESC);
 CREATE INDEX ix_nfse_tomador         ON nfse_autorizadas (tomador_identificador);
 ```
+
+> **Tabela criada com uma versão anterior deste guia:** o CHECK antigo de `chave_acesso` exigia só dígitos nas posições 46–49 e recusa a chave do release 3 da NT 009 (código aleatório alfanumérico). Troque a constraint:
+>
+> ```sql
+> ALTER TABLE nfse_autorizadas  DROP CONSTRAINT nfse_autorizadas_chave_acesso_check,
+>   ADD CONSTRAINT nfse_autorizadas_chave_acesso_check
+>   CHECK (chave_acesso ~ '^([0-9]{6}[0-9A-Z]{14}[0-9]{25}|[0-9]{9}[0-9A-Z]{14}[0-9]{22})[0-9A-Z]{4}[0-9]$');
+> ```
 
 **Nota autorizada que a lib não conseguiu ler** (`UnreadableAuthorizedNfseError` no `emitir`/`emitirDpsPronta`/`substituir`, item `success_unreadable` no `emitirEmLote`, `success_emission_unreadable` no replay). É raro, mas a nota **existe**: o erro carrega `chaveAcesso` e `idDps`, e `xmlNfse` quando o XML pôde ser decodificado — fica `undefined` quando a resposta não trouxe um XML decodificável ou quando o replay achou a nota pelo `GET /dps/{id}` mas não conseguiu baixá-la. As colunas que vêm do parse (`nnfse`, `valor_liquido`, …) não estão disponíveis, então não force a linha em `nfse_autorizadas`: grave numa fila à parte e complete depois com `fetchByChave(chave)` (depois de atualizar a lib, se o problema era o parser). O que importa é **não reemitir**.
 
@@ -405,10 +413,11 @@ O `id` de uma emissão é `emission:<idDps>` (de um evento, `<chave>:<tipoEvento
 | NFS-e achada, mas de **outra** DPS com o mesmo `infDPS.Id` (série/nDPS reaproveitados) | `failed_permanent` + `warn` `nfse.replay.reconcile_mismatch` | removida — reemitir com novo `nDPS` é seguro |
 | NFS-e achada (e é desta DPS), mas o XML baixado é ilegível ou o `GET /nfse/{chave}` falha de forma permanente | `success_emission_unreadable` (com a chave; sem `xmlNfse` quando o download falhou) | removida — não reemitir |
 | **404** | `failed_permanent` (nenhuma nota saiu dessa DPS) | removida — reemitir com novo `nDPS` é seguro |
+| **404**, mas a entrada é de **outro layout** que o do cliente e os layouts não compartilham a Sefin (Produção, ou cliente com `endpoints.sefin` sobrescrito) | `still_pending` + `warn` `nfse.replay.reconcile_outro_layout` | mantida — o 404 veio de outra Sefin e não prova nada; drene com um cliente do layout da entrada |
 | Falha transiente ou corpo malformado (ou falha transiente no `GET /nfse/{chave}` que vem em seguida) | `still_pending` (`warn` `nfse.replay.reconcile_pending` quando a falha é do `GET /dps`) | mantida |
 | 401 / 403 / 400 | `still_pending` + `warn` `nfse.replay.reconcile_failed` | mantida — investigue (permissão do certificado, proxy); volta a cada varredura |
 
-**Só o 404 apaga uma emissão como falha**: a lib nunca descarta uma emissão sem saber se a nota existe — um `failed_permanent` errado levaria a reemitir e duplicar a nota. Uma resposta `201` do re-POST que o parser não consegue ler também vira `success_emission_unreadable`. Eventos pendentes não passam por essa reconciliação: rejeição permanente do re-POST de evento → `failed_permanent`.
+**Só o 404 da Sefin que recebeu a DPS apaga uma emissão como falha**: a lib nunca descarta uma emissão sem saber se a nota existe — um `failed_permanent` errado levaria a reemitir e duplicar a nota. Uma resposta `201` do re-POST que o parser não consegue ler também vira `success_emission_unreadable`. Eventos pendentes não passam por essa reconciliação: rejeição permanente do re-POST de evento → `failed_permanent`.
 
 **Contratos críticos do cron:**
 
@@ -419,9 +428,9 @@ O `id` de uma emissão é `emission:<idDps>` (de um evento, `<chave>:<tipoEvento
 
 ### Virada de layout (`nt004` → `nt009`) {#virada-layout}
 
-O `layout` é fixo por cliente (`new NfseClient({ layout })`, sem default e sem troca automática por data) e define os endpoints: o `nt009` entra em produção em **08/12/2026** nos endpoints novos da versão 1.02, e o `nt004` segue nos atuais (1.01), que continuam funcionando durante a transição (notícia do CGNFS-e de 04/12/2026, atualizada em 07/12; desligamento a ser divulgado em nova Nota Técnica). O `RetryStore` não muda de layout junto: o replay reenvia o XML pelos endpoints do cliente que o roda, e uma emissão `nt004` pendente reenviada por um cliente `nt009` gera `warn` `nfse.replay.layout_divergente` e iria aos endpoints 1.02, que esperam o leiaute novo. Se for rejeitada por schema, cai na reconciliação acima. Eventos pendentes não são afetados (o leiaute de evento não muda nos releases 1 e 2).
+O `layout` é fixo por cliente (`new NfseClient({ layout })`, sem default e sem troca automática por data) e define os endpoints: o `nt009` entra em produção em **08/12/2026** nos endpoints novos da versão 1.02 (URLs ainda não publicadas — veja [Ambientes](./ambientes.md#endpoints-1-02)), e o `nt004` segue nos atuais (1.01), que continuam funcionando durante a transição (notícia do CGNFS-e de 04/12/2026, atualizada em 07/12; desligamento a ser divulgado em nova Nota Técnica). O `RetryStore` não muda de layout junto: o replay reenvia o XML pelos endpoints do cliente que o roda, e uma emissão `nt004` pendente reenviada por um cliente `nt009` gera `warn` `nfse.replay.layout_divergente` e iria aos endpoints 1.02, que esperam o leiaute novo. Se for rejeitada por schema, cai na reconciliação acima. Cancelamentos pendentes também são afetados: o pedido de evento leva a `versao` do layout que o assinou (`1.01` no `nt004`, `1.02` no `nt009`), o XSD da 1.02 só aceita `1.02`, e um evento rejeitado no replay não é reconciliado — sai como `failed_permanent`.
 
-Roteiro: pare de emitir com o cliente `nt004`, drene o store com ele mesmo até não sobrar emissão (olhe `store.list()`, não os itens — entradas com `notBefore` no futuro não aparecem no resultado), e só então crie o cliente `nt009`. Passo a passo, com o laço de drenagem: [Migração 0.11 → 0.12 §7](./migracao-0.12.md#virada-retrystore).
+Roteiro: pare de emitir e de cancelar com o cliente `nt004`, drene o store com ele mesmo até não sobrar pendência (olhe `store.list()`, não os itens — entradas com `notBefore` no futuro não aparecem no resultado), e só então crie o cliente `nt009`. Passo a passo, com o laço de drenagem: [Migração 0.11 → 0.12 §7](./migracao-0.12.md#virada-retrystore).
 
 ### Reconciliação residual
 

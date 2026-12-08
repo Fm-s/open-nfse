@@ -2,7 +2,7 @@
 
 Demonstra a API de emissão síncrona (`POST /nfse`) do open-nfse: montagem de DPS, dry-run, emissão única e emissão em lote com concorrência controlada.
 
-Os dois scripts emitem no leiaute `nt004` (produção atual) por padrão; `NFSE_LAYOUT=nt009` troca para o NT 009, disponível em Produção Restrita (produção em 08/12/2026, como versão 1.02). Ver [Leiautes](https://fm-s.github.io/open-nfse/guide/layouts).
+Os dois scripts emitem no leiaute `nt004` (produção atual) por padrão; `NFSE_LAYOUT=nt009` troca para o NT 009 (versão 1.02 dos leiautes: a DPS sai com `versao="1.02"`), disponível em Produção Restrita (produção em 08/12/2026, em endpoints novos cujas URLs ainda não foram publicadas). Ver [Leiautes](https://fm-s.github.io/open-nfse/guide/layouts).
 
 ## Requisitos
 

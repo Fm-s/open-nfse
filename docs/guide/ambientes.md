@@ -21,7 +21,7 @@ const cliente = new NfseClient({
 });
 ```
 
-Em Produção Restrita os hosts são os mesmos para os dois leiautes; em Produção, a NT 009 usa endpoints novos de Sefin e ADN (versão 1.02). O `nt009` está em Produção Restrita desde 20/10/2026 e entra em produção em 08/12/2026; o `nt004` segue nos endpoints atuais (1.01) durante a transição — valide o `nt009` em `ProducaoRestrita` antes de trocar. Detalhes em [Leiautes](./layouts.md).
+Em Produção Restrita os hosts são os mesmos para os dois leiautes; em Produção, a NT 009 usa endpoints novos de Sefin e ADN (versão 1.02), cujas URLs ainda não foram publicadas ([abaixo](#endpoints-1-02)). O `nt009` está em Produção Restrita desde 20/10/2026 e entra em produção em 08/12/2026; o `nt004` segue nos endpoints atuais (1.01) durante a transição — valide o `nt009` em `ProducaoRestrita` antes de trocar. Detalhes em [Leiautes](./layouts.md).
 
 ## Hosts por ambiente
 
@@ -145,24 +145,31 @@ endpoints.danfse;
 endpoints.parametrosMunicipais;
 ```
 
-Esses são os endpoints da versão 1.01, usados pelo layout `nt004`. Em Produção, a partir de 08/12/2026, a NT 009 (layout `nt009`) usa **endpoints novos** de emissão da Sefin e de compartilhamento do ADN (versão 1.02); o cliente os escolhe pelo próprio `layout`. Enquanto a lib não traz as URLs da 1.02, o `nt009` usa os atuais e, em Produção, o construtor loga `warn` `nfse.endpoints.pendentes`; em Produção Restrita o `nt009` segue nos endpoints atuais (detalhes em [Leiautes](./layouts.md)). `NfseClientConfig.endpoints` sobrescreve URLs campo a campo (por exemplo, para consultas e distribuição pelo ADN 1.02):
+### Endpoints da versão 1.02 (`nt009` em Produção) {#endpoints-1-02}
+
+Os endpoints acima são os da versão 1.01, usados pelo layout `nt004`. Em Produção, a partir de 08/12/2026, a NT 009 (layout `nt009`) usa **endpoints novos** de emissão da Sefin e de compartilhamento do ADN (versão 1.02); o cliente os escolhe pelo próprio `layout`. DANFSe e parâmetros municipais não mudam.
+
+As URLs da 1.02 **ainda não foram publicadas** no Portal da NFS-e. Enquanto a lib não as traz, um cliente `nt009` em `Ambiente.Producao` usa os endpoints atuais — que seguem com os schemas da NT 004 e **rejeitam** a DPS `versao="1.02"` do `nt009` — e o construtor loga `warn` `nfse.endpoints.pendentes` (`{ layout, ambiente, pendentes, sefin, adn }`, com `pendentes` listando `'sefin'` e/ou `'adn'`). Cada `emitir` rejeitado ali já consumiu um `nDPS`, e o `fetchByNsu` segue lendo o ADN da versão 1.01. Em Produção Restrita não há endpoints novos anunciados: o `nt009` segue nos atuais, sem aviso (detalhes em [Leiautes](./layouts.md)).
+
+Quando as URLs saírem, `NfseClientConfig.endpoints` aponta o cliente `nt009` para elas sem esperar um release da lib. O override é campo a campo (só o informado muda; `undefined` ou string vazia contam como campo omitido), e o `warn` só deixa de ser logado com `sefin` **e** `adn` informados — com um só, ele lista o que falta em `pendentes`:
 
 ```typescript
 const cliente = new NfseClient({
   layout: 'nt009',
   ambiente: Ambiente.Producao,
   certificado: { pfx, password },
-  endpoints: { adn: '<URL do ADN 1.02>' },
+  endpoints: {
+    sefin: '<URL da Sefin 1.02>',
+    adn: '<URL do ADN 1.02>',
+  },
 });
 ```
-
-O override só troca a URL, não o XML enviado: apontar `sefin` para os endpoints 1.02 **não** habilita a emissão `nt009` neles (veja [Leiautes](./layouts.md)).
 
 ## Checklist para passar de `ProducaoRestrita` para `Producao`
 
 1. ✅ Certificado A1 **do CNPJ real** (o de produção, não o de testes).
 2. ✅ CNPJ habilitado no Emissor Nacional com IM ativa no município aderente.
-3. ✅ Fechou ciclo completo em Produção Restrita **no `layout` que vai usar em produção**: emitir → consultar → cancelar → substituir → distribuição por NSU.
+3. ✅ Fechou ciclo completo em Produção Restrita **no `layout` que vai usar em produção**: emitir → consultar → cancelar → substituir → distribuição por NSU. Com `layout: 'nt009'`, confira também os [endpoints da versão 1.02](#endpoints-1-02): sem `endpoints.sefin`, o cliente cai nos endpoints 1.01 de Produção, que rejeitam a DPS `nt009`.
 4. ✅ Schema SQL de [integração](./integracao.md) implementado e testado.
 5. ✅ Cron de `replayPendingEvents` rodando (emissões e eventos pendentes, com reconciliação via `GET /dps/{id}`). Nota **autorizada** com resposta ilegível — `UnreadableAuthorizedNfseError` (lançado por `emitir`/`emitirDpsPronta`/`substituir`), `success_unreadable` (`emitirEmLote`) e `success_emission_unreadable` (replay) — é persistida pela chave do erro, nunca reemitida.
 6. ✅ Plano para a troca de leiaute (`nt004` → `nt009`): [drenar o `RetryStore`](./migracao-0.12.md#virada-retrystore) com o cliente `nt004` antes de criar o cliente `nt009`.

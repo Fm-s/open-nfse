@@ -40,7 +40,7 @@ const cliente = new NfseClient({
 
 Impls Postgres completas dos dois: [Integração em serviços](./integracao.md).
 
-`layout` é **obrigatório, sem default** (`'nt004'` = produção atual; `'nt009'` = NT 009, produção em 08/12/2026 como versão 1.02). Ele tipa o cliente: `new NfseClient({ layout: 'nt004', … })` é um `NfseClient<'nt004'>`, cujo `emitir` só aceita params do `nt004` (sem `ajusteBC`/`ibsCbs`) e devolve `NfseNt004`. Chamador JS com valor desconhecido recebe `InvalidLayoutError` no construtor; DPS/params de outro layout, `LayoutMismatchError` antes de consumir o contador. Detalhes em [Leiautes](./layouts.md).
+`layout` é **obrigatório, sem default** (`'nt004'` = produção atual; `'nt009'` = NT 009, produção em 08/12/2026 como versão 1.02 — em Produção, veja os [endpoints da versão 1.02](./ambientes.md#endpoints-1-02)). Ele tipa o cliente: `new NfseClient({ layout: 'nt004', … })` é um `NfseClient<'nt004'>`, cujo `emitir` só aceita params do `nt004` (sem `ajusteBC`/`ibsCbs`) e devolve `NfseNt004`. Chamador JS com valor desconhecido recebe `InvalidLayoutError` no construtor; DPS/params de outro layout, `LayoutMismatchError` antes de consumir o contador. Detalhes em [Leiautes](./layouts.md).
 
 ::: tip `tpAmb` segue o `ambiente` do cliente
 Em `emitir` e `cancelar`, o `tpAmb` omitido vem do `ambiente`: `Ambiente.Producao` → `'1'`, `Ambiente.ProducaoRestrita` → `'2'` (Homologação). Um `tpAmb` explícito prevalece. O `buildDps` avulso não conhece o cliente e tem default `'2'` — ao montar a DPS para `emitirDpsPronta`/`emitirEmLote`/`substituir` em produção, passe `tpAmb: TipoAmbienteDps.Producao`, senão a Receita rejeita com E0006 (ambiente da DPS diverge do ambiente de recebimento).
@@ -141,7 +141,7 @@ const r9 = await cliente9.emitir({
 });
 ```
 
-As regras de rejeição **fechadas** do Anexo I `20261124` — as que dependem só dos inputs — são checadas antes de consumir o `nDPS` e lançam `RuleViolationError` com o código em `err.rule` (`'E0322'`, `'E0532'`…). As que dependem de cadastro, parametrização municipal ou da calculadora do IBS/CBS ficam com a SEFIN. Lista completa e regras de contexto do ajuste de BC: [Leiautes](./layouts.md#inputs-de-alto-nivel-do-nt009).
+As regras de rejeição **fechadas** do Anexo I `20261208` — as que dependem só dos inputs — são checadas antes de consumir o `nDPS` e lançam `RuleViolationError` com o código em `err.rule` (`'E0322'`, `'E0532'`…). As que dependem de cadastro, parametrização municipal ou da calculadora do IBS/CBS ficam com a SEFIN. Lista completa e regras de contexto do ajuste de BC: [Leiautes](./layouts.md#inputs-de-alto-nivel-do-nt009).
 
 ### Locação de imóvel (99.03) — descontos derivados
 
@@ -260,6 +260,7 @@ Tudo que cai em `retry_pending` (de `emitir`, `cancelar` ou `substituir`) é per
 | NFS-e encontrada            | `success_emission` (baixada via `GET /nfse/{chave}`), `reconciledFrom` = a rejeição | removida |
 | NFS-e de **outra** DPS      | `failed_permanent` + `warn` `nfse.replay.reconcile_mismatch` (ver abaixo)       | removida    |
 | 404                         | `failed_permanent` (`error` = a rejeição) — nenhuma NFS-e saiu dessa DPS       | removida    |
+| 404, mas a entrada é de **outro layout** e os layouts não compartilham a Sefin (Produção, ou `endpoints.sefin` sobrescrito) | `still_pending` + `warn` `nfse.replay.reconcile_outro_layout` — a nota pode existir na Sefin do outro layout; drene com um cliente desse layout | mantida |
 | falha transiente (inclui corpo malformado) | `still_pending` + `warn` `nfse.replay.reconcile_pending` | mantida     |
 | outra falha (401/403/400) | `still_pending` + `warn` `nfse.replay.reconcile_failed` — investigue: volta a cada varredura | mantida |
 
@@ -497,7 +498,7 @@ const nfseAutorizada = await cliente.emitirDpsPronta(dps);
 console.log(nfseAutorizada.chaveAcesso);
 ```
 
-`buildDps` monta DPS completa a partir de ~10 campos semânticos (vs 50+ manuais) e tem um overload por layout: `layout: 'nt004'` devolve `DpsNt004`, `layout: 'nt009'` devolve `DpsNt009` (e aceita `ajusteBC`/`ibsCbs`). O campo `layout` do DTO é sintético — nunca vai para o XML (os dois layouts serializam `versao="1.01"`). Defaults aplicados: `versao='1.01'`, `tpAmb='2'` (Homologação; no `emitir` do cliente o default segue o `ambiente` — ver [Setup](#setup)), `tpEmit='1'`, `dhEmi=now`, `dCompet=now`, `verAplic='open-nfse/<versão>'` (ex.: `open-nfse/0.12.0rc1`), `tribISSQN='1'`, `tpRetISSQN='1'`, `locPrest=emitente.codMunicipio` e, no `nt009`, `finNFSe='0'`.
+`buildDps` monta DPS completa a partir de ~10 campos semânticos (vs 50+ manuais) e tem um overload por layout: `layout: 'nt004'` devolve `DpsNt004`, `layout: 'nt009'` devolve `DpsNt009` (e aceita `ajusteBC`/`ibsCbs`). O campo `layout` do DTO é sintético — nunca vai para o XML; o que vai é a `versao`, que segue o layout. Defaults aplicados: `versao='1.01'` no `nt004` e `'1.02'` no `nt009`, `tpAmb='2'` (Homologação; no `emitir` do cliente o default segue o `ambiente` — ver [Setup](#setup)), `tpEmit='1'`, `dhEmi=now`, `dCompet=now`, `verAplic='open-nfse/<versão>'` (ex.: `open-nfse/0.12.0rc1`), `tribISSQN='1'`, `tpRetISSQN='1'`, `locPrest=emitente.codMunicipio` e, no `nt009`, `finNFSe='0'`.
 
 **Total de tributos (`totTrib`) depende do regime** (`opSimpNac`) — o builder seleciona o membro válido e rejeita o inválido (E0710/E0712/E0713):
 
@@ -507,7 +508,7 @@ console.log(nfseAutorizada.chaveAcesso);
 | ME/EPP (`3`) | informe `pTotTribSN` (% aprox. do Simples) |
 | Não Optante (`1`) | informe `vTotTrib` **ou** `pTotTrib` (Lei da Transparência / IBPT) |
 
-Cobre o caso comum; para **tomador exterior, obra, atividade-evento**, dedução/redução e IBS/CBS no `nt004` (no `nt009`, ajuste de BC e IBS/CBS saem de `ajusteBC`/`ibsCbs`), construa `InfDPSNt004`/`InfDPSNt009` manualmente (todos os tipos RTC estão exportados) e monte a DPS como `{ layout, versao: '1.01', infDPS }`.
+Cobre o caso comum; para **tomador exterior, obra, atividade-evento**, dedução/redução e IBS/CBS no `nt004` (no `nt009`, ajuste de BC e IBS/CBS saem de `ajusteBC`/`ibsCbs`), construa `InfDPSNt004`/`InfDPSNt009` manualmente (todos os tipos RTC estão exportados) e monte a DPS como `{ layout: 'nt004', versao: '1.01', infDPS }` ou `{ layout: 'nt009', versao: '1.02', infDPS }` — o XSD de cada layout rejeita a `versao` do outro.
 
 ### `emitirEmLote(dpsList, options)`
 

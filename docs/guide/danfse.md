@@ -64,7 +64,7 @@ try {
 Sem fallback — erros lançam.
 
 ::: tip Validação upfront
-`consultarDanfse` valida a chave antes de tocar a rede e lança `InvalidChaveAcessoError` se ela estiver fora do formato — mesma checagem de `fetchByChave`, que aceita as duas formas dos XSDs oficiais para o CNPJ alfanumérico (`TSChaveNFSe` e a regra de formação de `TSIdNFSe`). Protege contra round-trips desperdiçados e input injection via URL.
+`consultarDanfse` valida a chave antes de tocar a rede e lança `InvalidChaveAcessoError` se ela estiver fora do formato — mesma checagem de `fetchByChave`, que aceita as duas formas dos XSDs oficiais para o CNPJ alfanumérico (`TSChaveNFSe` e a regra de formação de `TSIdNFSe`) e a chave do release 3 da NT 009 (código aleatório alfanumérico nas posições 46–49). Protege contra round-trips desperdiçados e input injection via URL.
 :::
 
 ## `gerarDanfse(nfse)` standalone — função pura
@@ -99,7 +99,7 @@ Watermark **HOMOLOGAÇÃO** em vermelho translúcido quando `ambiente: Ambiente.
 
 ### Os dois leiautes
 
-O renderer recebe a união `NFSe` e usa os campos que existem nos dois leiautes; campos que o `nt009` tornou opcionais (nome do tomador, `xLocalidadeIncid`, `gIBS`/`gCBS` do `totCIBS`) saem como `—` quando ausentes. Os grupos novos do `nt009` — ajuste da BC (`vAjusteBC`, `vCalcAjusteBCISSQN`), imóvel/locação, bens móveis e a classificação `CST`/`cClassTrib` do IBS/CBS — **não** aparecem no PDF; nem as deduções/reduções e reembolsos do `nt004` (`vDedRed`, `gReeRepRes`). Isso faz parte da adequação pendente à NT 008 (abaixo).
+O renderer recebe a união `NFSe` e usa os campos que existem nos dois leiautes; campos que o `nt009` tornou opcionais (nome do tomador, `xLocalidadeIncid`, `gIBS`/`gCBS` do `totCIBS`, a alíquota do ISSQN quando faltam `pAliqAplic` e o grupo `valores/trib` da DPS) saem como `—` quando ausentes. Os grupos novos do `nt009` — ajuste da BC (`vAjusteBC`, `vCalcAjusteBCISSQN`), imóvel/locação, bens móveis e a classificação `CST`/`cClassTrib` do IBS/CBS — **não** aparecem no PDF; nem as deduções/reduções e reembolsos do `nt004` (`vDedRed`, `gReeRepRes`). Isso faz parte da adequação pendente à NT 008 (abaixo).
 
 ## Trade-offs conhecidos
 
