@@ -2,6 +2,10 @@
 
 A `0.12.0` introduz o suporte a dois leiautes (`nt004` e `nt009`; veja [Leiautes](./layouts.md)). É uma versão com **breaking changes**. Este guia cobre a migração a partir da 0.11; as release candidates (`0.12.0-rc.1` e `rc.2`) estão deprecated, e o que mudou entre elas e a final está nas entradas correspondentes do [CHANGELOG](https://github.com/Fm-s/open-nfse/blob/main/CHANGELOG.md).
 
+::: warning Em produção hoje: `nt004`
+Use `layout: 'nt004'`. O `'nt009'` ainda **não emite em Produção**: as URLs dos endpoints 1.02 não foram publicadas no Portal da NFS-e, então a DPS e o pedido de cancelamento `versao="1.02"` vão para os endpoints atuais e são rejeitados — e cada `emitir` rejeitado já consumiu um `nDPS`. Hoje o `'nt009'` é para Produção Restrita; em Produção, só quando as URLs saírem (elas podem ser passadas em `endpoints`, sem esperar um release). As leituras (`fetchByChave`, `fetchByNsu`, DANFSe) não dependem do `layout` e leem notas dos dois formatos. Detalhes em [Leiautes](./layouts.md).
+:::
+
 ## Checklist
 
 1. Passe `layout` ao construir o cliente.
@@ -12,7 +16,7 @@ A `0.12.0` introduz o suporte a dois leiautes (`nt004` e `nt009`; veja [Leiautes
 6. Se você escreveu `NfseClientLike` próprio, revise a nova assinatura genérica.
 7. DTOs de `DPS` persistidos na 0.11 (sem `layout`) precisam de `layout: 'nt004'` antes de voltar à lib.
 8. `EmitirParams` sem argumento virou a união dos dois layouts: `interface X extends EmitirParams` (ou `BuildDpsParams`) não compila mais, e uma variável/retorno anotado `EmitirParams` não é aceito por um `NfseClient<'nt004'>` — use `EmitirParams<'nt004'>` / `BuildDpsParamsNt004` ([seção 1](#emitirparams-virou-alias-condicional)).
-9. Ao trocar para o `nt009`, drene o `RetryStore` com o cliente `nt004` antes ([seção 7](#virada-retrystore)). O `nt009` vai para os endpoints novos da versão 1.02; o `nt004` segue nos atuais (1.01) durante a transição.
+9. Ao trocar para o `nt009`, drene o `RetryStore` com o cliente `nt004` antes ([seção 7](#virada-retrystore)). O `nt009` vai para os endpoints novos da versão 1.02 — cujas URLs de Produção ainda não foram publicadas, então **não troque em Produção ainda**; o `nt004` segue nos atuais (1.01) durante a transição.
 10. Revise os pré-checks novos de `cancelar`/`substituir`, os status novos (`success_unreadable`, `success_emission_unreadable`), o tratamento de `UnreadableAuthorizedNfseError` e as mudanças do `NfseClientFake` ([seção 6](#outras-mudancas)) — valem também no `nt004`.
 11. Se você decodificava referências de caractere (`&#231;`) nos DTOs por conta própria, remova esse passo: o parser agora decodifica.
 

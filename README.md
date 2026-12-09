@@ -16,6 +16,8 @@ Cliente TypeScript/Node.js para o **Padrão Nacional de NFS-e** (nfse.gov.br) �
 | **0.12.0** | `latest` | `nt004` + `nt009` (NT 009 releases 1 a 3, versão 1.02) | Estável — este README e a documentação descrevem esta versão |
 | 0.11.x e anteriores | — | só o leiaute vigente (sem opção `layout`) | Deprecated no npm — atualize para a 0.12 ([migração](https://fm-s.github.io/open-nfse/guide/migracao-0.12)) |
 
+> **Em produção hoje, use `layout: 'nt004'`.** O `'nt009'` ainda **não emite em Produção**: as URLs dos endpoints 1.02 não foram publicadas no Portal da NFS-e, então a DPS e o pedido de cancelamento `versao="1.02"` vão para os endpoints atuais e são rejeitados — e cada `emitir` rejeitado já consumiu um `nDPS`. Hoje o `'nt009'` é para Produção Restrita; em Produção, só quando as URLs saírem (elas podem ser passadas em `endpoints`, sem esperar um release). As leituras (`fetchByChave`, `fetchByNsu`, DANFSe) não dependem do `layout` e leem notas dos dois formatos.
+
 A **0.12** suporta **dois leiautes ao mesmo tempo**, escolhidos explicitamente pela opção **`layout`, obrigatória** em `new NfseClient`, `new NfseClientFake`, `buildDps` e nos validadores de XSD — sem default e sem seleção automática por data:
 
 - **`'nt004'`** — leiaute vigente em produção (RTC v1.01, bundle XSD **20260727**: NT 004 + `tpRetPisCofins` da NT 007 + **CNPJ alfanumérico**). Usa os endpoints atuais (versão 1.01), que seguem com os schemas da NT 004 durante a transição para a NT 009 (desligamento a ser divulgado em nova Nota Técnica; adequação recomendada até 01/01/2027).
@@ -47,7 +49,7 @@ Requer Node.js 20+ e certificado digital A1 (ICP-Brasil) em `.pfx` ou `.p12` do 
 
 ## Migrando da 0.11
 
-A 0.12 tem **breaking changes**. Para quem segue em produção no leiaute atual, o XML enviado é o mesmo da 0.11 — escolha `'nt004'` em tudo:
+A 0.12 tem **breaking changes**. Em produção, hoje, o layout é o `'nt004'` — o `'nt009'` ainda não emite em Produção (veja o aviso em [Status](#status)). Com `'nt004'`, o XML enviado é o mesmo da 0.11:
 
 1. Passe `layout: 'nt004'` em `new NfseClient`, `new NfseClientFake`, `buildDps` e nos validadores de XSD (`validateDpsXml(xml, { layout: 'nt004' })`).
 2. Troque os tipos que ganharam sufixo: `InfDPS` → `InfDPSNt004`, `InfNFSe` → `InfNFSeNt004`, `InfoValores` → `InfoValoresNt004` etc. Não há alias sem sufixo.
