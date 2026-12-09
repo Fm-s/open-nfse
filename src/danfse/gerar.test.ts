@@ -1,137 +1,177 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { Ambiente, TipoAmbiente } from '../ambiente.js';
+import { TipoAmbiente } from '../ambiente.js';
 import { dpsNt009Completa } from '../nfse/__fixtures__/dps-nt009.js';
-import type { NfseNt009 } from '../nfse/domain.js';
-import { TipoAmbienteDps } from '../nfse/enums.js';
+import type { NFSe, NfseNt009 } from '../nfse/domain.js';
 import { parseNfseXml } from '../nfse/parse-xml.js';
 import { synthNfse } from '../testing/synth.js';
-import { gerarDanfse } from './gerar.js';
-
-const SAMPLE_XML = readFileSync(
-  join(
-    __dirname,
-    '..',
-    '..',
-    'specs',
-    'samples',
-    '21113002200574753000100000000000146726037032711025.xml',
-  ),
-  'utf-8',
-);
+import { LOGO_NFSE_PNG_BASE64 } from './_logo-nfse.generated.js';
+import { gerarDanfse, InvalidDanfseFontError, renderizarDanfse } from './gerar.js';
 
 const CHAVE = '21113002200574753000100000000000146726037032711025';
-const URL_PRODUCAO = 'https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=';
-const URL_RESTRITA = 'https://www.producaorestrita.nfse.gov.br/ConsultaPublica/?tpc=1&chave=';
+const SAMPLE = parseNfseXml(
+  readFileSync(join(__dirname, '..', '..', 'specs', 'samples', `${CHAVE}.xml`), 'utf-8'),
+);
+const MAX = parseNfseXml(
+  readFileSync(join(__dirname, '..', 'nfse', '__fixtures__', 'nfse-nt009-max.xml'), 'utf-8'),
+);
+const FONTE = readFileSync(
+  join(__dirname, '__fixtures__', 'fonte-teste', 'LiberationSans-Regular.ttf'),
+);
 
-describe('gerarDanfse', () => {
-  it('produces a valid PDF buffer from a real NFS-e fixture', async () => {
-    const nfse = parseNfseXml(SAMPLE_XML);
-    const pdf = await gerarDanfse(nfse);
+const paginas = (pdf: Buffer) =>
+  (pdf.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length;
 
-    expect(pdf).toBeInstanceOf(Buffer);
-    expect(pdf.length).toBeGreaterThan(2000); // at least a few KB
-    // PDF magic bytes
-    expect(pdf.slice(0, 5).toString('utf-8')).toBe('%PDF-');
-    // ends with EOF marker
-    expect(pdf.slice(-6).toString('utf-8').trim()).toMatch(/%%EOF/);
+/** Copia a NFS-e trocando a descrição do serviço e campos de `infNFSe`/`infDPS`. */
+function comTextos(
+  base: NFSe,
+  textos: { xDescServ?: string; xOutInf?: string; toma?: Record<string, unknown> },
+): NFSe {
+  const dps = base.infNFSe.DPS.infDPS;
+  const serv = {
+    ...dps.serv,
+    cServ: { ...dps.serv.cServ, xDescServ: textos.xDescServ ?? dps.serv.cServ.xDescServ },
+  };
+  const infDPS = {
+    ...dps,
+    serv,
+    ...(textos.toma ? { toma: { ...dps.toma, ...textos.toma } } : {}),
+  };
+  return {
+    ...base,
+    infNFSe: {
+      ...base.infNFSe,
+      ...(textos.xOutInf === undefined ? {} : { xOutInf: textos.xOutInf }),
+      DPS: { ...base.infNFSe.DPS, infDPS },
+    },
+  } as NFSe;
+}
+
+describe('gerarDanfse — modelo DANFSe v2.0 da NT 008', () => {
+  it('PDF válido de uma página para a amostra real e para a fixture máxima', async () => {
+    for (const nfse of [SAMPLE, MAX]) {
+      const pdf = await gerarDanfse(nfse);
+      expect(pdf).toBeInstanceOf(Buffer);
+      expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+      expect(pdf.subarray(-6).toString().trim()).toMatch(/%%EOF/);
+      expect(paginas(pdf)).toBe(1);
+    }
   });
 
-  it('embeds a Title in the PDF info dictionary', async () => {
-    const nfse = parseNfseXml(SAMPLE_XML);
-    const pdf = await gerarDanfse(nfse);
-    const asString = pdf.toString('latin1');
-    // The Title entry exists in the /Info dict; exact encoding varies.
-    expect(asString).toMatch(/\/Title/);
+  it('o título do PDF leva a chave de acesso', async () => {
+    expect((await gerarDanfse(SAMPLE)).toString('latin1')).toMatch(/\/Title/);
   });
 
-  it('accepts observacoes option', async () => {
-    const nfse = parseNfseXml(SAMPLE_XML);
-    const pdf = await gerarDanfse(nfse, { observacoes: 'Pagamento via PIX' });
-    expect(pdf.length).toBeGreaterThan(2000);
+  it("nota máxima em caixa alta, com canhoto e marca d'água, continua em uma página", async () => {
+    const notaMaxima = comTextos(MAX, {
+      xDescServ: 'A PALAVRA '.repeat(130).trim(),
+      xOutInf: 'B TEXTO '.repeat(250).trim(),
+    });
+    const { pdf, relatorio } = await renderizarDanfse(notaMaxima, {
+      canhoto: true,
+      situacao: 'cancelada',
+    });
+    expect(paginas(pdf)).toBe(1);
+    // Se a descrição também for reduzida aqui, o desenho está desperdiçando altura.
+    expect(relatorio.descricaoServicoReduzida).toBe(false);
+    expect(relatorio.informacoesComplementaresReduzidas).toBe(true);
   });
 
-  it('marks homologação visually when ambiente is ProducaoRestrita', async () => {
-    const nfse = parseNfseXml(SAMPLE_XML);
-    const pdfProd = await gerarDanfse(nfse, { ambiente: Ambiente.Producao });
-    const pdfHomo = await gerarDanfse(nfse, { ambiente: Ambiente.ProducaoRestrita });
-    // Homologação adiciona "NFS-e SEM VALIDADE JURÍDICA" ao cabeçalho, então fica maior.
-    expect(pdfHomo.length).toBeGreaterThan(pdfProd.length);
-    expect(pdfHomo.toString('latin1')).toContain(URL_RESTRITA + CHAVE);
+  it('nota comum não tem texto reduzido', async () => {
+    const { relatorio } = await renderizarDanfse(SAMPLE);
+    expect(relatorio).toEqual({
+      descricaoServicoReduzida: false,
+      informacoesComplementaresReduzidas: false,
+    });
   });
 
-  it('uses the custom urlConsultaPublica when provided', async () => {
-    const nfse = parseNfseXml(SAMPLE_XML);
-    const customUrl = 'https://minha.prefeitura.gov.br/consulta';
-    const pdf = await gerarDanfse(nfse, { urlConsultaPublica: customUrl });
-    expect(pdf.toString('latin1')).toContain(`${customUrl}?chave=${CHAVE}`);
+  it('descrição com 200 linhas curtas é reduzida, sem segunda página', async () => {
+    const xDescServ = Array.from({ length: 200 }, (_, i) => `l${i}`).join('\n');
+    const { pdf, relatorio } = await renderizarDanfse(comTextos(SAMPLE, { xDescServ }));
+    expect(paginas(pdf)).toBe(1);
+    expect(relatorio.descricaoServicoReduzida).toBe(true);
   });
 
-  it('QR Code e link apontam para a Consulta Pública da NT 008 (item 2.4.3)', async () => {
-    const pdf = (await gerarDanfse(parseNfseXml(SAMPLE_XML))).toString('latin1');
-    expect(pdf).toContain(URL_PRODUCAO + CHAVE);
-    expect(pdf).not.toContain('producaorestrita');
+  it('texto sem ponto de quebra fica na caixa e em uma página', async () => {
+    const nota = comTextos(SAMPLE, {
+      xDescServ: 'A'.repeat(1300),
+      toma: { email: `${'e'.repeat(70)}@x.com.br` },
+    });
+    expect(paginas(await gerarDanfse(nota))).toBe(1);
   });
 
-  it('NFS-e com tpAmb = 2 sai como homologação sem depender de options.ambiente', async () => {
-    const homologacao = synthNfse(dpsNt009Completa(), CHAVE, TipoAmbiente.Homologacao);
-    expect(homologacao.infNFSe.DPS.infDPS.tpAmb).toBe(TipoAmbienteDps.Homologacao);
+  it('caracteres fora do WinAnsi não derrubam a fonte embutida', async () => {
+    const nota = comTextos(SAMPLE, {
+      xDescServ: 'Serviço → entrega 😀\tok',
+      toma: { xNome: 'José \u0000 ✓' },
+    });
+    expect(paginas(await gerarDanfse(nota))).toBe(1);
+  });
 
-    const semOpcao = (await gerarDanfse(homologacao)).toString('latin1');
-    expect(semOpcao).toContain(URL_RESTRITA + CHAVE);
+  it('fontes informadas são embutidas no PDF', async () => {
+    const pdf = await gerarDanfse(SAMPLE, {
+      fontes: { titulo: FONTE, tituloNegrito: FONTE, conteudo: FONTE },
+    });
+    expect(paginas(pdf)).toBe(1);
+    expect(pdf.toString('latin1')).toContain('LiberationSans');
+    expect((await gerarDanfse(SAMPLE)).toString('latin1')).not.toContain('LiberationSans');
+  });
 
-    // `Ambiente.Producao` não desfaz a marcação de um documento de homologação.
-    const comProducao = await gerarDanfse(homologacao, { ambiente: Ambiente.Producao });
-    expect(comProducao.toString('latin1')).toContain(URL_RESTRITA + CHAVE);
+  it('fonte inválida lança InvalidDanfseFontError com a face', async () => {
+    const erro = await gerarDanfse(SAMPLE, {
+      fontes: { conteudo: new Uint8Array([1, 2, 3]) },
+    }).catch((e: unknown) => e);
+    expect(erro).toBeInstanceOf(InvalidDanfseFontError);
+    expect((erro as InvalidDanfseFontError).face).toBe('conteudo');
+  });
+
+  it("situacao desconhecida não desenha marca d'água nem lança", async () => {
+    const normal = await gerarDanfse(SAMPLE);
+    const estranha = await gerarDanfse(SAMPLE, { situacao: 'CANCELADA' as never });
+    const cancelada = await gerarDanfse(SAMPLE, { situacao: 'cancelada' });
+    expect(estranha.length).toBe(normal.length);
+    expect(cancelada.length).toBeGreaterThan(normal.length);
+  });
+
+  it('o QR Code codifica o endereço da Consulta Pública (NT 008, item 2.4.3)', async () => {
+    const { modelo } = await renderizarDanfse(SAMPLE);
+    expect(modelo.urlQrCode).toBe(`https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=${CHAVE}`);
+  });
+
+  it('o logo gerado cabe no orçamento do pacote', () => {
+    expect(LOGO_NFSE_PNG_BASE64.length).toBeLessThan(40_000);
   });
 });
 
-describe('gerarDanfse — layout nt009', () => {
-  it('renderiza NFS-e nt009 sem xLocalidadeIncid, gIBS e gCBS (opcionais no nt009)', async () => {
-    const sintetica = synthNfse(
-      dpsNt009Completa(),
-      '21113002200574753000100000000000146726037032711025',
-      TipoAmbiente.Homologacao,
-    );
+describe('gerarDanfse — notas nt009 com grupos opcionais ausentes', () => {
+  it('IBSCBS mínimo: sem xLocalidadeIncid, gIBS e gCBS', async () => {
+    const sintetica = synthNfse(dpsNt009Completa(), CHAVE, TipoAmbiente.Homologacao);
     if (sintetica.layout !== 'nt009') throw new Error('synthNfse deveria devolver nt009');
     const nfse: NfseNt009 = {
       ...sintetica,
       infNFSe: { ...sintetica.infNFSe, IBSCBS: { totCIBS: { vTotNF: 1000 } } },
     };
-    // Renderer local — o mesmo usado pela strategy 'local' (default) do NfseClient.
-    const pdf = await gerarDanfse(nfse);
-    expect(pdf).toBeInstanceOf(Buffer);
-    expect(pdf.length).toBeGreaterThan(2000);
-    expect(pdf.subarray(0, 5).toString('utf-8')).toBe('%PDF-');
+    expect(paginas(await gerarDanfse(nfse))).toBe(1);
   });
 
-  it('renderiza NFS-e nt009 sem infDPS/valores/trib (opcional no XSD da versão 1.02)', async () => {
+  it('sem infDPS/valores/trib (opcional no XSD da versão 1.02)', async () => {
     const dps = dpsNt009Completa();
     const { trib: _drop, ...valores } = dps.infDPS.valores;
     const nfse = synthNfse(
       { ...dps, infDPS: { ...dps.infDPS, valores } },
-      '21113002200574753000100000000000146726037032711025',
+      CHAVE,
       TipoAmbiente.Homologacao,
     );
-    const pdf = await gerarDanfse(nfse);
-    expect(pdf.subarray(0, 5).toString('utf-8')).toBe('%PDF-');
-    expect(pdf.length).toBeGreaterThan(2000);
+    expect(paginas(await gerarDanfse(nfse))).toBe(1);
   });
 
-  it('renderiza tomador nt009 sem xNome', async () => {
+  it('tomador sem xNome', async () => {
     const dps = dpsNt009Completa();
     const semNome = {
       ...dps,
       infDPS: { ...dps.infDPS, toma: { identificador: { CPF: '12345678909' } } },
     };
-    const pdf = await gerarDanfse(
-      synthNfse(
-        semNome,
-        '21113002200574753000100000000000146726037032711025',
-        TipoAmbiente.Homologacao,
-      ),
-    );
-    expect(pdf.subarray(0, 5).toString('utf-8')).toBe('%PDF-');
+    expect(paginas(await gerarDanfse(synthNfse(semNome, CHAVE, TipoAmbiente.Homologacao)))).toBe(1);
   });
 });

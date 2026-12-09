@@ -31,7 +31,8 @@
       "!**/docs/api",
       "!**/docs/.vitepress/dist",
       "!**/docs/.vitepress/cache",
-      "!**/src/nfse/_rtc-schemas.generated.ts"
+      "!**/src/nfse/_rtc-schemas.generated.ts",
+      "!**/src/danfse/_logo-nfse.generated.ts"
     ]
   }
 }

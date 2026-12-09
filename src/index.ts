@@ -16,7 +16,7 @@ export type { EmitenteConfig, FetchByNsuParams, NfseClientConfig, ReplayItem } f
 export { ClientClosedError, NfseClient } from './client.js';
 export type { GerarDanfseOptions } from './danfse/gerar.js';
 // v0.7 — DANFSe PDF
-export { gerarDanfse } from './danfse/gerar.js';
+export { gerarDanfse, InvalidDanfseFontError } from './danfse/gerar.js';
 export type {
   DistributedDocument,
   FetchByNsuOptions,
