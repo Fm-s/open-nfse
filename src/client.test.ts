@@ -510,7 +510,7 @@ describe('NfseClient', () => {
     const idDps = 'DPS211130010057475300010000001000000000000001';
     mockAgent
       .get('https://sefin.producaorestrita.nfse.gov.br')
-      .intercept({ path: `/SefinNacional/dps/${idDps}`, method: 'GET' })
+      .intercept({ path: `/SefinNacional/dps/${idDps.slice(3)}`, method: 'GET' })
       .reply(200, {
         tipoAmbiente: 2,
         versaoAplicativo: '1.0.0',
@@ -1371,10 +1371,19 @@ describe('NfseClient — NFS-e autorizada com resposta ilegível, logger e recon
       .reply(status, body);
   }
 
+  // Sefin atual: consulta pelos 42 caracteres do Id; com o prefixo `DPS` responde 400 E2400.
+  function recusaPrefixo(origem: string, base: string) {
+    mockAgent
+      .get(origem)
+      .intercept({ path: `${base}/dps/${ID_DPS}`, method: 'GET' })
+      .reply(400, { erro: { codigo: 'E2400', descricao: 'O ID da DPS deve conter 42 números.' } });
+  }
+
   function replyDpsStatus(status: number, body: object = {}) {
+    if (status === 404 || status === 400) recusaPrefixo(SEFIN, '/SefinNacional');
     mockAgent
       .get(SEFIN)
-      .intercept({ path: `/SefinNacional/dps/${ID_DPS}`, method: 'GET' })
+      .intercept({ path: `/SefinNacional/dps/${ID_DPS.slice(3)}`, method: 'GET' })
       .reply(
         status,
         status === 200
@@ -1553,8 +1562,9 @@ describe('NfseClient — NFS-e autorizada com resposta ilegível, logger e recon
       .reply(400, rejeicao('E1235'));
     mockAgent
       .get(PROD)
-      .intercept({ path: `/v2/dps/${ID_DPS}`, method: 'GET' })
+      .intercept({ path: `/v2/dps/${ID_DPS.slice(3)}`, method: 'GET' })
       .reply(404, { erro: { codigo: 'E404', descricao: 'não encontrada' } });
+    recusaPrefixo(PROD, '/v2');
     const warn = vi.fn();
     const store = await storeComEmissao('nt004');
     const c = new NfseClient({
@@ -1586,8 +1596,9 @@ describe('NfseClient — NFS-e autorizada com resposta ilegível, logger e recon
       .reply(400, rejeicao('E1235'));
     mockAgent
       .get(OUTRA)
-      .intercept({ path: `/SefinNacional/dps/${ID_DPS}`, method: 'GET' })
+      .intercept({ path: `/SefinNacional/dps/${ID_DPS.slice(3)}`, method: 'GET' })
       .reply(404, {});
+    recusaPrefixo(OUTRA, '/SefinNacional');
     // Sem `layout` e sem <finNFSe> no XML: emissão nt004 gravada pela 0.11.
     const store = await storeComEmissao();
     const c = new NfseClient({
@@ -1828,7 +1839,7 @@ describe('NfseClient — NFS-e autorizada com resposta ilegível, logger e recon
     replyPost(400, rejeicao('E0014'));
     mockAgent
       .get(SEFIN)
-      .intercept({ path: `/SefinNacional/dps/${ID_DPS}`, method: 'GET' })
+      .intercept({ path: `/SefinNacional/dps/${ID_DPS.slice(3)}`, method: 'GET' })
       .reply(200, '');
     const store = await storeComEmissao();
     const c = client({ retryStore: store });

@@ -34,7 +34,7 @@ if (!certPath || !password || !cnpj || !codMun) {
   console.error('    export NFSE_CNPJ=14-digitos-sem-mascara');
   console.error('    export NFSE_COD_MUN=7-digitos-ibge   # ex. 2111300 = São Luís/MA');
   console.error('\n  Opcionais:');
-  console.error('    export NFSE_LAYOUT=nt004              # nt004 (default) ou nt009');
+  console.error('    export NFSE_LAYOUT=nt009              # nt009 (default) ou nt004');
   console.error('    export NFSE_SERIE=1                   # default: 1');
   console.error('    export NFSE_N_DPS=1                   # default: timestamp UNIX');
   console.error('    export NFSE_VALOR=100.00              # default: 1.00');
@@ -54,7 +54,8 @@ const logger: Logger = {
 // um literal na config (`layout: 'nt004'`), e o `NfseClient<'nt004'>`
 // resultante só aceita params desse layout em tempo de compilação. Aqui vem do
 // ambiente para testar os dois leiautes em Produção Restrita.
-const layoutEnv = process.env.NFSE_LAYOUT ?? 'nt004';
+// Produção Restrita só aceita a versão 1.02 desde 07/12/2026: o `nt004` é rejeitado lá (E1235).
+const layoutEnv = process.env.NFSE_LAYOUT ?? 'nt009';
 if (layoutEnv !== 'nt004' && layoutEnv !== 'nt009') {
   console.error(`\n✖ NFSE_LAYOUT inválido: ${layoutEnv} (use nt004 ou nt009)`);
   process.exit(1);

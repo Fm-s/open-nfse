@@ -12,7 +12,7 @@ O que distingue os dois é a estrutura do XML, a versão e o endpoint de emissã
 | `layout`  | `versao` da DPS e do pedido de evento | Endpoint de emissão (Sefin Nacional) |
 |-----------|---------------------------------------|---------------------------------------------------------|
 | `'nt004'` | `1.01` | O atual (`…/SefinNacional`), que segue com os schemas da NT 004 durante a transição |
-| `'nt009'` | `1.02` (o XSD da 1.02 só aceita esse valor) | Em Produção: `https://sefin.nfse.gov.br/v2`, que só aceita a versão 1.02. Em Produção Restrita: o atual |
+| `'nt009'` | `1.02` (o XSD da 1.02 só aceita esse valor) | Em Produção: `https://sefin.nfse.gov.br/v2`, que só aceita a versão 1.02. Em Produção Restrita: o de sempre, que desde 07/12/2026 também só aceita a 1.02 |
 
 O cliente escolhe a Sefin pelo próprio `layout`; o ADN para contribuintes (`fetchByNsu`) e os parâmetros municipais são os mesmos nos dois. `LAYOUTS` exporta a lista (`readonly ['nt004', 'nt009']`).
 
@@ -54,7 +54,7 @@ await validateEventoXml(xml, { layout: 'nt009' });
 
 A NT 009 (releases 1, 2 e 3) está em produção desde **08/12/2026**, na Sefin Nacional da versão 1.02. Os endpoints atuais (1.01) **continuam funcionando** durante a transição, com os schemas da NT 004; a data de desligamento será divulgada em nova Nota Técnica, e o CGNFS-e recomenda a adequação até **01/01/2027** (notícia de 04/12/2026, atualizada em 07/12). Um cliente `nt004` segue emitindo normalmente nesse período.
 
-Para migrar, **crie um novo cliente** com `layout: 'nt009'` (o `layout` não muda em um cliente existente). Antes, valide o fluxo em Produção Restrita. Em Produção, o cliente `nt009` emite na Sefin da versão 1.02 — a lib traz a URL desde a 0.12.1.
+Para migrar, **crie um novo cliente** com `layout: 'nt009'` (o `layout` não muda em um cliente existente). Antes, valide o fluxo em Produção Restrita — que desde 07/12/2026 só aceita a versão 1.02 (uma DPS `nt004` é rejeitada lá com `E1235`). Em Produção, o cliente `nt009` emite na Sefin da versão 1.02 — a lib traz a URL desde a 0.12.1.
 
 Atenção às pendências: o `RetryStore` guarda o XML já assinado — emissões e pedidos de cancelamento, cada um com a `versao` do seu layout — e o replay o reenvia como está, pelos endpoints do cliente que roda o replay. A lib não converte entre layouts. Drene as pendências `nt004` com um cliente `nt004`, que continua nos endpoints 1.01; um cliente `nt009` as mandaria aos endpoints 1.02, cujo XSD só aceita `versao="1.02"`. `PendingEvent.layout?` registra o layout de origem; uma emissão de outro layout que o do cliente gera `warn` `nfse.replay.layout_divergente`. Se mesmo assim uma emissão pendente for rejeitada por schema, o replay consulta `GET /dps/{idDps}` antes de apagar a entrada: se a DPS já tinha virado NFS-e (timeout depois do commit), o item volta como `success_emission` com `reconciledFrom`; se não (404), vira `failed_permanent` e a emissão precisa ser refeita, com novo `nDPS`; qualquer outra falha da consulta mantém a entrada (`still_pending`). Um cancelamento pendente não tem essa reconciliação: rejeitado, sai como `failed_permanent`. O roteiro está em [Migração 0.11 → 0.12](./migracao-0.12.md#virada-retrystore).
 

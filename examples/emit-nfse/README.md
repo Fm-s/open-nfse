@@ -2,7 +2,7 @@
 
 Demonstra a API de emissão síncrona (`POST /nfse`) do open-nfse: montagem de DPS, dry-run, emissão única e emissão em lote com concorrência controlada.
 
-Os dois scripts emitem no leiaute `nt004` (produção atual) por padrão; `NFSE_LAYOUT=nt009` troca para o NT 009 (versão 1.02 dos leiautes: a DPS sai com `versao="1.02"`), disponível em Produção Restrita (produção em 08/12/2026, em endpoints novos cujas URLs ainda não foram publicadas). Ver [Leiautes](https://fm-s.github.io/open-nfse/guide/layouts).
+Os dois scripts emitem no leiaute `nt009` (NT 009, versão 1.02 dos leiautes) por padrão: desde 07/12/2026 a Produção Restrita só aceita a versão 1.02, e uma DPS `nt004` é rejeitada lá com E1235. `NFSE_LAYOUT=nt004` existe para quem aponta o exemplo para outro ambiente. Use uma série entre 1 e 49999 — a faixa da emissão por aplicativo próprio (E0010). Ver [Leiautes](https://fm-s.github.io/open-nfse/guide/layouts).
 
 ## Requisitos
 
@@ -30,7 +30,7 @@ export NFSE_CNPJ=00000000000100
 export NFSE_COD_MUN=2111300              # ex. São Luís/MA
 
 # (opcionais)
-export NFSE_LAYOUT=nt004                 # nt004 (default) ou nt009
+export NFSE_LAYOUT=nt009                 # nt009 (default) ou nt004
 export NFSE_SERIE=1
 export NFSE_N_DPS=1
 export NFSE_VALOR=100.00
@@ -48,7 +48,7 @@ Saída típica:
   expira em: 2026-06-05
 
 ▸ DPS a emitir:
-  layout: nt004
+  layout: nt009
   série:  1  nDPS: 1704000000
   valor:  R$ 100.00
 

@@ -42,6 +42,7 @@ O `nt009` passa a emitir em **Produção**: a Sefin Nacional da versão 1.02 foi
 
 ### Fixed
 
+- **`fetchDpsStatus` / `existsDpsStatus` e a reconciliação do replay voltam a funcionar** ([#4](https://github.com/Fm-s/open-nfse/issues/4), relato de @yago-fenix). A Sefin Nacional atual (SefinNacional_1.8.0, release 3 da NT 009) só aceita em `GET`/`HEAD /dps/{id}` os **42 caracteres** do Id, sem o prefixo `DPS`: com o `infDPS.Id` completo responde `400 E2400 "O ID da DPS deve conter 42 números"`. A lib mandava o Id completo — a consulta falhava com `HttpStatusError` 400 e o replay nunca conseguia reconciliar uma emissão. Agora a consulta vai pela forma de 42 caracteres; um 400/404 dela é confirmado pela forma completa antes de valer (uma Sefin que ainda só aceite o prefixo não gera um "não encontrada" falso). A API não muda: `idDps` continua sendo o `infDPS.Id` de 45 caracteres, e é ele que volta em `DpsStatusResult.idDps`. Conferido em Produção Restrita em 09/12/2026.
 - **`engines.node` passa a declarar `>=22.19.0`.** O pacote declarava `>=20`, mas o `undici` 8 (dependência desde a `0.11.1`) exige Node.js 22.19 ou mais novo. Em Node 20, o `npm install` passa a avisar (ou a falhar, com `engine-strict`) em vez de a lib quebrar em runtime.
 - README, documentação e exemplos: o requisito é **Node.js 22.19+** (diziam 20+).
 - README e documentação: `DpsCounter` e `RetryStore` são interfaces para a persistência que o consumidor já usa — os textos diziam "produção usa Postgres", que é só o banco dos exemplos.
@@ -49,8 +50,15 @@ O `nt009` passa a emitir em **Produção**: a Sefin Nacional da versão 1.02 foi
 - **CNPJ alfanumérico** (IN RFB nº 2.229/2024) sai no DANFSe com a máscara `00.000.000/0000-00` e com as letras. Antes o formatador contava só os dígitos: um CNPJ com 3 letras saía com máscara de CPF, sem as letras.
 - **Datas e horas do DANFSe** saem como `DD/MM/AAAA hh:mm:ss` no horário de Brasília (formato da NT 008). Antes a data do processamento saía em UTC, três horas à frente do `dhProc` do XML — uma nota processada à noite aparecia com a data do dia seguinte.
 
+### Produção Restrita — o que mudou por lá
+
+- **A Produção Restrita só aceita a versão 1.02 desde o release 3 (07/12/2026).** É um ambiente só, nos hosts de sempre, e uma DPS `nt004` (`versao="1.01"`) é rejeitada com `E1235` (`TVerNFSe`). Para testar em Produção Restrita, use `layout: 'nt009'`; o `nt004` só emite em Produção. Os exemplos (`examples/emit-nfse`) passam a usar `nt009` por padrão.
+- Ciclo conferido em Produção Restrita com esta versão, layout `nt009`, em 09/12/2026: `emitir` (NFS-e `versao="1.02"`, chave do release 3), `fetchByChave`, `fetchDpsStatus`/`existsDpsStatus`, `gerarDanfse`, `cancelar` e `fetchByNsu` (com `tipoConsulta`).
+- Série da DPS: a emissão por API usa as séries 1 a 49999; as faixas acima são dos emissores oficiais e a Sefin rejeita com `E0010`. A lib não tem guard para isso.
+
 ### Não verificado
 
+- A Produção não foi exercitada: a URL `sefin.nfse.gov.br/v2` vem do Swagger oficial, e o formato do Id em `/dps/{id}` foi conferido só em Produção Restrita (a consulta em duas formas cobre os dois comportamentos).
 - Em Produção, cada Sefin recebe as DPS da sua versão. Não há informação oficial sobre a Sefin 1.02 devolver, em `GET /nfse/{chave}` ou `GET /dps/{id}`, notas emitidas na Sefin 1.01, nem o contrário — consulte uma nota com um cliente do layout em que ela foi emitida. O replay já não trata o 404 de outra Sefin como prova de que a nota não existe (`nfse.replay.reconcile_outro_layout`, desde a 0.12.0).
 - `GET /DFe/PrimeiroNSU/{data}` (primeiro NSU do contribuinte numa data), presente no Swagger do ADN, não está embrulhado pela lib.
 

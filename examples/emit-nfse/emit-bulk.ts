@@ -18,7 +18,8 @@ const codMun = process.env.NFSE_COD_MUN;
 const quantidade = Number(process.env.NFSE_LOTE_QTD ?? '3');
 const concorrencia = Number(process.env.NFSE_LOTE_CONCORRENCIA ?? '2');
 const confirmaEmissao = process.env.NFSE_CONFIRMA_EMISSAO === 'yes';
-const layoutEnv = process.env.NFSE_LAYOUT ?? 'nt004';
+// Produção Restrita só aceita a versão 1.02 desde 07/12/2026: o `nt004` é rejeitado lá (E1235).
+const layoutEnv = process.env.NFSE_LAYOUT ?? 'nt009';
 
 if (!certPath || !password || !cnpj || !codMun) {
   console.error(
@@ -28,7 +29,7 @@ if (!certPath || !password || !cnpj || !codMun) {
   console.error('    NFSE_LOTE_QTD=3          # quantas DPS gerar no lote');
   console.error('    NFSE_LOTE_CONCORRENCIA=2 # requisições em paralelo');
   console.error('    NFSE_CONFIRMA_EMISSAO=yes # realmente envia (default: só monta o lote)');
-  console.error('    NFSE_LAYOUT=nt004         # nt004 (default) ou nt009');
+  console.error('    NFSE_LAYOUT=nt009         # nt009 (default) ou nt004');
   console.error('');
   process.exit(1);
 }

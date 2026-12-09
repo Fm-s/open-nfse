@@ -19,6 +19,8 @@ Erros transientes cobrem `NetworkError`, `TimeoutError`, `ServerError` (5xx) e `
 
 **Não envolva esta chamada em retry loop próprio para 429/5xx.** Cada `emitir()` consome um `nDPS` antes do POST; um wrapper externo que recapta e retenta queima números da série e cria buracos permanentes no sequencial. A lib já persiste o pendente — use `replayPendingEvents` (ver seção 4).
 
+**Série da DPS:** quem emite por API (aplicativo próprio) usa séries de **1 a 49999**. As faixas acima são dos emissores oficiais (móvel, web, transcrição manual) e a Sefin rejeita com `E0010`; o XSD recusa de 90000 em diante.
+
 ## Setup
 
 `dpsCounter` é obrigatório (ou passe `nDPS` explícito em cada chamada); `retryStore` é obrigatório se você quiser que falhas transientes sejam persistidas em vez de lançar:

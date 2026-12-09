@@ -21,7 +21,7 @@ const cliente = new NfseClient({
 });
 ```
 
-Em Produção Restrita os hosts são os mesmos para os dois leiautes; em Produção, o `nt009` emite na Sefin Nacional da versão 1.02 ([abaixo](#endpoints-1-02)). O `nt009` está em Produção Restrita desde 20/10/2026 e em Produção desde 08/12/2026; o `nt004` segue nos endpoints atuais (1.01) durante a transição — valide o `nt009` em `ProducaoRestrita` antes de trocar. Detalhes em [Leiautes](./layouts.md).
+Em Produção Restrita há um ambiente só, que desde 07/12/2026 aceita apenas a versão 1.02 — lá só o `nt009` emite ([abaixo](#endpoints-1-02)); em Produção, o `nt009` emite na Sefin Nacional da versão 1.02 ([abaixo](#endpoints-1-02)). O `nt009` está em Produção Restrita desde 20/10/2026 e em Produção desde 08/12/2026; o `nt004` segue nos endpoints atuais (1.01) durante a transição — valide o `nt009` em `ProducaoRestrita` antes de trocar. Detalhes em [Leiautes](./layouts.md).
 
 ## Hosts por ambiente
 
@@ -158,7 +158,7 @@ O que **não** muda com o `layout`:
 
 - **ADN para contribuintes** (`fetchByNsu`): continua em `adn.nfse.gov.br/contribuintes`. O "ADN v2" publicado junto (`adn.nfse.gov.br/v2`) é a API de **recepção** usada pelos municípios para compartilhar documentos (`POST /DFe`), não a de distribuição — a API de contribuintes não tem endereço por versão.
 - **Parâmetros municipais**: `adn.nfse.gov.br/parametrizacao`.
-- **Produção Restrita**: um ambiente só; os dois layouts usam os mesmos hosts.
+- **Produção Restrita**: um ambiente só, nos hosts de sempre. Desde o release 3 da NT 009 (07/12/2026) a Sefin de lá só aceita a versão 1.02: uma DPS `nt004` é rejeitada com `E1235` (`versao` fora do `TVerNFSe`). Para testar em Produção Restrita, use `layout: 'nt009'`; o `nt004` só pode ser exercitado em Produção. Conferido em 09/12/2026 com a 0.12.1: emissão, consulta por chave e por DPS, cancelamento e DF-e do `nt009`.
 
 ::: warning O que não está confirmado
 Cada Sefin de Produção recebe as DPS da sua versão. Não há informação oficial sobre a Sefin 1.02 devolver, em `GET /nfse/{chave}` ou `GET /dps/{id}`, notas emitidas na Sefin 1.01 (e vice-versa). Por isso o replay de uma emissão de outro layout nunca trata o 404 como prova de que a nota não existe (`nfse.replay.reconcile_outro_layout`), e a consulta de uma nota deve ser feita com um cliente do layout em que ela foi emitida. A distribuição por NSU é uma só para o contribuinte.
