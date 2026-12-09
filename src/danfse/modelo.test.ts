@@ -2,9 +2,20 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { NFSe } from '../nfse/domain.js';
-import { CodigoNaoNif, IndicadorDestinatario, SituacaoNfse } from '../nfse/enums.js';
+import {
+  CodigoNaoNif,
+  CST,
+  FinalidadeNFSe,
+  IndicadorDestinatario,
+  SituacaoNfse,
+  TipoExigSuspensa,
+  TipoImunidadeISSQN,
+  TipoRetISSQN,
+  TipoRetPisCofins,
+  TipoTribISSQN,
+} from '../nfse/enums.js';
 import { parseNfseXml } from '../nfse/parse-xml.js';
-import { type BlocoPessoa, montarModeloDanfse } from './modelo.js';
+import { type BlocoIssqn, type BlocoPessoa, montarModeloDanfse } from './modelo.js';
 
 const CHAVE = '21113002200574753000100000000000146726037032711025';
 const SAMPLE = parseNfseXml(
@@ -278,5 +289,355 @@ describe('casos dirigidos — pessoas e opções', () => {
   it('datas inválidas num DTO montado à mão viram traço', () => {
     const m = montarModeloDanfse(comDps(SAMPLE, { dhEmi: new Date(Number.NaN) }));
     expect(m.identificacao.emissaoDps).toBe('-');
+  });
+});
+
+/** Copia a NFS-e trocando campos de `infDPS/valores/trib`. */
+function comTrib(base: NFSe, patch: Record<string, unknown>): NFSe {
+  const valores = base.infNFSe.DPS.infDPS.valores;
+  return comDps(base, { valores: { ...valores, trib: { ...valores.trib, ...patch } } });
+}
+
+describe('amostra real nt004 — serviço, tributos e totais', () => {
+  const m = montarModeloDanfse(SAMPLE);
+
+  it('serviço', () => {
+    expect(m.servico.codigos).toBe('25.01.01 / -');
+    expect(m.servico.nbs).toBe('-');
+    expect(m.servico.localPrestacao).toBe('São Luís / MA / BR');
+    expect(m.servico.descricaoTributacao).toBe(
+      'Funerais, inclusive fornecimento de caixão, urna ou esquifes; aluguel de capela; transporte do corpo cadavérico; fornecimento de flores, coroas e outros paramentos; de...',
+    );
+    expect(m.servico.descricaoServico).toBe(SAMPLE.infNFSe.DPS.infDPS.serv.cServ.xDescServ);
+    expect(m.servico.descricaoServico).toContain('\n');
+  });
+
+  it('ISSQN: linha do regime especial sempre, linha do benefício suprimida', () => {
+    expect(m.issqn).toEqual({
+      tipoTributacao: 'Operação tributável',
+      localIncidencia: 'São Luís / MA / BR',
+      regimeEspecial: 'Nenhum',
+      tipoImunidade: '-',
+      suspensao: '-',
+      numeroProcesso: '-',
+      baseCalculo: '-',
+      aliquota: '-',
+      retencao: 'Não Retido',
+      issqnApurado: '-',
+    });
+  });
+
+  it('federal, IBS/CBS e totais', () => {
+    expect(m.federal).toEqual({
+      irrf: '-',
+      cp: '-',
+      contribSociais: '-',
+      linhaPisCofins: { pis: '-', cofins: '-', descricao: '-' },
+    });
+    expect(new Set(Object.values(m.ibsCbs))).toEqual(new Set(['-']));
+    expect(m.total).toEqual({
+      valorServico: 'R$ 51,60',
+      descontoIncondicionado: '-',
+      descontoCondicionado: '-',
+      totalRetencoes: '-',
+      valorLiquido: 'R$ 51,60',
+      totalIbsCbs: '-',
+      valorLiquidoMaisIbsCbs: '-',
+    });
+    expect(m.informacoesComplementares).toEqual({
+      texto: '',
+      totaisAproximados:
+        'Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Simples Nacional: 0,00 %',
+    });
+  });
+});
+
+describe('fixture máxima nt009 — serviço, tributos e totais', () => {
+  const m = montarModeloDanfse(MAX);
+
+  it('serviço usa a descrição municipal', () => {
+    expect(m.servico).toEqual({
+      codigos: '25.01.01 / 001',
+      nbs: '1.2345.67.89',
+      localPrestacao: 'São Luís / MA / BR',
+      descricaoTributacao: 'Locação',
+      descricaoServico: 'Locação de imóvel',
+    });
+  });
+
+  it('ISSQN com a linha do benefício municipal', () => {
+    expect(m.issqn).toEqual({
+      tipoTributacao: 'Operação tributável',
+      localIncidencia: 'São Luís / MA / BR',
+      regimeEspecial: 'Nenhum',
+      tipoImunidade: '-',
+      suspensao: '-',
+      numeroProcesso: '-',
+      beneficio: {
+        tipo: 'Redução da BC em %',
+        calculo: 'R$ 12,50',
+        deducoesReducoes: 'R$ 230,00',
+        descontoIncondicionado: 'R$ 10,00',
+      },
+      baseCalculo: 'R$ 947,50',
+      aliquota: '2,00 %',
+      retencao: 'Não Retido',
+      issqnApurado: 'R$ 18,95',
+    });
+  });
+
+  it('IBS/CBS com os campos renomeados da versão 1.02', () => {
+    expect(m.ibsCbs).toEqual({
+      cstClassTrib: '000 / 000001',
+      indicadorOperacao: '100301 / 2111300 / São Luís / MA',
+      exclusoesReducoes: 'R$ 228,95',
+      baseCalculo: 'R$ 800,00',
+      reducoesAliquota: '0,05 % / 0,06 % / 0,07 %',
+      aliquotaIbs: '0,10 % / 0,20 %',
+      aliqEfetivaMun: '0,18 %',
+      valorMun: 'R$ 1,44',
+      aliqEfetivaUf: '0,09 %',
+      valorUf: 'R$ 0,72',
+      valorTotalIbs: 'R$ 2,16',
+      aliquotaCbs: '0,90 %',
+      aliqEfetivaCbs: '0,83 %',
+      valorTotalCbs: 'R$ 6,64',
+    });
+  });
+
+  it('totais e informações complementares', () => {
+    expect(m.total).toEqual({
+      valorServico: 'R$ 1.000,00',
+      descontoIncondicionado: 'R$ 10,00',
+      descontoCondicionado: 'R$ 5,00',
+      totalRetencoes: 'R$ 7,25',
+      valorLiquido: 'R$ 973,80',
+      totalIbsCbs: 'R$ 8,80',
+      valorLiquidoMaisIbsCbs: 'R$ 1.003,50',
+    });
+    expect(m.informacoesComplementares).toEqual({
+      texto:
+        'NFS-e Subst.: 21113002200574753000100000000000146726037032711026 | Insc. Imob.: IMOB-1 | Cod. Evt.: EVT-2026-001',
+      totaisAproximados:
+        'Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Federais: - ; Estaduais: - ; Municipais: -',
+    });
+  });
+});
+
+describe('casos dirigidos — tributos', () => {
+  const NAO_SUJEITA = {
+    suprimido: 'TRIBUTAÇÃO MUNICIPAL (ISSQN) - OPERAÇÃO NÃO SUJEITA AO ISSQN',
+  };
+
+  it('ISSQN não sujeito: tribISSQN = 4', () => {
+    const m = montarModeloDanfse(
+      comTrib(SAMPLE, {
+        tribMun: { tribISSQN: TipoTribISSQN.NaoIncidencia, tpRetISSQN: TipoRetISSQN.NaoRetido },
+      }),
+    );
+    expect(m.issqn).toEqual(NAO_SUJEITA);
+  });
+
+  it('ISSQN não sujeito: nt009 sem valores/trib (e totais aproximados em traço)', () => {
+    const { trib: _trib, ...valores } = MAX.infNFSe.DPS.infDPS.valores;
+    const m = montarModeloDanfse(comDps(MAX, { valores }));
+    expect(m.issqn).toEqual(NAO_SUJEITA);
+    expect(m.informacoesComplementares.totaisAproximados).toBe(
+      'Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Federais: - ; Estaduais: - ; Municipais: -',
+    );
+    expect(m.federal).toEqual({
+      irrf: '-',
+      cp: '-',
+      contribSociais: '-',
+      linhaPisCofins: { pis: '-', cofins: '-', descricao: '-' },
+    });
+  });
+
+  it('imunidade continua imprimindo o bloco, com a descrição truncada em 40', () => {
+    const m = montarModeloDanfse(
+      comTrib(SAMPLE, {
+        tribMun: {
+          tribISSQN: TipoTribISSQN.Imunidade,
+          tpImunidade: TipoImunidadeISSQN.LivrosJornais,
+          tpRetISSQN: TipoRetISSQN.NaoRetido,
+        },
+      }),
+    );
+    expect((m.issqn as BlocoIssqn).tipoTributacao).toBe('Imunidade');
+    expect((m.issqn as BlocoIssqn).tipoImunidade).toBe('Livros, jornais, periódicos e o papel...');
+  });
+
+  it('suspensão da exigibilidade e benefício informado só na DPS', () => {
+    const m = montarModeloDanfse(
+      comTrib(SAMPLE, {
+        tribMun: {
+          tribISSQN: TipoTribISSQN.OperacaoTributavel,
+          tpRetISSQN: TipoRetISSQN.RetidoPeloTomador,
+          exigSusp: { tpSusp: TipoExigSuspensa.ProcessoAdministrativo, nProcesso: 'PA-2026/15' },
+          BM: { nBM: '21113000100001', vRedBCBM: 7.5 },
+        },
+      }),
+    );
+    expect(m.issqn).toMatchObject({
+      suspensao: 'Exigibilidade Suspensa por Processo A...',
+      numeroProcesso: 'PA-2026/15',
+      retencao: 'Retido pelo Tomador',
+      beneficio: {
+        tipo: '-',
+        calculo: 'R$ 7,50',
+        deducoesReducoes: '-',
+        descontoIncondicionado: '-',
+      },
+    });
+  });
+
+  it('tpRetPisCofins = 1 soma PIS/COFINS às contribuições retidas e zera o débito próprio', () => {
+    const tribFed = {
+      vRetCSLL: 10,
+      piscofins: {
+        CST: CST.TributavelAliquotaBasica,
+        vPis: 6.5,
+        vCofins: 30,
+        tpRetPisCofins: TipoRetPisCofins.PisCofinsRetidos,
+      },
+    };
+    expect(montarModeloDanfse(comTrib(SAMPLE, { tribFed })).federal).toEqual({
+      irrf: '-',
+      cp: '-',
+      contribSociais: 'R$ 46,50',
+      linhaPisCofins: { pis: 'R$ 0,00', cofins: 'R$ 0,00', descricao: 'PIS/COFINS Retidos' },
+    });
+  });
+
+  it('demais códigos de retenção imprimem os valores informados', () => {
+    const tribFed = {
+      vRetIRRF: 1.5,
+      vRetCP: 11,
+      vRetCSLL: 10,
+      piscofins: {
+        CST: CST.TributavelAliquotaBasica,
+        vPis: 6.5,
+        vCofins: 30,
+        tpRetPisCofins: TipoRetPisCofins.PisCofinsCsllRetidos,
+      },
+    };
+    expect(montarModeloDanfse(comTrib(SAMPLE, { tribFed })).federal).toEqual({
+      irrf: 'R$ 1,50',
+      cp: 'R$ 11,00',
+      contribSociais: 'R$ 10,00',
+      linhaPisCofins: {
+        pis: 'R$ 6,50',
+        cofins: 'R$ 30,00',
+        descricao: 'PIS/COFINS/CSLL Retidos',
+      },
+    });
+  });
+
+  it('linha de PIS/COFINS some para competência de 2027 em diante; o bloco fica', () => {
+    const m2027 = montarModeloDanfse(
+      comDps(SAMPLE, { dCompet: new Date('2027-01-01T00:00:00-03:00') }),
+    );
+    expect(m2027.federal).toEqual({ irrf: '-', cp: '-', contribSociais: '-' });
+    const dez2026 = montarModeloDanfse(
+      comDps(SAMPLE, { dCompet: new Date('2026-12-31T00:00:00-03:00') }),
+    );
+    expect(dez2026.federal.linhaPisCofins).toBeDefined();
+  });
+
+  it('totais aproximados em valor e em percentual', () => {
+    const emValor = montarModeloDanfse(
+      comTrib(SAMPLE, {
+        totTrib: { vTotTrib: { vTotTribFed: 5, vTotTribEst: 0, vTotTribMun: 4 } },
+      }),
+    );
+    expect(emValor.informacoesComplementares.totaisAproximados).toBe(
+      'Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Federais: R$ 5,00 ; Estaduais: R$ 0,00 ; Municipais: R$ 4,00',
+    );
+    const emPercentual = montarModeloDanfse(
+      comTrib(SAMPLE, {
+        totTrib: { pTotTrib: { pTotTribFed: 13.45, pTotTribEst: 0, pTotTribMun: 4 } },
+      }),
+    );
+    expect(emPercentual.informacoesComplementares.totaisAproximados).toBe(
+      'Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Federais: 13,45 % ; Estaduais: 0,00 % ; Municipais: 4,00 %',
+    );
+  });
+
+  it('informações complementares: ordem, rótulos, quebras de linha e teto de 2000', () => {
+    const serv = {
+      ...SAMPLE.infNFSe.DPS.infDPS.serv,
+      infoCompl: {
+        xInfComp: 'linha 1\nlinha 2',
+        docRef: 'REF-9',
+        idDocTec: 'ART 123',
+        xPed: 'PED-7',
+        gItemPed: { xItemPed: ['1', '2'] },
+      },
+      obra: { inscImobFisc: 'IMOB-9', identificacao: { cObra: 'OBRA-1' } },
+    };
+    const m = montarModeloDanfse(
+      comInf(comDps(SAMPLE, { serv }), { xOutInf: 'Uso da prefeitura' }),
+    );
+    expect(m.informacoesComplementares.texto).toBe(
+      'Inf. Cont.: linha 1 linha 2 | Doc. Ref.: REF-9 | Cod. Obra: OBRA-1 | Insc. Imob.: IMOB-9 | Doc. Tec.: ART 123 | Núm. Ped.: PED-7 | Item Ped.: 1, 2 | Inf. A. T. Mun.: Uso da prefeitura',
+    );
+    const longo = montarModeloDanfse(comInf(SAMPLE, { xOutInf: 'x'.repeat(2500) }));
+    expect(longo.informacoesComplementares.texto).toHaveLength(2000);
+    expect(longo.informacoesComplementares.texto.endsWith('...')).toBe(true);
+  });
+
+  it('serviço prestado no exterior e descrição acima de 1300 caracteres', () => {
+    const base = SAMPLE.infNFSe.DPS.infDPS.serv;
+    const serv = {
+      ...base,
+      locPrest: { cPaisPrestacao: 'US' },
+      cServ: { ...base.cServ, xDescServ: 'd'.repeat(1400) },
+    };
+    const m = montarModeloDanfse(comInf(comDps(SAMPLE, { serv }), { xLocPrestacao: 'New York' }));
+    expect(m.servico.localPrestacao).toBe('New York / - / US');
+    expect(m.servico.descricaoServico).toBe(`${'d'.repeat(1297)}...`);
+  });
+
+  it('nt004 com IBS/CBS: CST em trib/gIBSCBS, destinatário e finalidade dentro do grupo', () => {
+    const dpsIbsCbs = {
+      finNFSe: FinalidadeNFSe.Regular,
+      cIndOp: '100301',
+      indDest: IndicadorDestinatario.TomadorEhDestinatario,
+      imovel: { inscImobFisc: 'IMOB-4', identificacao: { cCIB: 'ABC12345' } },
+      valores: { trib: { gIBSCBS: { CST: '000', cClassTrib: '000001' } } },
+    };
+    const nfseIbsCbs = {
+      cLocalidadeIncid: '2111300',
+      xLocalidadeIncid: 'São Luís',
+      valores: {
+        vBC: 51.6,
+        vCalcReeRepRes: 1,
+        uf: { pIBSUF: 0.1, pAliqEfetUF: 0.1 },
+        mun: { pIBSMun: 0.1, pAliqEfetMun: 0.1 },
+        fed: { pCBS: 0.9, pAliqEfetCBS: 0.9 },
+      },
+      totCIBS: {
+        vTotNF: 52,
+        gIBS: { vIBSTot: 0.1, gIBSUFTot: { vIBSUF: 0.05 }, gIBSMunTot: { vIBSMun: 0.05 } },
+        gCBS: { vCBS: 0.3 },
+      },
+    };
+    const m = montarModeloDanfse(
+      comInf(comDps(SAMPLE, { IBSCBS: dpsIbsCbs }), { IBSCBS: nfseIbsCbs }),
+    );
+    expect(m.ibsCbs.cstClassTrib).toBe('000 / 000001');
+    expect(m.ibsCbs.indicadorOperacao).toBe('100301 / 2111300 / São Luís / MA');
+    expect(m.ibsCbs.exclusoesReducoes).toBe('R$ 1,00');
+    expect(m.ibsCbs.reducoesAliquota).toBe('-');
+    expect(m.ibsCbs.aliquotaIbs).toBe('0,10 % / 0,10 %');
+    expect(m.identificacao.finalidade).toBe('NFS-e regular');
+    expect(m.destinatario).toEqual({
+      suprimido: 'O DESTINATÁRIO É O PRÓPRIO TOMADOR/ADQUIRENTE DA OPERAÇÃO',
+    });
+    expect(m.total.totalIbsCbs).toBe('R$ 0,40');
+    expect(m.total.valorLiquidoMaisIbsCbs).toBe('R$ 52,00');
+    expect(m.informacoesComplementares.texto).toBe('Insc. Imob.: IMOB-4');
+    // nt004: deduções/reduções = vCalcDR (ausente) + vCalcReeRepRes.
+    expect((m.issqn as BlocoIssqn).beneficio?.deducoesReducoes).toBe('R$ 1,00');
   });
 });

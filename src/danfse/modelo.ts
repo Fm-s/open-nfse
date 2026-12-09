@@ -12,9 +12,15 @@ import { descricao } from './descricoes.js';
 import {
   formatCep,
   formatCnpjCpf,
+  formatCodTribNac,
   formatData,
   formatDataHora,
+  formatMoeda,
+  formatNbs,
+  formatPercentual,
   formatTelefone,
+  semQuebras,
+  somar,
   TRACO,
   texto,
   truncar,
@@ -206,41 +212,25 @@ export function montarModeloDanfse(nfse: NFSe, opcoes: OpcoesModeloDanfse = {}):
     tomador: dps.toma ? pessoa(dps.toma) : { suprimido: TOMADOR_NAO_IDENTIFICADO },
     destinatario: blocoDestinatario(nfse, pessoa),
     intermediario: dps.interm ? pessoa(dps.interm) : { suprimido: INTERMEDIARIO_NAO_IDENTIFICADO },
-    servico: {
-      codigos: TRACO,
-      nbs: TRACO,
-      localPrestacao: TRACO,
-      descricaoTributacao: TRACO,
-      descricaoServico: TRACO,
-    },
-    issqn: { suprimido: TRACO },
-    federal: { irrf: TRACO, cp: TRACO, contribSociais: TRACO },
-    ibsCbs: {
-      cstClassTrib: TRACO,
-      indicadorOperacao: TRACO,
-      exclusoesReducoes: TRACO,
-      baseCalculo: TRACO,
-      reducoesAliquota: TRACO,
-      aliquotaIbs: TRACO,
-      aliqEfetivaMun: TRACO,
-      valorMun: TRACO,
-      aliqEfetivaUf: TRACO,
-      valorUf: TRACO,
-      valorTotalIbs: TRACO,
-      aliquotaCbs: TRACO,
-      aliqEfetivaCbs: TRACO,
-      valorTotalCbs: TRACO,
-    },
+    servico: blocoServico(nfse),
+    issqn: blocoIssqn(nfse),
+    federal: blocoFederal(nfse),
+    ibsCbs: blocoIbsCbs(nfse),
     total: {
-      valorServico: TRACO,
-      descontoIncondicionado: TRACO,
-      descontoCondicionado: TRACO,
-      totalRetencoes: TRACO,
-      valorLiquido: TRACO,
-      totalIbsCbs: TRACO,
-      valorLiquidoMaisIbsCbs: TRACO,
+      valorServico: formatMoeda(dps.valores.vServPrest.vServ),
+      descontoIncondicionado: formatMoeda(dps.valores.vDescCondIncond?.vDescIncond),
+      descontoCondicionado: formatMoeda(dps.valores.vDescCondIncond?.vDescCond),
+      totalRetencoes: formatMoeda(inf.valores.vTotalRet),
+      valorLiquido: formatMoeda(inf.valores.vLiq),
+      totalIbsCbs: formatMoeda(
+        somar(inf.IBSCBS?.totCIBS.gIBS?.vIBSTot, inf.IBSCBS?.totCIBS.gCBS?.vCBS),
+      ),
+      valorLiquidoMaisIbsCbs: formatMoeda(inf.IBSCBS?.totCIBS.vTotNF),
     },
-    informacoesComplementares: { texto: '', totaisAproximados: TRACO },
+    informacoesComplementares: {
+      texto: textoComplementar(nfse),
+      totaisAproximados: totaisAproximados(nfse),
+    },
     ...marcaDagua(opcoes.situacao),
     ...(opcoes.canhoto === true
       ? { canhoto: { numeroEChave: `${texto(inf.nNFSe)} / ${inf.chaveAcesso}` } }
@@ -357,4 +347,262 @@ function blocoPessoa(fonte: FontePessoa, nfse: NFSe, opcoes: OpcoesModeloDanfse)
     endereco,
     email: truncar(texto(fonte.email ?? emit?.email), 80),
   };
+}
+
+function blocoServico(nfse: NFSe): DanfseModelo['servico'] {
+  const inf = nfse.infNFSe;
+  const { locPrest, cServ } = inf.DPS.infDPS.serv;
+  // UF pela tabela do IBGE e país pelo código ISO de 2 letras ("Ex.: BR").
+  const [uf, pais] =
+    'cLocPrestacao' in locPrest
+      ? [ufDoCodigoIbge(locPrest.cLocPrestacao) ?? TRACO, 'BR']
+      : [TRACO, texto(locPrest.cPaisPrestacao)];
+  return {
+    codigos: `${formatCodTribNac(cServ.cTribNac)} / ${texto(cServ.cTribMun)}`,
+    nbs: formatNbs(cServ.cNBS),
+    localPrestacao: `${texto(inf.xLocPrestacao)} / ${uf} / ${pais}`,
+    // "SE xTribMun <> '' ENTAO Descrição Municipal SENAO Descrição Nacional."
+    descricaoTributacao: truncar(texto(inf.xTribMun?.trim() ? inf.xTribMun : inf.xTribNac), 170),
+    descricaoServico: truncar(texto(cServ.xDescServ), 1300),
+  };
+}
+
+/** Soma dos ajustes da base de cálculo calculados pela Sefin no grupo IBSCBS da NFS-e. */
+function ajustesBcIbsCbs(nfse: NFSe): number | undefined {
+  if (nfse.layout === 'nt004') return nfse.infNFSe.IBSCBS?.valores.vCalcReeRepRes;
+  const valores = nfse.infNFSe.IBSCBS?.valores;
+  return somar(valores?.vCalcAjusteBCIBSCBS, valores?.vCalcAjusteBCLocImoveis);
+}
+
+/** Dedução/redução da base do ISSQN: calculada pela Sefin ou, na falta, a informada na DPS. */
+function deducaoIssqn(nfse: NFSe): number | undefined {
+  if (nfse.layout === 'nt009') return nfse.infNFSe.valores.vCalcAjusteBCISSQN;
+  const informada = nfse.infNFSe.DPS.infDPS.valores.vDedRed;
+  return (
+    nfse.infNFSe.valores.vCalcDR ?? (informada && 'vDR' in informada ? informada.vDR : undefined)
+  );
+}
+
+const ISSQN_NAO_SUJEITA = 'TRIBUTAÇÃO MUNICIPAL (ISSQN) - OPERAÇÃO NÃO SUJEITA AO ISSQN';
+
+function blocoIssqn(nfse: NFSe): BlocoIssqn | BlocoSuprimido {
+  const inf = nfse.infNFSe;
+  const dps = inf.DPS.infDPS;
+  const tribMun = dps.valores.trib?.tribMun;
+  // Nota 4: operação sem incidência do ISSQN — a nota não traz o grupo de
+  // tributação (possível no nt009) ou declara "4 - Não Incidência".
+  if (!tribMun || tribMun.tribISSQN === '4') return { suprimido: ISSQN_NAO_SUJEITA };
+
+  const tipoBeneficio = inf.valores.tpBM;
+  const calculoBeneficio =
+    inf.valores.vCalcBM ??
+    (tribMun.BM && 'vRedBCBM' in tribMun.BM ? tribMun.BM.vRedBCBM : undefined);
+  const deducoes = somar(deducaoIssqn(nfse), ajustesBcIbsCbs(nfse));
+  const descontoIncondicionado = dps.valores.vDescCondIncond?.vDescIncond;
+  // Nota 5: a linha pode ser suprimida quando nenhum dos seus campos existe.
+  const temLinhaBeneficio = [
+    tipoBeneficio,
+    calculoBeneficio,
+    deducoes,
+    descontoIncondicionado,
+  ].some((v) => v !== undefined);
+
+  return {
+    tipoTributacao: descricao('tribISSQN', tribMun.tribISSQN),
+    localIncidencia: `${texto(inf.xLocIncid)} / ${ufDoCodigoIbge(inf.cLocIncid) ?? TRACO} / ${texto(tribMun.cPaisResult ?? 'BR')}`,
+    // `regEspTrib` é obrigatório no XSD: esta linha nunca fica vazia.
+    regimeEspecial: truncar(descricao('regEspTrib', dps.prest.regTrib.regEspTrib), 27),
+    tipoImunidade: truncar(descricao('tpImunidade', tribMun.tpImunidade), 40),
+    suspensao: truncar(descricao('tpSusp', tribMun.exigSusp?.tpSusp), 40),
+    numeroProcesso: texto(tribMun.exigSusp?.nProcesso),
+    ...(temLinhaBeneficio
+      ? {
+          beneficio: {
+            tipo: truncar(descricao('tpBM', tipoBeneficio), 40),
+            calculo: formatMoeda(calculoBeneficio),
+            deducoesReducoes: formatMoeda(deducoes),
+            descontoIncondicionado: formatMoeda(descontoIncondicionado),
+          },
+        }
+      : {}),
+    baseCalculo: formatMoeda(inf.valores.vBC),
+    aliquota: formatPercentual(inf.valores.pAliqAplic),
+    retencao: descricao('tpRetISSQN', tribMun.tpRetISSQN),
+    issqnApurado: formatMoeda(inf.valores.vISSQN),
+  };
+}
+
+function blocoFederal(nfse: NFSe): DanfseModelo['federal'] {
+  const dps = nfse.infNFSe.DPS.infDPS;
+  const tribFed = dps.valores.trib?.tribFed;
+  const pisCofins = tribFed?.piscofins;
+  // NT 008 v1.02: "Quando tpRetPisCofins = 1 (PIS/COFINS Retido)", PIS e COFINS
+  // entram nas contribuições sociais retidas e saem zerados do débito próprio.
+  // A NT não trata os códigos 3 a 9 da NT 007.
+  const pisCofinsRetidos = pisCofins?.tpRetPisCofins === '1';
+  // Nota 6: a linha de PIS/COFINS só existe para competência até 2026.
+  const anoCompetencia = Number(formatData(dps.dCompet).slice(-4));
+  const imprimeLinhaPisCofins = !(anoCompetencia > 2026);
+
+  return {
+    irrf: formatMoeda(tribFed?.vRetIRRF),
+    cp: formatMoeda(tribFed?.vRetCP),
+    contribSociais: formatMoeda(
+      pisCofinsRetidos
+        ? somar(tribFed?.vRetCSLL, pisCofins?.vPis, pisCofins?.vCofins)
+        : tribFed?.vRetCSLL,
+    ),
+    ...(imprimeLinhaPisCofins
+      ? {
+          linhaPisCofins: {
+            pis: formatMoeda(pisCofinsRetidos ? 0 : pisCofins?.vPis),
+            cofins: formatMoeda(pisCofinsRetidos ? 0 : pisCofins?.vCofins),
+            descricao: truncar(descricao('tpRetPisCofins', pisCofins?.tpRetPisCofins), 35),
+          },
+        }
+      : {}),
+  };
+}
+
+/** Junta as partes com ` / `; o campo inteiro vira traço quando nenhuma existe. */
+function concatenar(...partes: (string | undefined)[]): string {
+  return partes.every((p) => p === undefined || p === TRACO)
+    ? TRACO
+    : partes.map((p) => p ?? TRACO).join(' / ');
+}
+
+function blocoIbsCbs(nfse: NFSe): DanfseModelo['ibsCbs'] {
+  const inf = nfse.infNFSe;
+  const dps = inf.DPS.infDPS;
+  const calculado = inf.IBSCBS;
+  // CST/cClassTrib: em `trib/gIBSCBS` no nt004, direto em `trib` no nt009.
+  const classificacao =
+    nfse.layout === 'nt004'
+      ? nfse.infNFSe.DPS.infDPS.IBSCBS?.valores.trib.gIBSCBS
+      : nfse.infNFSe.DPS.infDPS.IBSCBS?.valores.trib;
+  const pisCofins = dps.valores.trib?.tribFed?.piscofins;
+  const valores = calculado?.valores;
+  const totais = calculado?.totCIBS;
+  const semGrupo = calculado === undefined && dps.IBSCBS === undefined;
+
+  return {
+    cstClassTrib: concatenar(classificacao?.CST, classificacao?.cClassTrib),
+    indicadorOperacao: concatenar(
+      dps.IBSCBS?.cIndOp,
+      calculado?.cLocalidadeIncid,
+      calculado?.xLocalidadeIncid,
+      ufDoCodigoIbge(calculado?.cLocalidadeIncid),
+    ),
+    // "Somatório de todos estes campos" — só faz sentido numa nota com IBS/CBS.
+    exclusoesReducoes: formatMoeda(
+      semGrupo
+        ? undefined
+        : somar(
+            dps.valores.vDescCondIncond?.vDescIncond,
+            ajustesBcIbsCbs(nfse),
+            inf.valores.vISSQN,
+            pisCofins?.vPis,
+            pisCofins?.vCofins,
+          ),
+    ),
+    baseCalculo: formatMoeda(valores?.vBC),
+    reducoesAliquota: concatenar(
+      percentualOpcional(valores?.uf.pRedAliqUF),
+      percentualOpcional(valores?.mun.pRedAliqMun),
+      percentualOpcional(valores?.fed.pRedAliqCBS),
+    ),
+    aliquotaIbs: concatenar(
+      percentualOpcional(valores?.uf.pIBSUF),
+      percentualOpcional(valores?.mun.pIBSMun),
+    ),
+    aliqEfetivaMun: formatPercentual(valores?.mun.pAliqEfetMun),
+    valorMun: formatMoeda(totais?.gIBS?.gIBSMunTot.vIBSMun),
+    aliqEfetivaUf: formatPercentual(valores?.uf.pAliqEfetUF),
+    valorUf: formatMoeda(totais?.gIBS?.gIBSUFTot.vIBSUF),
+    valorTotalIbs: formatMoeda(totais?.gIBS?.vIBSTot),
+    aliquotaCbs: formatPercentual(valores?.fed.pCBS),
+    aliqEfetivaCbs: formatPercentual(valores?.fed.pAliqEfetCBS),
+    valorTotalCbs: formatMoeda(totais?.gCBS?.vCBS),
+  };
+}
+
+function percentualOpcional(valor: number | undefined): string | undefined {
+  return valor === undefined ? undefined : formatPercentual(valor);
+}
+
+/** Inscrições imobiliárias fiscais: a da obra e as do grupo de imóvel do IBS/CBS. */
+function inscricoesImobiliarias(nfse: NFSe): (string | undefined)[] {
+  const daObra = nfse.infNFSe.DPS.infDPS.serv.obra?.inscImobFisc;
+  if (nfse.layout === 'nt004') {
+    return [daObra, nfse.infNFSe.DPS.infDPS.IBSCBS?.imovel?.inscImobFisc];
+  }
+  const unidades = nfse.infNFSe.DPS.infDPS.IBSCBS?.imovel?.gUnidImob ?? [];
+  return [daObra, ...unidades.map((u) => u.inscImobFisc)];
+}
+
+/**
+ * Informações complementares na ordem e com os rótulos da NT 008 (item 2.4.5
+ * e notas 7 a 9), separadas por pipes. O campo é um texto corrido: quebras de
+ * linha dentro dos valores viram espaço.
+ */
+function textoComplementar(nfse: NFSe): string {
+  const inf = nfse.infNFSe;
+  const dps = inf.DPS.infDPS;
+  const { infoCompl, obra, atvEvento } = dps.serv;
+  const lista = (valores: readonly (string | undefined)[] | undefined) =>
+    valores
+      ?.map((v) => v?.trim())
+      .filter(Boolean)
+      .join(', ');
+
+  const partes: [string, string | undefined][] = [
+    ['Inf. Cont.', infoCompl?.xInfComp],
+    ['NFS-e Subst.', dps.subst?.chSubstda],
+    ['Doc. Ref.', infoCompl?.docRef],
+    ['Cod. Obra', obra && 'cObra' in obra.identificacao ? obra.identificacao.cObra : undefined],
+    ['Insc. Imob.', lista(inscricoesImobiliarias(nfse))],
+    [
+      'Cod. Evt.',
+      atvEvento && 'idAtvEvt' in atvEvento.identificacao
+        ? atvEvento.identificacao.idAtvEvt
+        : undefined,
+    ],
+    ['Doc. Tec.', infoCompl?.idDocTec],
+    ['Núm. Ped.', infoCompl?.xPed],
+    ['Item Ped.', lista(infoCompl?.gItemPed?.xItemPed)],
+    ['Inf. A. T. Mun.', inf.xOutInf],
+  ];
+  const texto = partes
+    .map(([rotulo, valor]) => [rotulo, valor === undefined ? '' : semQuebras(valor)] as const)
+    .filter(([, valor]) => valor !== '')
+    .map(([rotulo, valor]) => `${rotulo}: ${valor}`)
+    .join(' | ');
+  return truncar(texto, 2000);
+}
+
+/** Linha fixa da nota 10 (Lei nº 12.741/2012). */
+function totaisAproximados(nfse: NFSe): string {
+  const prefixo = 'Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: ';
+  const tres = (federais: string, estaduais: string, municipais: string) =>
+    `${prefixo}Federais: ${federais} ; Estaduais: ${estaduais} ; Municipais: ${municipais}`;
+  const totTrib = nfse.infNFSe.DPS.infDPS.valores.trib?.totTrib;
+
+  if (totTrib && 'vTotTrib' in totTrib) {
+    const v = totTrib.vTotTrib;
+    return tres(formatMoeda(v.vTotTribFed), formatMoeda(v.vTotTribEst), formatMoeda(v.vTotTribMun));
+  }
+  if (totTrib && 'pTotTrib' in totTrib) {
+    const p = totTrib.pTotTrib;
+    return tres(
+      formatPercentual(p.pTotTribFed),
+      formatPercentual(p.pTotTribEst),
+      formatPercentual(p.pTotTribMun),
+    );
+  }
+  // A NT só prevê os três valores ou os três percentuais. O Simples Nacional
+  // informa uma alíquota única; quem opta por não informar fica com traços.
+  if (totTrib && 'pTotTribSN' in totTrib) {
+    return `${prefixo}Simples Nacional: ${formatPercentual(totTrib.pTotTribSN)}`;
+  }
+  return tres(TRACO, TRACO, TRACO);
 }
