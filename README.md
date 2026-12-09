@@ -45,7 +45,7 @@ Acompanhamento e roteiro de verificação em [`specs/standards-watch.md`](./spec
 npm install open-nfse
 ```
 
-Requer Node.js 20+ e certificado digital A1 (ICP-Brasil) em `.pfx` ou `.p12` do CNPJ emitente habilitado no Emissor Nacional.
+Requer Node.js 22.19+ e certificado digital A1 (ICP-Brasil) em `.pfx` ou `.p12` do CNPJ emitente habilitado no Emissor Nacional.
 
 ## Migrando da 0.11
 
@@ -62,7 +62,7 @@ Lista completa, com antes/depois de cada item: [Migração 0.11 → 0.12](https:
 
 ## Exemplo mínimo
 
-Setup do cliente com counter atômico de `nDPS` e store de retry (in-memory para início rápido; produção usa Postgres). O `layout` fixa o leiaute do cliente — `NfseClient<'nt004'>` aqui — e as emissões só aceitam os tipos dele:
+Setup do cliente com counter atômico de `nDPS` e store de retry (in-memory para início rápido; em produção, implemente as duas interfaces sobre a persistência que você já usa). O `layout` fixa o leiaute do cliente — `NfseClient<'nt004'>` aqui — e as emissões só aceitam os tipos dele:
 
 ```typescript
 import {

@@ -6,7 +6,7 @@ O cliente é criado com `layout: 'nt004'` — o `layout` é obrigatório, mas s�
 
 ## Requisitos
 
-- Node.js 20+
+- Node.js 22.19+
 - Certificado A1 (ICP-Brasil, arquivo `.pfx`) habilitado em **Produção Restrita**
 - A lib já construída no repo pai (`npm run build` a partir da raiz)
 

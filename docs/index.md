@@ -12,11 +12,11 @@ Suporta os **dois leiautes** que convivem na virada da NT 009/2026: `nt004` (vig
 npm install open-nfse
 ```
 
-Requer Node.js 20+ e certificado digital A1 (ICP-Brasil) do CNPJ emitente. Vindo da 0.11? Veja [Migração 0.11 → 0.12](./guide/migracao-0.12.md).
+Requer Node.js 22.19+ e certificado digital A1 (ICP-Brasil) do CNPJ emitente. Vindo da 0.11? Veja [Migração 0.11 → 0.12](./guide/migracao-0.12.md).
 
 ## Exemplo mínimo
 
-Setup do cliente com `DpsCounter` (gera `nDPS` atomicamente) e `RetryStore` (persiste transientes). As versões in-memory cobrem testes; produção usa Postgres — [schema SQL sugerido](./guide/integracao.md). O `layout` fixa o leiaute do cliente (`NfseClient<'nt004'>` aqui) e as emissões só aceitam os tipos dele:
+Setup do cliente com `DpsCounter` (gera `nDPS` atomicamente) e `RetryStore` (persiste transientes). As versões in-memory cobrem testes; em produção, implemente as duas interfaces sobre a persistência que você já usa — há um [exemplo com schema SQL](./guide/integracao.md). O `layout` fixa o leiaute do cliente (`NfseClient<'nt004'>` aqui) e as emissões só aceitam os tipos dele:
 
 ```typescript
 import { readFileSync } from 'node:fs';

@@ -38,7 +38,7 @@ const cliente = new NfseClient({
 });
 ```
 
-Impls Postgres completas dos dois: [Integração em serviços](./integracao.md).
+Implementações de exemplo dos dois (em PostgreSQL): [Integração em serviços](./integracao.md).
 
 `layout` é **obrigatório, sem default** (`'nt004'` = produção atual; `'nt009'` = NT 009, produção em 08/12/2026 como versão 1.02 — em Produção, veja os [endpoints da versão 1.02](./ambientes.md#endpoints-1-02)). Ele tipa o cliente: `new NfseClient({ layout: 'nt004', … })` é um `NfseClient<'nt004'>`, cujo `emitir` só aceita params do `nt004` (sem `ajusteBC`/`ibsCbs`) e devolve `NfseNt004`. Chamador JS com valor desconhecido recebe `InvalidLayoutError` no construtor; DPS/params de outro layout, `LayoutMismatchError` antes de consumir o contador. Detalhes em [Leiautes](./layouts.md).
 
@@ -379,7 +379,7 @@ for (const r of rs) {
 ```
 
 Cada `emitir(params)` individual ainda:
-- Consulta o `DpsCounter` atomicamente (sua impl Postgres garante isso)
+- Consulta o `DpsCounter` atomicamente (a sua implementação precisa garantir isso)
 - Persiste `retry_pending` no `RetryStore` em falha transiente
 - Lança em rejeição permanente — exceto `UnreadableAuthorizedNfseError`, que é nota **autorizada** (vai para `nfse_autorizadas` com a `chaveAcesso`, nunca para rejeições)
 

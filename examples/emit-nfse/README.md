@@ -6,7 +6,7 @@ Os dois scripts emitem no leiaute `nt004` (produção atual) por padrão; `NFSE_
 
 ## Requisitos
 
-- Node.js 20+
+- Node.js 22.19+
 - Certificado A1 (ICP-Brasil, arquivo `.pfx`) habilitado em **Produção Restrita**
 - CNPJ e município habilitados para emissão pelo Sefin Nacional
 - A lib já construída no repo pai (`npm run build` a partir da raiz)

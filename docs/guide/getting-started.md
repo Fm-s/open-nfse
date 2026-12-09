@@ -10,7 +10,7 @@ Este guia cobre instalação, escolha do leiaute, configuração de certificado 
 
 ## Requisitos
 
-- **Node.js 20+**
+- **Node.js 22.19+**
 - **Certificado digital A1** (ICP-Brasil, arquivo `.pfx` ou `.p12`) emitido pelo CNPJ que emitirá notas
 - **CNPJ habilitado** no Emissor Nacional com Inscrição Municipal ativa no município aderente ao Padrão Nacional
 
@@ -79,7 +79,7 @@ const cliente = new NfseClient({
   layout: 'nt004',
   ambiente: Ambiente.ProducaoRestrita,
   certificado: { pfx, password },
-  dpsCounter: createInMemoryDpsCounter(),  // em prod: wrap Postgres UPDATE ... RETURNING
+  dpsCounter: createInMemoryDpsCounter(),  // em prod: incremento atômico no seu banco (ex.: UPDATE ... RETURNING)
   retryStore: createInMemoryRetryStore(),  // em prod: wrap sua tabela de pendentes
 });
 ```
