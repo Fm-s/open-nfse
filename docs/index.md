@@ -89,7 +89,7 @@ No `nt009` o cliente é criado com `layout: 'nt009'` e a emissão aceita também
 | Cancelamento (101101) e substituição     | [Substituir e cancelar](./guide/substituir-cancelar.md)   |
 | Validações XSD + Anexo I + CPF/CNPJ + CEP| [Validações](./guide/validacoes.md)                       |
 | Parâmetros municipais com cache          | [Parâmetros municipais](./guide/parametros.md)            |
-| DANFSe em PDF (renderer local)           | [DANFSe](./guide/danfse.md)                               |
+| DANFSe em PDF (modelo v2.0 da NT 008)    | [DANFSe](./guide/danfse.md)                               |
 | Dublê em memória para testes             | [Testing](./guide/testing.md)                             |
 
 **Operação:** [Integração em serviços](./guide/integracao.md) (schema SQL), [Erros tipados](./guide/erros.md), [Ambientes e endpoints](./guide/ambientes.md).

@@ -25,7 +25,7 @@ O leiaute do Padrão Nacional muda com a Reforma Tributária, por Notas Técnica
 - **Rate-limit (429) pluggable** — `RetryPolicy` decide `notBefore` para cada erro transiente. Default respeita `Retry-After` (RFC 7231); customize para backoff exponencial / linear / com jitter usando `RetryContext.attempt`.
 - **Validações pré-envio** — XSD local do leiaute escolhido (via libxml2 WASM), CPF/CNPJ check-digit (inclusive CNPJ alfanumérico), lookup de CEP (ViaCEP por default, pluggable) e as regras de rejeição **fechadas** do Anexo I — as que dependem só dos inputs — como `RuleViolationError` com o código da regra.
 - **Parâmetros municipais** — seis métodos `consultar*` (alíquotas, benefícios, convênio, regimes especiais, retenções) com cache pluggable e TTLs sensatos.
-- **DANFSe PDF** — `gerarDanfse(nfse)` gera o PDF localmente (`pdfkit` + QR code). A API oficial de geração foi suspensa pela NT 008/2026 (03/08/2026), então não há caminho online.
+- **DANFSe PDF** — `gerarDanfse(nfse)` gera o PDF localmente, no modelo nacional único "DANFSe v2.0" da NT 008. A API oficial de geração foi suspensa pela NT 008/2026 (03/08/2026), então não há caminho online.
 - **Helper `buildDps`** — constrói uma DPS completa a partir de ~10 campos em vez de 50+ manuais; no `nt009`, aceita os inputs declarativos `ajusteBC` (ajuste da base de cálculo do ISSQN) e `ibsCbs` (grupo IBS/CBS).
 - **Erros tipados**, uma classe por modo de falha, incluindo rejeições específicas da Receita (`ReceitaRejectionError`) e erros de leiaute (`InvalidLayoutError`, `LayoutMismatchError`).
 - **`NfseClientFake`** em `open-nfse/testing` — dublê em memória estruturalmente compatível (`NfseClientLike`).
@@ -57,7 +57,7 @@ Escopo deliberadamente limitado para manter a biblioteca focada e auditável:
 │  buildDps · validate-xml (XSD WASM por layout) · Anexo I   │
 │  CPF/CNPJ DV · ViaCEP                                      │
 │  Parâmetros municipais (6× consultar + cache pluggable)    │
-│  DANFSe (renderer local pdfkit; fetch ADN deprecated)      │
+│  DANFSe (renderer local pdfkit, modelo v2.0 da NT 008)     │
 ├────────────────────────────────────────────────────────────┤
 │  HTTP client (undici + mTLS + HTTP/1.1, GZip/Base64, PDF)  │
 │  · TooManyRequestsError (429) + getRetryAfterMs()          │

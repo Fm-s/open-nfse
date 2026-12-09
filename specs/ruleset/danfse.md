@@ -1,6 +1,6 @@
-<!-- Fonte: NT-008 "Especificações Técnicas do DANFSe" — Nota Técnica Nº 008, Versão 1.0, 05/05/2026 (SE/CGNFS-e). PDF: specs/oficial/rtc/nt-008-se-cgnfse-danfse-20260505.pdf. Campos da NFS-e citados são cruzados com specs/ruleset/emissao.campos.json. -->
+<!-- Fonte: NT-008 "Especificações Técnicas do DANFSe" — Nota Técnica Nº 008 (SE/CGNFS-e). Escrito sobre a Versão 1.0 (05/05/2026) e conferido contra a **Versão 1.02 (14/07/2026)** — PDF: .superpowers/oficial/rtc/nt-008-se-cgnfse-danfse-20260714-v1-02.pdf. A v1.02 mudou: data de suspensão da API (03/08/2026), quantidade de caracteres dos campos passa a ser sugestão (item 2.1), e o tratamento de vPis/vCofins conforme tpRetPisCofins (item 2.4.5). Campos da NFS-e citados são cruzados com specs/ruleset/emissao.campos.json. -->
 
-# DANFSe — Representação em PDF da NFS-e (NT-008 v1.0)
+# DANFSe — Representação em PDF da NFS-e (NT-008 v1.02)
 
 > **TL;DR** — O DANFSe é o **Documento Auxiliar da NFS-e** impresso em papel (NT-008 p.6): consulta resumida da NFS-e + apoio a processos do destinatário não-credenciado. **Não é o documento fiscal** (esse é a NFS-e XML); é só a representação. Layout obrigatório: **A4 retrato, página única**, modelo do **Anexo I** (NT-008 p.12, p.25), título **"DANFSe v2.0"**, com **QR-Code** apontando para a consulta pública nacional. Na lib só existe o render local:
 > 1. ~~**ADN online**~~ — `GET /{chaveAcesso}` no host DANFSe devolvia o PDF oficial pronto. A API foi **sobrestada (suspensa) em 03/08/2026** (NT-008 v1.02 p.6; a v1.0 dizia 1º/07/2026) e o caminho foi removido da lib — a geração é responsabilidade do emissor.
@@ -143,7 +143,7 @@ Para blocos suprimidos: **altura mínima 0,32 cm e largura mínima 20,40 cm**; c
 |---|---|---|
 | 1 | Linha pode ser suprimida mesmo havendo dado no XML (Endereço, Email). | p.20 |
 | 5 | Linha pode ser suprimida se **não existirem dados em todos os campos da mesma linha** no XML (campos ISSQN/BM/deduções). | p.21 |
-| 6 | Linha de Tributação Federal só impressa para NFS-e com competência **até o fim do ano-calendário de 2026**. | p.21 |
+| 6 | A linha de PIS/COFINS (PIS e COFINS — Débito Apuração Própria, Descrição das Contribuições Sociais Retidas) só é impressa para NFS-e com competência **até o fim do ano-calendário de 2026**; o bloco e a linha de IRRF/CP/CSLL continuam (Anexo I marca só essa linha com `***`). v1.02: com `tpRetPisCofins = 1`, PIS e COFINS somam-se às Contribuições Sociais Retidas e saem `0,00` no débito próprio. | p.21, tabela §2.4.5 |
 | 12 | Campos sem informação no XML devem ser preenchidos com **traço (`-`)**. | p.22 |
 
 ---
@@ -154,11 +154,11 @@ Para o render local ser conforme à NT-008, o renderer precisa garantir:
 
 1. **Página única A4 retrato** (p.12). Se o conteúdo estourar, comprimir **apenas** "Informações Complementares" / "Descrição do Serviço" — nunca quebrar em 2ª página.
 2. **Título exato "DANFSe v2.0"** + "Documento Auxiliar da NFS-e" no centro do cabeçalho (p.14). O guia atual da lib usa "DANFS-e" no cabeçalho — **divergência da NT** (a NT pede "DANFSe v2.0"); alinhar.
-3. **QR-Code** = `https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=<chave 50 dígitos>` (p.14). O `urlConsultaPublica` override do guia da lib **não pode** substituir esse endereço se o objetivo é conformidade nacional — o QR oficial é fixo no domínio `nfse.gov.br`. Override só é aceitável para link textual de prefeitura, não para o QR de autenticidade.
-4. **Watermark por situação**: "CANCELADA" / "SUBSTITUÍDA" diagonal, 50 pts mín., Arial, cinza K35 (p.23). O guia da lib só menciona watermark de HOMOLOGAÇÃO — **faltam** CANCELADA/SUBSTITUÍDA; precisam ser lidos de `cStat` da NFS-e.
+3. **QR-Code** = `https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=<chave 50 dígitos>` (p.14). **Feito:** a lib não tem mais override do endereço; em homologação usa o mesmo caminho em `www.producaorestrita.nfse.gov.br` (a NT só cita o de produção).
+4. **Watermark por situação**: "CANCELADA" / "SUBSTITUÍDA" diagonal, 50 pts mín., Arial, cinza K35 (p.23). **Não** se lê de `cStat` — no XSD, `cStat` 100/102/103/107 são Gerada / Decisão Judicial / Avulsa / MEI; cancelamento e substituição são eventos posteriores. Na lib a situação vem de `GerarDanfseOptions.situacao`.
 5. **"NFS-e SEM VALIDADE JURÍDICA"** quando `tpAmb=2` (path `NFSe/infNFSe/DPS/infDPS/tpAmb`): no cabeçalho, vermelho M100/Y100, 9 pts, Arial (p.15) — **não** confundir com a opção `ambiente: Ambiente.ProducaoRestrita` do guia; o discriminante correto é o `tpAmb` do próprio XML.
 6. **Totais Aproximados dos Tributos obrigatórios** em "Informações Complementares" (p.11, Nota 10 p.21): formato literal `"Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Federais: R$ ou % ; Estaduais: R$ ou % ; Municipais: R$ ou %"`. Fonte dos valores: `vTotTribFed` / `vTotTribEst` / `vTotTribMun` (path `.../valores/trib/totTrib/vTotTrib/`, confirmados em `emissao.campos.json`).
-7. **Substituição** (Nota 7, p.21): imprimir em Informações Complementares `"NFS-e Subst.: " + chave da NFS-e substituída`. A NT nomeia o campo como **`chSubstda`** tanto na coluna de concatenação (p.20, onde o token aparece quebrado em duas linhas — `chSubstd` + `a` — pela largura estreita da coluna) quanto no texto da Nota 7 (p.21) — o leiaute real (`emissao.campos.json`) tem **`chSubstda`** em `NFSe/infNFSe/DPS/infDPS/subst`. **Usar `chSubstda`** (a grafia `chSubst` é apenas artefato de extração da coluna estreita, não um token do schema).
+7. **Substituição** (Nota 7, p.21): imprimir em Informações Complementares `"NFS-e Subst.: " + chave da NFS-e substituída` (campo **`chSubstda`**, em `NFSe/infNFSe/DPS/infDPS/subst`). Atenção: a nota que carrega `chSubstda` é a **substituta** — ela não recebe a marca d'água "SUBSTITUÍDA".
 8. **Obra/Imóvel** (Nota 8, p.21): `"Cod. Obra: " + cObra` e `"Insc. Imob.: " + inscImobFisc` (paths `.../serv/obra/`, confirmados). **Evento** (Nota 9): `"Cod. Evt.: " + idAtvEvt` (path `.../serv/atvEvento/`, confirmado).
 9. **Separador de Informações Complementares**: campos separados por **pipes (`|`)** (tabela p.20). Tamanho máx. da união: **2000** caracteres (truncar com reticências `...`, preservando a linha fixa de Totais).
 10. **Campos vazios → traço `-`** (Nota 12, p.22). Reticências `(...)` quando texto excede o tamanho máximo do campo (várias notas da tabela §2.4.5).

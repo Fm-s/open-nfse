@@ -58,7 +58,7 @@ Os TTLs estão em `DEFAULT_TTL_MS`.
 |-----------------------|----------------------------------------------------------------------------------------------------|
 | `gerarDanfse`         | `(nfse: NFSe, options?: GerarDanfseOptions) → Buffer`                                              |
 
-Renderer local, offline (não toca a rede nem carrega o certificado). O caminho online (`strategy` `'auto'`/`'online'` e `consultarDanfse`) foi removido — a NT 008/2026 suspendeu a API oficial em 03/08/2026. Para uma nota que você só tem pela chave: `fetchByChave(chave)` e depois `gerarDanfse(resultado.nfse)`.
+Renderer local no modelo "DANFSe v2.0" da NT 008 v1.02, offline (não toca a rede nem carrega o certificado), para notas `nt004` e `nt009`. `GerarDanfseOptions` (tudo opcional): `situacao?: 'cancelada' | 'substituida'` (marca d'água), `canhoto?: boolean`, `nomeMunicipio?: (codigoIbge) => string | undefined`, `fontes?: { titulo?, tituloNegrito?, conteudo? }` (`Uint8Array` de arquivos TrueType/OpenType; arquivo inválido lança `InvalidDanfseFontError`). Para uma nota que você só tem pela chave: `fetchByChave(chave)` e depois `gerarDanfse(resultado.nfse)`. Detalhes em [DANFSe](./guide/danfse.md).
 
 #### Lifecycle
 | Método                | Assinatura                                           |
@@ -105,7 +105,7 @@ Reexportados do pacote raiz. As funções que recebem `httpClient` (`postEvento`
 | `createInMemoryDpsCounter` | `(initial?: number) → DpsCounter`                                                   | Counter em memória (testes/demos)                        |
 | `createInMemoryRetryStore` | `() → RetryStore`                                                                   | Store em memória (testes/demos)                          |
 | `createInMemoryParametrosCache` | `() → ParametrosCache`                                                         | Cache em memória (default do client)                     |
-| `gerarDanfse`              | `(nfse: NFSe, options?: GerarDanfseOptions) → Buffer`                               | PDF local (pdfkit + QR code)                             |
+| `gerarDanfse`              | `(nfse: NFSe, options?: GerarDanfseOptions) → Buffer`                               | PDF local no modelo DANFSe v2.0 da NT 008 (pdfkit + QR code) |
 | `buildCancelamentoXml`     | `(params: BuildCancelamentoXmlParams, options: BuildEventoXmlOptions /* { layout, includeXmlDeclaration? } */) → string` | XML do pedRegEvento 101101; `layout` obrigatório — define a `versao` (`1.01`/`1.02`) e o pattern da chave no `Id` |
 | `buildSubstituicaoXml`     | `(params: BuildSubstituicaoXmlParams, options: BuildEventoXmlOptions) → string`     | **Deprecated**: XML do pedRegEvento 105102, só para inspeção/testes de XSD — o 105102 é gerado pelo Sistema Nacional; use `substituir` |
 | `buildEventoPedidoId`      | `(params: BuildEventoPedidoIdParams /* { layout, chaveAcesso, tipoEvento } */) → string` | `infPedReg.Id` canônico; a chave é checada contra o `TSIdPedRegEvt` do `layout` (obrigatório) |

@@ -7,24 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+O DANFSe local passa a seguir o modelo nacional único **"DANFSe v2.0"** da NT 008 v1.02 (Anexo I), e o caminho online — dependente da API oficial suspensa em 03/08/2026 — sai da lib.
+
+### Changed (breaking)
+
+- **`gerarDanfse` gera o modelo "DANFSe v2.0" da NT 008 v1.02**, no lugar do layout próprio da lib: uma página A4 com cabeçalho (logomarca da NFS-e), identificação e QR Code, prestador, tomador, destinatário, intermediário, serviço, tributação municipal, federal e IBS/CBS, valor total e informações complementares, com os textos de supressão das notas 2 a 4, a linha de "Totais Aproximados dos Tributos" e as regras de truncamento da NT. Vale para notas `nt004` e `nt009` (os campos renomeados da versão 1.02 caem nos mesmos quadros). O [guia](https://fm-s.github.io/open-nfse/guide/danfse#conformidade-com-a-nt-008) lista o que segue a NT ao pé da letra, o que é interpretação da lib e o que difere (fontes, nome do município sem lookup, QR Code de homologação).
+- `NfseClient.gerarDanfse` não carrega mais o certificado nem abre o dispatcher mTLS: é offline puro. Após `close()` segue lançando `ClientClosedError`.
+
 ### Removed (breaking)
 
+- **Opções `observacoes`, `urlConsultaPublica` e `ambiente` de `GerarDanfseOptions`.** A NT 008 não admite conteúdo fora do XML da nota e fixa o endereço do QR Code; a marcação de homologação ("NFS-e SEM VALIDADE JURÍDICA") vem só do `infDPS/tpAmb` da própria nota.
 - **Caminho online do DANFSe.** A NT 008/2026 suspendeu a API oficial de geração em 03/08/2026; o caminho estava deprecated desde a v0.10.1 e falhava sempre. Saíram:
   - `NfseClient.consultarDanfse(chave)`, `NfseClientFake.consultarDanfse(chave)` e a função `consultarDanfse(httpClient, chave)` exportada pelo pacote. Para uma nota que você só tem pela chave: `fetchByChave(chave)` e depois `gerarDanfse(resultado.nfse)`.
   - A opção `strategy` (`'auto' | 'online' | 'local'`) de `gerarDanfse`, no cliente e no fake — só existe o renderer local. Em TypeScript, passar `strategy` deixa de compilar; em JavaScript o campo é ignorado.
   - `AmbienteEndpoints.danfse` (e as URLs correspondentes em `AMBIENTE_ENDPOINTS`); `endpoints: { danfse }` no `NfseClientConfig` deixa de compilar e é ignorado em runtime.
   - Os logs `danfse.online.deprecated` e `danfse.online.fallback`.
 
-### Changed
+### Added
 
-- `NfseClient.gerarDanfse` não carrega mais o certificado nem abre o dispatcher mTLS: é offline puro. Após `close()` segue lançando `ClientClosedError`.
+- **`GerarDanfseOptions.situacao`** (`'cancelada' | 'substituida'`): marca d'água "CANCELADA" / "SUBSTITUÍDA" da NT 008 (item 2.5). O XML da NFS-e não carrega essa situação — ela vem da aplicação; a lib não a deduz de `cStat` nem de `subst/chSubstda`.
+- **`GerarDanfseOptions.canhoto`**: imprime o bloco opcional de canhoto (padrão: não).
+- **`GerarDanfseOptions.nomeMunicipio`**: função `(codigoIbge) => nome` para o campo "Município / Sigla UF" de tomador, destinatário e intermediário, cujo endereço no XML só traz o código IBGE. A sigla da UF sai do próprio código; sem a função, o campo é impresso como `- / UF`. O guia mostra como baixar a tabela do IBGE e carregá-la.
+- **`GerarDanfseOptions.fontes`**: arquivos TrueType/OpenType (`titulo`, `tituloNegrito`, `conteudo`) no lugar da Helvetica embutida, para quem tem as fontes da NT (Arial e Microsoft Sans Serif) licenciadas. Arquivo inválido lança o novo **`InvalidDanfseFontError`** (com `face`).
 
 ### Fixed
 
-- **DANFSe local — QR Code e link de verificação** apontam para a Consulta Pública do Portal Nacional, no endereço fixado pela NT 008 (item 2.4.3): `https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=<chave>` (em homologação, `www.producaorestrita.nfse.gov.br`). O default antigo (`adn.nfse.gov.br/contribuintes/consulta?chave=`) é um host mTLS, que o tomador não consegue abrir. `urlConsultaPublica` segue valendo como override (`<url>?chave=<chave>`).
-- **DANFSe local — homologação vem da nota**, não de `options.ambiente`: uma NFS-e com `infDPS/tpAmb = 2` sempre sai com "NFS-e SEM VALIDADE JURÍDICA" em vermelho no cabeçalho (NT 008, itens 2 e 2.4.3) e com a consulta de Produção Restrita. Antes, `cliente.gerarDanfse(nfse)` sem `ambiente` renderizava uma nota de homologação como se fosse de produção. `ambiente: Ambiente.ProducaoRestrita` continua forçando a marcação; `Ambiente.Producao` não a remove. A expressão no cabeçalho substitui o watermark "HOMOLOGAÇÃO".
-- **DANFSe local — CNPJ alfanumérico** (IN RFB nº 2.229/2024) sai com a máscara `00.000.000/0000-00` e com as letras. Antes o formatador contava só os dígitos: um CNPJ com 3 letras saía com máscara de CPF, sem as letras (`12ABC34501DE35` → `123.450.135-`…), e os demais saíam sem máscara.
-- **DANFSe local — data/hora do processamento** sai como `DD/MM/AAAA hh:mm:ss` no horário de Brasília (formato da NT 008). Antes saía em UTC (`AAAA-MM-DD hh:mm:ss`), três horas à frente do `dhProc` do XML — uma nota processada à noite aparecia com a data do dia seguinte.
+- **QR Code do DANFSe** codifica o endereço da Consulta Pública fixado pela NT 008 (item 2.4.3): `https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=<chave>` (em homologação, `www.producaorestrita.nfse.gov.br`). O endereço antigo (`adn.nfse.gov.br/contribuintes/consulta?chave=`) é um host mTLS, que o tomador não consegue abrir.
+- **CNPJ alfanumérico** (IN RFB nº 2.229/2024) sai no DANFSe com a máscara `00.000.000/0000-00` e com as letras. Antes o formatador contava só os dígitos: um CNPJ com 3 letras saía com máscara de CPF, sem as letras.
+- **Datas e horas do DANFSe** saem como `DD/MM/AAAA hh:mm:ss` no horário de Brasília (formato da NT 008). Antes a data do processamento saía em UTC, três horas à frente do `dhProc` do XML — uma nota processada à noite aparecia com a data do dia seguinte.
 
 ## [0.12.1] — 2026-12-08
 

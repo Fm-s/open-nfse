@@ -35,7 +35,7 @@ Histórico por versão (auditorias de conformidade, breaking renames pré-1.0, d
 - **CNPJ alfanumérico** em produção desde 10/08/2026 (bundle `20260727`, adotado na v0.11.0): validação XSD, builders de Id e consultas por chave aceitam `[0-9A-Z]` na inscrição, nos dois leiautes.
 - **IBS/CBS**: grupos obrigatórios desde 03/08/2026 no leiaute vigente; pelas orientações do CGNFS-e (07/08 e 29/10/2026), a omissão do grupo ainda não rejeita a nota (destaque escalonado: 01/10/2026 para serviços da LC 116 em geral; o Ato Conjunto RFB/CGIBS nº 7, de 11/11/2026, adiou o lote de 01/12/2026 para 01/01/2027 e 01/03/2027, inclusive para o Simples Nacional). Se o grupo for preenchido, todos os campos obrigatórios dele passam a ser exigidos.
 - **Simples Nacional** obrigado ao Emissor Nacional desde **01/11/2026** (Resolução CGSN nº 191; critério: data de competência).
-- **NT 008/2026** (v1.02): a API oficial de geração do DANFSe foi **suspensa em 03/08/2026** — `gerarDanfse` renderiza sempre localmente (o caminho online — `'auto'`/`'online'`/`consultarDanfse` — foi removido); a adequação do renderer local ao leiaute nacional único da NT 008 está no roadmap.
+- **NT 008/2026** (v1.02): a API oficial de geração do DANFSe foi **suspensa em 03/08/2026** — `gerarDanfse` gera o PDF localmente no modelo nacional único **"DANFSe v2.0"** (Anexo I da NT 008), para notas `nt004` e `nt009`. Por padrão usa Helvetica no lugar das fontes proprietárias da NT; o [guia](https://fm-s.github.io/open-nfse/guide/danfse) lista o que segue a NT ao pé da letra e o que é interpretação da lib.
 
 Acompanhamento e roteiro de verificação em [`specs/standards-watch.md`](./specs/standards-watch.md).
 
@@ -187,7 +187,7 @@ Exemplos runnables em [`examples/emit-nfse/`](./examples/emit-nfse/). Padrão co
 | Cancelamento e substituição | [Substituir e cancelar](https://fm-s.github.io/open-nfse/guide/substituir-cancelar) |
 | Validações XSD + CPF/CNPJ + CEP         | [Validações](https://fm-s.github.io/open-nfse/guide/validacoes)     |
 | Parâmetros municipais com cache         | [Parâmetros](https://fm-s.github.io/open-nfse/guide/parametros)     |
-| DANFSe em PDF (renderer local)          | [DANFSe](https://fm-s.github.io/open-nfse/guide/danfse)             |
+| DANFSe em PDF (modelo v2.0 da NT 008)   | [DANFSe](https://fm-s.github.io/open-nfse/guide/danfse)             |
 | Dublê em memória para testes            | [Testing](https://fm-s.github.io/open-nfse/guide/testing)           |
 | Erros tipados e classificação de retry  | [Erros](https://fm-s.github.io/open-nfse/guide/erros)               |
 | Schema SQL sugerido para integração     | [Integração em serviços](https://fm-s.github.io/open-nfse/guide/integracao) |
@@ -213,7 +213,7 @@ Exemplos runnables em [`examples/emit-nfse/`](./examples/emit-nfse/). Padrão co
 ├────────────────────────────────────────────────────────────┤
 │  Validações: CPF/CNPJ DV · CEP (ViaCEP)                    │
 │  Parâmetros municipais (6× consultar + cache)              │
-│  DANFSe: gerar (pdfkit local) · consultar ADN (deprecated) │
+│  DANFSe: gerar (pdfkit local, modelo v2.0 da NT 008)       │
 ├────────────────────────────────────────────────────────────┤
 │  HTTP client (undici + mTLS + HTTP/1.1, GZip/Base64, PDF)  │
 │  · TooManyRequestsError (429) + getRetryAfterMs()          │

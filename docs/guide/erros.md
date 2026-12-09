@@ -24,6 +24,7 @@ Error
       │    ├─ InvalidLayoutError         (layout fora de 'nt004' | 'nt009'; com received)
       │    ├─ LayoutMismatchError        (DPS de outro layout; com expected, received, field?)
       │    ├─ InvalidChaveAcessoError
+      │    ├─ InvalidDanfseFontError     (fonte inválida em gerarDanfse; com face)
       │    ├─ InvalidDpsIdError
       │    ├─ InvalidXmlError
       │    ├─ XsdValidationError         (com violations[])
@@ -167,7 +168,7 @@ class InvalidCepError extends ValidationError {
 - **`MissingDpsCounterError`** — `emitir(params)` sem `params.nDPS` e sem `dpsCounter` configurado.
 - **`MissingRetryStoreError`** — transiente em `emitir`/`cancelar`/`substituir` sem `retryStore`. Na emissão o `nDPS` já foi consumido e o resultado no SEFIN é desconhecido — confira com `fetchDpsStatus` antes de reemitir.
 - **`ClientClosedError`** — qualquer método após `cliente.close()`. Single-shot por design; para reconectar, instancie um novo cliente.
-- **`gerarDanfse` não toca a rede** — renderiza localmente; os únicos erros são os do próprio renderer (e `ClientClosedError` após `close()`). O caminho online (`'auto'`/`'online'`, `consultarDanfse`) foi removido com a suspensão da API oficial (NT 008).
+- **`gerarDanfse` não toca a rede** — renderiza localmente. Os erros possíveis são `InvalidDanfseFontError` (uma entrada de `fontes` não é um arquivo TrueType/OpenType; `err.face` diz qual) e `ClientClosedError` após `close()`. Um `nomeMunicipio` que lança não derruba a geração: o campo sai como `- / UF`.
 
 ### Classificação padrão transiente vs permanente
 
