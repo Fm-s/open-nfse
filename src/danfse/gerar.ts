@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import { Ambiente } from '../ambiente.js';
 import type { NFSe } from '../nfse/domain.js';
 import { TipoAmbienteDps } from '../nfse/enums.js';
+import { formatCnpjCpf, formatDataHora } from './formato.js';
 
 export interface GerarDanfseOptions {
   /**
@@ -134,25 +135,6 @@ function formatChave(chave: string): string {
   return chave.match(/.{1,4}/g)?.join(' ') ?? chave;
 }
 
-/**
- * Máscara de CNPJ (`00.000.000/0000-00`) ou CPF (`000.000.000-00`). O CNPJ
- * pode ser alfanumérico (IN RFB nº 2.229/2024; `TSCNPJ` = `[0-9A-Z]{14}`): as
- * letras fazem parte do número e são mantidas. Valor que não é nem um nem
- * outro volta como veio.
- *
- * @internal exportada só para os testes.
- */
-export function formatCnpjCpf(value: string): string {
-  const v = value.replace(/[./\-\s]/g, '').toUpperCase();
-  if (/^[0-9A-Z]{14}$/.test(v)) {
-    return `${v.slice(0, 2)}.${v.slice(2, 5)}.${v.slice(5, 8)}/${v.slice(8, 12)}-${v.slice(12)}`;
-  }
-  if (/^[0-9]{11}$/.test(v)) {
-    return `${v.slice(0, 3)}.${v.slice(3, 6)}.${v.slice(6, 9)}-${v.slice(9)}`;
-  }
-  return value;
-}
-
 function formatCep(cep: string): string {
   const digits = cep.replace(/\D/g, '');
   if (digits.length === 8) return `${digits.slice(0, 5)}-${digits.slice(5)}`;
@@ -170,31 +152,6 @@ function currency(n: number | undefined): string {
 function percent(n: number | undefined): string {
   if (n === undefined) return '—';
   return `${currency(n)} %`;
-}
-
-const DATA_HORA_BRASILIA = new Intl.DateTimeFormat('pt-BR', {
-  timeZone: 'America/Sao_Paulo',
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-  hourCycle: 'h23',
-});
-
-/**
- * `DD/MM/AAAA hh:mm:ss` (formato da NT 008) no horário de Brasília. O DTO
- * guarda um instante (`Date`), sem o offset que veio no XML; a Sefin Nacional
- * registra `dhProc` em `-03:00`, então o horário de Brasília reproduz o valor
- * do documento.
- *
- * @internal exportada só para os testes.
- */
-export function formatDataHora(data: Date): string {
-  const partes: Record<string, string> = {};
-  for (const { type, value } of DATA_HORA_BRASILIA.formatToParts(data)) partes[type] = value;
-  return `${partes.day}/${partes.month}/${partes.year} ${partes.hour}:${partes.minute}:${partes.second}`;
 }
 
 // ---------------------------------------------------------------------------

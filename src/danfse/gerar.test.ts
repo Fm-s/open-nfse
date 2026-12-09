@@ -7,7 +7,7 @@ import type { NfseNt009 } from '../nfse/domain.js';
 import { TipoAmbienteDps } from '../nfse/enums.js';
 import { parseNfseXml } from '../nfse/parse-xml.js';
 import { synthNfse } from '../testing/synth.js';
-import { formatCnpjCpf, formatDataHora, gerarDanfse } from './gerar.js';
+import { gerarDanfse } from './gerar.js';
 
 const SAMPLE_XML = readFileSync(
   join(
@@ -84,40 +84,6 @@ describe('gerarDanfse', () => {
     // `Ambiente.Producao` não desfaz a marcação de um documento de homologação.
     const comProducao = await gerarDanfse(homologacao, { ambiente: Ambiente.Producao });
     expect(comProducao.toString('latin1')).toContain(URL_RESTRITA + CHAVE);
-  });
-});
-
-describe('formatCnpjCpf', () => {
-  it('mascara CNPJ numérico e CPF', () => {
-    expect(formatCnpjCpf('00574753000100')).toBe('00.574.753/0001-00');
-    expect(formatCnpjCpf('12345678909')).toBe('123.456.789-09');
-  });
-
-  it('mantém as letras do CNPJ alfanumérico (IN RFB nº 2.229/2024)', () => {
-    // Exemplo da RFB: 3 letras e 11 dígitos — antes saía com máscara de CPF, sem as letras.
-    expect(formatCnpjCpf('12ABC34501DE35')).toBe('12.ABC.345/01DE-35');
-    expect(formatCnpjCpf('A1B2C3D4E5F601')).toBe('A1.B2C.3D4/E5F6-01');
-  });
-
-  it('aceita valor já mascarado e devolve o que não é CNPJ nem CPF como veio', () => {
-    expect(formatCnpjCpf('12.ABC.345/01DE-35')).toBe('12.ABC.345/01DE-35');
-    expect(formatCnpjCpf('123.456.789-09')).toBe('123.456.789-09');
-    expect(formatCnpjCpf('')).toBe('');
-    expect(formatCnpjCpf('DE123456789')).toBe('DE123456789');
-    expect(formatCnpjCpf('1234567890')).toBe('1234567890');
-  });
-});
-
-describe('formatDataHora', () => {
-  it('formata DD/MM/AAAA hh:mm:ss no horário de Brasília, não em UTC', () => {
-    // dhProc do sample: 2026-03-03T12:17:37-03:00.
-    expect(formatDataHora(parseNfseXml(SAMPLE_XML).infNFSe.dhProc)).toBe('03/03/2026 12:17:37');
-  });
-
-  it('não vira o dia para notas processadas à noite', () => {
-    expect(formatDataHora(new Date('2026-01-10T22:30:00-03:00'))).toBe('10/01/2026 22:30:00');
-    expect(formatDataHora(new Date('2026-01-11T02:59:59Z'))).toBe('10/01/2026 23:59:59');
-    expect(formatDataHora(new Date('2026-01-11T03:00:00Z'))).toBe('11/01/2026 00:00:00');
   });
 });
 
