@@ -67,6 +67,19 @@ export interface NsuQueryResult {
 }
 
 export interface FetchByNsuOptions {
+  /**
+   * CNPJ (14 caracteres) cujos documentos consultar. Com o mesmo CNPJ base do
+   * certificado, a consulta é autorizada sem procuração; com outro CNPJ base,
+   * só com procuração eletrônica outorgada ao titular do certificado (senão
+   * o ADN rejeita com E2245).
+   */
   readonly cnpjConsulta?: string;
+  /**
+   * CPF (11 dígitos) cujos documentos consultar, mediante procuração (manual
+   * do ADN para contribuintes v1.1, 03/11/2026). Não pode ser informado junto
+   * de `cnpjConsulta` — a lib lança `RuleViolationError` (`rule: 'E2244'`)
+   * antes de tocar a rede.
+   */
+  readonly cpfConsulta?: string;
   readonly lote?: boolean;
 }

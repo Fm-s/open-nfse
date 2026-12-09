@@ -1,5 +1,6 @@
 import type { TipoAmbiente } from '../ambiente.js';
 import { NetworkError } from '../errors/http.js';
+import { RuleViolationError } from '../errors/validation.js';
 import type { HttpClient } from '../http/client.js';
 import { gzipBase64DecodeToText } from '../http/encoding.js';
 import type {
@@ -42,6 +43,12 @@ export async function fetchByNsu(
   ultimoNsu: number,
   options?: FetchByNsuOptions,
 ): Promise<NsuQueryResult> {
+  if (options?.cnpjConsulta !== undefined && options.cpfConsulta !== undefined) {
+    throw new RuleViolationError(
+      'Somente um dos campos cnpjConsulta ou cpfConsulta deve ser preenchido — per E2244',
+      'E2244',
+    );
+  }
   // ADN Contribuintes returns 400/404 with the full LoteDistribuicaoNSUResponse
   // body when the request is rejected or there are no pending documents. The
   // HTTP status isn't an error signal for this endpoint — the StatusProcessamento
@@ -76,6 +83,9 @@ function buildPath(ultimoNsu: number, options?: FetchByNsuOptions): string {
   const query = new URLSearchParams();
   if (options?.cnpjConsulta !== undefined) {
     query.set('cnpjConsulta', options.cnpjConsulta);
+  }
+  if (options?.cpfConsulta !== undefined) {
+    query.set('cpfConsulta', options.cpfConsulta);
   }
   if (options?.lote !== undefined) {
     query.set('lote', String(options.lote));

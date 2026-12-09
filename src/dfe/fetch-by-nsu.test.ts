@@ -1,6 +1,7 @@
 import { MockAgent } from 'undici';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { TipoAmbiente } from '../ambiente.js';
+import { RuleViolationError } from '../errors/validation.js';
 import { HttpClient } from '../http/client.js';
 import { gzipBase64Encode } from '../http/encoding.js';
 import { fetchByNsu } from './fetch-by-nsu.js';
@@ -202,5 +203,33 @@ describe('fetchByNsu', () => {
       lote: false,
     });
     expect(result.status).toBe(StatusDistribuicao.NenhumDocumento);
+  });
+
+  it('serializes cpfConsulta (consulta por procuração — manual ADN v1.1)', async () => {
+    mockAgent
+      .get(ADN_ORIGIN)
+      .intercept({ path: '/contribuintes/DFe/7?cpfConsulta=12345678909', method: 'GET' })
+      .reply(200, {
+        StatusProcessamento: 'NENHUM_DOCUMENTO_LOCALIZADO',
+        LoteDFe: null,
+        Alertas: null,
+        Erros: null,
+        TipoAmbiente: 'HOMOLOGACAO',
+        VersaoAplicativo: '1.0.0',
+        DataHoraProcessamento: '2026-04-16T12:00:00-03:00',
+      });
+
+    const result = await fetchByNsu(httpClient, 7, { cpfConsulta: '12345678909' });
+    expect(result.status).toBe(StatusDistribuicao.NenhumDocumento);
+  });
+
+  it('rejeita cnpjConsulta junto de cpfConsulta antes de tocar a rede (E2244)', async () => {
+    // Sem interceptador: se a requisição saísse, o MockAgent lançaria outro erro.
+    const erro = await fetchByNsu(httpClient, 7, {
+      cnpjConsulta: '12345678000190',
+      cpfConsulta: '12345678909',
+    }).catch((e: unknown) => e);
+    expect(erro).toBeInstanceOf(RuleViolationError);
+    expect((erro as RuleViolationError).rule).toBe('E2244');
   });
 });
