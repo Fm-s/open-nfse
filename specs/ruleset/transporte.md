@@ -21,7 +21,7 @@
 |---|---|---|---|---|
 | **SEFIN Nacional** | `endpoints.sefin` | `sefin.producaorestrita.nfse.gov.br/SefinNacional` | `sefin.nfse.gov.br/SefinNacional` | camelCase, `tipoAmbiente:int` |
 | **ADN Contribuintes** | `endpoints.adn` | `adn.producaorestrita.nfse.gov.br/contribuintes` | `adn.nfse.gov.br/contribuintes` | PascalCase, `TipoAmbiente:string` |
-| **ADN DANFSe** | `endpoints.danfse` | `adn.producaorestrita.nfse.gov.br/danfse` | `adn.nfse.gov.br/danfse` | PascalCase |
+| **ADN DANFSe** | — (sem campo em `endpoints`; API suspensa em 03/08/2026, NT 008) | `adn.producaorestrita.nfse.gov.br/danfse` | `adn.nfse.gov.br/danfse` | PascalCase |
 | **ADN Parâmetros Municipais** | `endpoints.parametrosMunicipais` | `adn.producaorestrita.nfse.gov.br/parametrizacao` | `adn.nfse.gov.br/parametrizacao` | PascalCase |
 
 Hosts conforme `docs/guide/ambientes.md` (conhecimento já validado pelo mantenedor). Os manuais e Swagger UIs de Produção Restrita confirmam o roteamento ADN: o `GET /DANFSe` e o `GET /ParametrosMunicipais` antigos no SEFIN respondem **501 "Este serviço foi movido"** (`specs/sefin-nacional.openapi.json`, operations `DANFSe_Get`, `ParametrosMunicipais_Get`) — DANFSe e parâmetros migraram para o ADN.
@@ -46,7 +46,7 @@ Legenda cobertura: ✅ embrulhado pela lib · ⏳ backlog · ❌ fora de escopo 
 | `GET` | `/nfse/{chaveAcesso}/eventos/{tipoEvento}/{numSeqEvento}` | SEFIN | Consulta um evento específico (chave+tipo+seq) | ⏳ |
 | `GET` | `/DFe/{NSU}` | ADN Contribuintes | Distribuição: retorna o DF-e associado ao NSU (cursor por CPF/CNPJ). Query: `cnpjConsulta`, `lote` | ✅ `fetchByNsu` |
 | `GET` | `/NFSe/{ChaveAcesso}/Eventos` | ADN Contribuintes | Retorna os DF-e do tipo Evento vinculados à chave | ⏳ |
-| `GET` | `/{chaveAcesso}` (host `/danfse`) | ADN DANFSe | Retorna o **PDF** do DANFSe | ✅ `consultarDanfse`/`gerarDanfse` online |
+| `GET` | `/{chaveAcesso}` (host `/danfse`) | ADN DANFSe | Retorna o **PDF** do DANFSe | ❌ removido da lib (API suspensa em 03/08/2026, NT 008) |
 | `GET` | `/{cMun}/{cServ}/{competencia}/aliquota` (+8) | ADN Parâmetros | Alíquotas, benefícios, convênio, regimes especiais, retenções, históricos | ✅ `consultar*` (6 métodos) |
 | `POST` | `/decisao-judicial/nfse` | SEFIN | Recepção de NFS-e por decisão judicial (backs o Emissor Público Web) | ❌ não é API de contribuinte |
 

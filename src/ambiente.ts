@@ -14,7 +14,6 @@ export enum TipoAmbiente {
 export interface AmbienteEndpoints {
   readonly sefin: string;
   readonly adn: string;
-  readonly danfse: string;
   readonly parametrosMunicipais: string;
 }
 
@@ -22,13 +21,11 @@ export const AMBIENTE_ENDPOINTS = {
   [Ambiente.ProducaoRestrita]: {
     sefin: 'https://sefin.producaorestrita.nfse.gov.br/SefinNacional',
     adn: 'https://adn.producaorestrita.nfse.gov.br/contribuintes',
-    danfse: 'https://adn.producaorestrita.nfse.gov.br/danfse',
     parametrosMunicipais: 'https://adn.producaorestrita.nfse.gov.br/parametrizacao',
   },
   [Ambiente.Producao]: {
     sefin: 'https://sefin.nfse.gov.br/SefinNacional',
     adn: 'https://adn.nfse.gov.br/contribuintes',
-    danfse: 'https://adn.nfse.gov.br/danfse',
     parametrosMunicipais: 'https://adn.nfse.gov.br/parametrizacao',
   },
 } as const satisfies Record<Ambiente, AmbienteEndpoints>;
@@ -45,7 +42,7 @@ type EndpointsDoLayout = Readonly<Partial<Pick<AmbienteEndpoints, 'sefin' | 'adn
  * em **endpoints novos** de emissão da Sefin Nacional e de compartilhamento do
  * ADN, que operam junto com os atuais de Produção (versão 1.01, que seguem com
  * os schemas da NT 004) durante a transição (notícia de 04/12/2026, atualizada
- * em 07/12/2026). DANFSe e parâmetros municipais não mudam.
+ * em 07/12/2026). Os parâmetros municipais não mudam.
  *
  * Um ambiente listado sem `sefin` está **pendente**: a URL ainda não foi
  * publicada, o layout cai nos endpoints de {@link AMBIENTE_ENDPOINTS} e o

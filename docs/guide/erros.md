@@ -167,7 +167,7 @@ class InvalidCepError extends ValidationError {
 - **`MissingDpsCounterError`** — `emitir(params)` sem `params.nDPS` e sem `dpsCounter` configurado.
 - **`MissingRetryStoreError`** — transiente em `emitir`/`cancelar`/`substituir` sem `retryStore`. Na emissão o `nDPS` já foi consumido e o resultado no SEFIN é desconhecido — confira com `fetchDpsStatus` antes de reemitir.
 - **`ClientClosedError`** — qualquer método após `cliente.close()`. Single-shot por design; para reconectar, instancie um novo cliente.
-- **`gerarDanfse('auto')` (deprecated — NT 008) só cai para local em `NetworkError`/`TimeoutError`/`ServerError`** — permission/404/invalid-chave propagam. O default é `'local'`, que não chama o ADN.
+- **`gerarDanfse` não toca a rede** — renderiza localmente; os únicos erros são os do próprio renderer (e `ClientClosedError` após `close()`). O caminho online (`'auto'`/`'online'`, `consultarDanfse`) foi removido com a suspensão da API oficial (NT 008).
 
 ### Classificação padrão transiente vs permanente
 

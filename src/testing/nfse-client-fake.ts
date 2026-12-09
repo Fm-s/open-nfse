@@ -422,28 +422,9 @@ export class NfseClientFake<L extends Layout = Layout> {
   // DANFSe
   // -------------------------------------------------------------------------
 
-  async gerarDanfse(
-    nfse: NFSe,
-    options?: GerarDanfseOptions & { strategy?: 'auto' | 'online' | 'local' },
-  ): Promise<Buffer> {
-    // Fake sempre renderiza localmente (sem rede) — `strategy` é aceito para
-    // paridade de assinatura com o NfseClient real, mas 'online'/'auto' caem
-    // no mesmo renderer local determinístico.
+  async gerarDanfse(nfse: NFSe, options?: GerarDanfseOptions): Promise<Buffer> {
+    // O mesmo renderer local do NfseClient real (sem rede).
     return gerarDanfseLocal(nfse, options);
-  }
-
-  async consultarDanfse(chaveAcesso: string): Promise<Buffer> {
-    if (!REGEX_CHAVE_ACESSO.test(chaveAcesso)) {
-      throw new InvalidChaveAcessoError(chaveAcesso);
-    }
-    // Fake: sempre gera localmente (sem rede). Se a chave não está seedada,
-    // devolve um PDF mínimo com a chave no título para preservar rastreabilidade.
-    const seeded = this.state.emitted.get(chaveAcesso);
-    if (seeded) {
-      return this.gerarDanfse(seeded.nfse);
-    }
-    // Returns a dummy PDF with just the chave — useful for assertions about calls
-    return Buffer.from(`%PDF-1.4\nFake DANFSe for ${chaveAcesso}\n%%EOF\n`);
   }
 
   async close(): Promise<void> {

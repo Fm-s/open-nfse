@@ -9,13 +9,9 @@ import type { CepInfo, CepValidator } from './cep/types.js';
 import type { CertificateProvider } from './certificate/types.js';
 import { ClientClosedError, NfseClient, type NfseClientConfig } from './client.js';
 import { StatusDistribuicao } from './dfe/types.js';
-import { ForbiddenError, NetworkError, NotFoundError, ServerError } from './errors/http.js';
+import { NetworkError, NotFoundError, ServerError } from './errors/http.js';
 import { ReceitaRejectionError, UnreadableAuthorizedNfseError } from './errors/receita.js';
-import {
-  InvalidChaveAcessoError,
-  InvalidLayoutError,
-  LayoutMismatchError,
-} from './errors/validation.js';
+import { InvalidLayoutError, LayoutMismatchError } from './errors/validation.js';
 import { InvalidEventoPedidoIdParamError } from './eventos/event-id.js';
 import { gzipBase64DecodeToText, gzipBase64Encode } from './http/encoding.js';
 import type { Logger } from './logging.js';
@@ -534,41 +530,6 @@ describe('NfseClient', () => {
     expect(c.chaveAcesso).toBe(CHAVE);
   });
 
-  it('consultarDanfse rejects chaves fora do pattern sem tocar a rede', async () => {
-    const client = new NfseClient({
-      layout: 'nt004',
-      ambiente: Ambiente.ProducaoRestrita,
-      certificado: { pfx, password: senha },
-      dispatcher: mockAgent,
-    });
-    await expect(client.consultarDanfse('nao-e-chave')).rejects.toBeInstanceOf(
-      InvalidChaveAcessoError,
-    );
-    // encoded traversal attempt também é barrado
-    await expect(client.consultarDanfse('../admin')).rejects.toBeInstanceOf(
-      InvalidChaveAcessoError,
-    );
-  });
-
-  it("gerarDanfse('auto') faz fallback para local em 5xx transiente", async () => {
-    mockAgent
-      .get('https://adn.producaorestrita.nfse.gov.br')
-      .intercept({ path: `/danfse/${CHAVE}`, method: 'GET' })
-      .reply(503, 'service unavailable');
-
-    const client = new NfseClient({
-      layout: 'nt004',
-      ambiente: Ambiente.ProducaoRestrita,
-      certificado: { pfx, password: senha },
-      dispatcher: mockAgent,
-    });
-    const nfse = parseNfseXml(XML_SAMPLE);
-
-    const pdf = await client.gerarDanfse(nfse, { strategy: 'auto' });
-    expect(pdf).toBeInstanceOf(Buffer);
-    expect(pdf.slice(0, 5).toString('utf-8')).toBe('%PDF-');
-  });
-
   it('fetchDpsStatus retorna chaveAcesso quando a NFS-e existe', async () => {
     const idDps = 'DPS211130010057475300010000001000000000000001';
     mockAgent
@@ -604,7 +565,7 @@ describe('NfseClient', () => {
     await expect(client.fetchDpsStatus('not-an-id')).rejects.toThrow(/Id do DPS inválido/);
   });
 
-  it('gerarDanfse sem strategy usa o renderer local (NT 008) — não toca a rede', async () => {
+  it('gerarDanfse usa o renderer local (NT 008) — não toca a rede', async () => {
     // Se o cliente tocasse a rede, receberia este marker em vez do PDF local.
     mockAgent
       .get('https://adn.producaorestrita.nfse.gov.br')
@@ -626,52 +587,27 @@ describe('NfseClient', () => {
     expect(pdf.toString('latin1')).not.toContain('ONLINE-MARKER');
   });
 
-  it("gerarDanfse 'online' e consultarDanfse logam deprecation da NT 008", async () => {
-    mockAgent
-      .get('https://adn.producaorestrita.nfse.gov.br')
-      .intercept({ path: `/danfse/${CHAVE}`, method: 'GET' })
-      .reply(200, '%PDF-ONLINE-MARKER', {
-        headers: { 'content-type': 'application/pdf' },
-      })
-      .times(2);
-
-    const warns: string[] = [];
+  it('gerarDanfse não carrega o certificado; após close() lança ClientClosedError', async () => {
+    let cargas = 0;
     const client = new NfseClient({
       layout: 'nt004',
       ambiente: Ambiente.ProducaoRestrita,
-      certificado: { pfx, password: senha },
-      dispatcher: mockAgent,
-      logger: {
-        debug: () => {},
-        info: () => {},
-        warn: (msg) => warns.push(msg),
-        error: () => {},
+      certificado: {
+        load: async () => {
+          cargas++;
+          throw new Error('certificado não deveria ser carregado');
+        },
       },
-    });
-    const nfse = parseNfseXml(XML_SAMPLE);
-
-    await client.gerarDanfse(nfse, { strategy: 'online' });
-    await client.consultarDanfse(CHAVE);
-    expect(warns.filter((m) => m === 'danfse.online.deprecated')).toHaveLength(2);
-  });
-
-  it("gerarDanfse('auto') NÃO mascara ForbiddenError — propaga", async () => {
-    mockAgent
-      .get('https://adn.producaorestrita.nfse.gov.br')
-      .intercept({ path: `/danfse/${CHAVE}`, method: 'GET' })
-      .reply(403, 'cnpj sem acesso');
-
-    const client = new NfseClient({
-      layout: 'nt004',
-      ambiente: Ambiente.ProducaoRestrita,
-      certificado: { pfx, password: senha },
       dispatcher: mockAgent,
     });
     const nfse = parseNfseXml(XML_SAMPLE);
 
-    await expect(client.gerarDanfse(nfse, { strategy: 'auto' })).rejects.toBeInstanceOf(
-      ForbiddenError,
-    );
+    const pdf = await client.gerarDanfse(nfse);
+    expect(pdf.slice(0, 5).toString('utf-8')).toBe('%PDF-');
+    expect(cargas).toBe(0);
+
+    await client.close();
+    await expect(client.gerarDanfse(nfse)).rejects.toBeInstanceOf(ClientClosedError);
   });
 
   it('replayPendingEvents skips entries whose notBefore is in the future', async () => {

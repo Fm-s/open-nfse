@@ -264,7 +264,6 @@ Principais eventos (o primeiro argumento é o nome do evento):
 - `warn` `nfse.parse.unexpected_field` / `nfse.parse.rule_violation` — o parser achou um campo de outro leiaute (ignorado) ou um valor que o Anexo I rejeita (mantido).
 - `error` `nfse.emit.authorized_unreadable` — nota autorizada cuja resposta não pôde ser lida.
 - `nfse.replay.*` — reconciliação e divergência de leiaute no `replayPendingEvents` (veja [Emitir NFS-e](./emitir.md)).
-- `warn` `danfse.online.deprecated` / `danfse.online.fallback` — uso das estratégias online do DANFSe.
 
 ## Próximos passos
 

@@ -10,12 +10,11 @@ import {
 import type { CepValidator } from './cep/types.js';
 import { normalizeProvider } from './certificate/provider.js';
 import type { A1Certificate, CertificateInput, CertificateProvider } from './certificate/types.js';
-import { consultarDanfse as consultarDanfseInternal } from './danfse/fetch.js';
 import { type GerarDanfseOptions, gerarDanfse as gerarDanfseLocal } from './danfse/gerar.js';
 import { fetchByNsu as fetchByNsuInternal } from './dfe/fetch-by-nsu.js';
 import type { FetchByNsuOptions, NsuQueryResult } from './dfe/types.js';
 import { OpenNfseError } from './errors/base.js';
-import { NetworkError, NotFoundError, ServerError, TimeoutError } from './errors/http.js';
+import { NotFoundError } from './errors/http.js';
 import { UnreadableAuthorizedNfseError } from './errors/receita.js';
 import {
   type CancelarParams,
@@ -211,7 +210,7 @@ export interface NfseClientConfig<L extends Layout = Layout> {
    */
   readonly ambiente: Ambiente;
   /**
-   * Sobrescreve URLs base do ambiente/layout (`sefin`, `adn`, `danfse`,
+   * Sobrescreve URLs base do ambiente/layout (`sefin`, `adn`,
    * `parametrosMunicipais`) — só as informadas; `undefined` ou string vazia
    * contam como campo omitido. Normalmente omitido. Serve para apontar o
    * `nt009` para os endpoints da versão 1.02 de Produção (`sefin` **e**
@@ -273,7 +272,6 @@ interface ClientState {
   readonly sefin: HttpClient;
   readonly adn: HttpClient;
   readonly parametros: HttpClient;
-  readonly danfse: HttpClient;
   readonly ownsDispatcher: boolean;
   readonly certificate: A1Certificate;
 }
@@ -1087,93 +1085,21 @@ export class NfseClient<L extends Layout = Layout> {
   }
 
   // -------------------------------------------------------------------------
-  // DANFSe — PDF gerado local ou baixado do ADN.
+  // DANFSe — PDF gerado localmente.
   // -------------------------------------------------------------------------
 
   /**
-   * Gera o DANFSe (PDF) para uma NFS-e. Por default usa o **renderer local**
-   * (offline puro) — a NT 008/2026 suspende a API oficial de geração do
-   * DANFSe em **03/08/2026**; a geração passa a ser responsabilidade dos
+   * Gera o DANFSe (PDF) de uma NFS-e com o renderer local — offline, sem
+   * tocar a rede nem o certificado. A NT 008/2026 suspendeu a API oficial de
+   * geração do DANFSe em **03/08/2026**; a geração é responsabilidade dos
    * sistemas emissores.
    *
-   * Estratégias:
-   * - `'local'` (default) — só o renderer local (offline puro).
-   * - `'auto'` — **deprecated (NT 008)**: online-first com fallback local em
-   *   erros transientes (rede/5xx/timeout). Após 03/08/2026 o caminho online
-   *   falha sempre e toda chamada paga um round-trip perdido antes do
-   *   fallback.
-   * - `'online'` — **deprecated (NT 008)**: só o ADN; lança em qualquer
-   *   falha. Após 03/08/2026 falha sempre.
-   *
-   * No caminho online, erros de autorização (`ForbiddenError`,
-   * `UnauthorizedError`), chave inválida (`InvalidChaveAcessoError`) ou chave
-   * inexistente (`NotFoundError`) **não** caem para local — eles sobem para o
-   * caller, que tipicamente precisa corrigir (cert expirado, CNPJ sem
-   * permissão, typo na chave).
-   *
-   * As opções de layout (`urlConsultaPublica`, `observacoes`, `ambiente`) são
-   * aplicadas apenas pelo renderer local; no caminho online são ignoradas.
+   * Para uma nota que você só tem pela chave, faça `fetchByChave(chave)` e
+   * passe `resultado.nfse` aqui.
    */
-  async gerarDanfse(
-    nfse: NFSe,
-    options?: GerarDanfseOptions & { strategy?: 'auto' | 'online' | 'local' },
-  ): Promise<Buffer> {
-    const strategy = options?.strategy ?? 'local';
-    const state = await this.ensureState();
-    if (strategy === 'local') {
-      return gerarDanfseLocal(nfse, options);
-    }
-    this.warnDanfseOnlineDeprecated(strategy);
-    if (strategy === 'online') {
-      return consultarDanfseInternal(state.danfse, nfse.infNFSe.chaveAcesso);
-    }
-    try {
-      return await consultarDanfseInternal(state.danfse, nfse.infNFSe.chaveAcesso);
-    } catch (err) {
-      // Só caímos no renderer local quando o ADN está indisponível (rede,
-      // timeout, 5xx). Erros de autenticação/autorização/configuração devem
-      // propagar — mascará-los com um PDF local degradado esconderia um
-      // problema que o caller precisa corrigir (cert expirado, CNPJ sem
-      // acesso à nota, etc.).
-      if (
-        err instanceof NetworkError ||
-        err instanceof TimeoutError ||
-        err instanceof ServerError
-      ) {
-        this.logger.warn('danfse.online.fallback', {
-          chave: nfse.infNFSe.chaveAcesso,
-          error: err.message,
-          errorName: err.name,
-        });
-        return gerarDanfseLocal(nfse, options);
-      }
-      throw err;
-    }
-  }
-
-  /**
-   * Baixa o DANFSe oficial do ADN (`GET /danfse/{chaveAcesso}`). Só retorna
-   * se o PDF veio de fato — erros de rede ou HTTP 4xx/5xx viram exceção.
-   *
-   * @deprecated A NT 008/2026 suspende a API oficial de geração do DANFSe em
-   * **03/08/2026** — após essa data este método falha sempre. Use
-   * `gerarDanfse(nfse)` (renderer local, default desde v0.10.1). Mantido até
-   * a remoção do endpoint para quem ainda precisa do PDF oficial do ADN.
-   */
-  async consultarDanfse(chaveAcesso: string): Promise<Buffer> {
-    this.warnDanfseOnlineDeprecated('online');
-    const state = await this.ensureState();
-    return consultarDanfseInternal(state.danfse, chaveAcesso);
-  }
-
-  // NT 008/2026: caminho online do DANFSe morre em 03/08/2026 — avisar quem
-  // ainda depende dele antes que vire erro em produção.
-  private warnDanfseOnlineDeprecated(strategy: 'auto' | 'online'): void {
-    this.logger.warn('danfse.online.deprecated', {
-      strategy,
-      motivo: 'NT 008/2026 — API oficial de geração do DANFSe suspensa em 2026-08-03',
-      acao: "use gerarDanfse(nfse) com o renderer local (strategy 'local', default)",
-    });
+  async gerarDanfse(nfse: NFSe, options?: GerarDanfseOptions): Promise<Buffer> {
+    if (this.closed) throw new ClientClosedError();
+    return gerarDanfseLocal(nfse, options);
   }
 
   /**
@@ -1258,12 +1184,6 @@ export class NfseClient<L extends Layout = Layout> {
       }),
       parametros: new HttpClient({
         baseUrl: this.endpoints.parametrosMunicipais,
-        dispatcher,
-        timeoutMs: this.timeoutMs,
-        logger: this.logger,
-      }),
-      danfse: new HttpClient({
-        baseUrl: this.endpoints.danfse,
         dispatcher,
         timeoutMs: this.timeoutMs,
         logger: this.logger,

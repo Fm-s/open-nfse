@@ -1,6 +1,6 @@
 /**
  * Pré-validação da chave de acesso de 50 posições nas leituras (`fetchByChave`,
- * `consultarDanfse`, `NfseClientFake`). É independente do layout do cliente e
+ * `NfseClientFake`). É independente do layout do cliente e
  * aceita as formas de todos os XSDs oficiais. No bundle do `nt004`
  * (RTC v1.01-20260727) os tipos divergem sobre onde fica o CNPJ alfanumérico:
  *

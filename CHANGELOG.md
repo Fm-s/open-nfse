@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed (breaking)
+
+- **Caminho online do DANFSe.** A NT 008/2026 suspendeu a API oficial de geração em 03/08/2026; o caminho estava deprecated desde a v0.10.1 e falhava sempre. Saíram:
+  - `NfseClient.consultarDanfse(chave)`, `NfseClientFake.consultarDanfse(chave)` e a função `consultarDanfse(httpClient, chave)` exportada pelo pacote. Para uma nota que você só tem pela chave: `fetchByChave(chave)` e depois `gerarDanfse(resultado.nfse)`.
+  - A opção `strategy` (`'auto' | 'online' | 'local'`) de `gerarDanfse`, no cliente e no fake — só existe o renderer local. Em TypeScript, passar `strategy` deixa de compilar; em JavaScript o campo é ignorado.
+  - `AmbienteEndpoints.danfse` (e as URLs correspondentes em `AMBIENTE_ENDPOINTS`); `endpoints: { danfse }` no `NfseClientConfig` deixa de compilar e é ignorado em runtime.
+  - Os logs `danfse.online.deprecated` e `danfse.online.fallback`.
+
+### Changed
+
+- `NfseClient.gerarDanfse` não carrega mais o certificado nem abre o dispatcher mTLS: é offline puro. Após `close()` segue lançando `ClientClosedError`.
+
+### Fixed
+
+- **DANFSe local — QR Code e link de verificação** apontam para a Consulta Pública do Portal Nacional, no endereço fixado pela NT 008 (item 2.4.3): `https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=<chave>` (em homologação, `www.producaorestrita.nfse.gov.br`). O default antigo (`adn.nfse.gov.br/contribuintes/consulta?chave=`) é um host mTLS, que o tomador não consegue abrir. `urlConsultaPublica` segue valendo como override (`<url>?chave=<chave>`).
+- **DANFSe local — homologação vem da nota**, não de `options.ambiente`: uma NFS-e com `infDPS/tpAmb = 2` sempre sai com "NFS-e SEM VALIDADE JURÍDICA" em vermelho no cabeçalho (NT 008, itens 2 e 2.4.3) e com a consulta de Produção Restrita. Antes, `cliente.gerarDanfse(nfse)` sem `ambiente` renderizava uma nota de homologação como se fosse de produção. `ambiente: Ambiente.ProducaoRestrita` continua forçando a marcação; `Ambiente.Producao` não a remove. A expressão no cabeçalho substitui o watermark "HOMOLOGAÇÃO".
+- **DANFSe local — CNPJ alfanumérico** (IN RFB nº 2.229/2024) sai com a máscara `00.000.000/0000-00` e com as letras. Antes o formatador contava só os dígitos: um CNPJ com 3 letras saía com máscara de CPF, sem as letras (`12ABC34501DE35` → `123.450.135-`…), e os demais saíam sem máscara.
+- **DANFSe local — data/hora do processamento** sai como `DD/MM/AAAA hh:mm:ss` no horário de Brasília (formato da NT 008). Antes saía em UTC (`AAAA-MM-DD hh:mm:ss`), três horas à frente do `dhProc` do XML — uma nota processada à noite aparecia com a data do dia seguinte.
+
 ## [0.12.1] — 2026-12-08
 
 Sem mudança de código nem de comportamento em relação à `0.12.0`: corrige o requisito de Node.js declarado pelo pacote e o README exibido no npm.

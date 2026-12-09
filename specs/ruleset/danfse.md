@@ -2,8 +2,8 @@
 
 # DANFSe — Representação em PDF da NFS-e (NT-008 v1.0)
 
-> **TL;DR** — O DANFSe é o **Documento Auxiliar da NFS-e** impresso em papel (NT-008 p.6): consulta resumida da NFS-e + apoio a processos do destinatário não-credenciado. **Não é o documento fiscal** (esse é a NFS-e XML); é só a representação. Layout obrigatório: **A4 retrato, página única**, modelo do **Anexo I** (NT-008 p.12, p.25), título **"DANFSe v2.0"**, com **QR-Code** apontando para a consulta pública nacional. Dois caminhos de obtenção na lib:
-> 1. **ADN online** — `GET /{chaveAcesso}` no host DANFSe (`endpoints.danfse`) retorna o PDF oficial pronto. **Atenção: essa API será sobrestada (suspensa) em 1º de julho de 2026** (NT-008 p.6) — depois disso a geração passa a ser responsabilidade do emissor.
+> **TL;DR** — O DANFSe é o **Documento Auxiliar da NFS-e** impresso em papel (NT-008 p.6): consulta resumida da NFS-e + apoio a processos do destinatário não-credenciado. **Não é o documento fiscal** (esse é a NFS-e XML); é só a representação. Layout obrigatório: **A4 retrato, página única**, modelo do **Anexo I** (NT-008 p.12, p.25), título **"DANFSe v2.0"**, com **QR-Code** apontando para a consulta pública nacional. Na lib só existe o render local:
+> 1. ~~**ADN online**~~ — `GET /{chaveAcesso}` no host DANFSe devolvia o PDF oficial pronto. A API foi **sobrestada (suspensa) em 03/08/2026** (NT-008 v1.02 p.6; a v1.0 dizia 1º/07/2026) e o caminho foi removido da lib — a geração é responsabilidade do emissor.
 > 2. **Render local** — a lib monta o PDF a partir do XML da NFS-e (pdfkit + QR). É esse o caminho que precisa cumprir as regras desta NT.
 >
 > Esta NT é **só layout/QR**. Não introduz `codErro` de rejeição (rejeições vivem em `specs/ruleset/emissao.regras.json` / `eventos.regras.json`). Não há JSON sidecar exclusivo para o DANFSe — os **caminhos XML** de cada campo do layout estão na coluna "Caminho no XML" da tabela §2.4.5 da NT (pp.16-20) e podem ser cruzados com `specs/ruleset/emissao.campos.json` pelo nome do `campo`.
@@ -23,7 +23,7 @@
 
 `tpAmb` (path `NFSe/infNFSe/DPS/infDPS/`) é o discriminante de homologação (confirmado em `emissao.campos.json`).
 
-Na lib (`docs/guide/danfse.md`): `gerarDanfse(nfse, options)` com `strategy: 'auto' | 'online' | 'local'`. `auto` = ADN online com fallback para local apenas em falhas transientes; `consultarDanfse(chave)` = online-only. A NT corresponde ao caminho **`local`**.
+Na lib (`docs/guide/danfse.md`): `gerarDanfse(nfse, options)` é o render local, a que esta NT se aplica. O caminho online (`strategy: 'auto' | 'online'`, `consultarDanfse(chave)`) foi removido.
 
 ---
 
@@ -150,7 +150,7 @@ Para blocos suprimidos: **altura mínima 0,32 cm e largura mínima 20,40 cm**; c
 
 ## 5. Notas de implementação para a lib (renderer local)
 
-Para o caminho `strategy: 'local'` ser conforme à NT-008, o renderer precisa garantir:
+Para o render local ser conforme à NT-008, o renderer precisa garantir:
 
 1. **Página única A4 retrato** (p.12). Se o conteúdo estourar, comprimir **apenas** "Informações Complementares" / "Descrição do Serviço" — nunca quebrar em 2ª página.
 2. **Título exato "DANFSe v2.0"** + "Documento Auxiliar da NFS-e" no centro do cabeçalho (p.14). O guia atual da lib usa "DANFS-e" no cabeçalho — **divergência da NT** (a NT pede "DANFSe v2.0"); alinhar.
@@ -167,4 +167,4 @@ Para o caminho `strategy: 'local'` ser conforme à NT-008, o renderer precisa ga
 
 ### Ponto de atenção de roadmap
 
-A **API ADN de geração do DANFSe será sobrestada em 1º/07/2026** (p.6). Após essa data, `strategy: 'online'` / `consultarDanfse` deixarão de funcionar para geração — o `auto` cairá sempre no render local. A lib deve tratar a indisponibilidade do endpoint ADN como transiente (já cai no local) mas convém documentar a data-limite para os consumidores.
+A **API ADN de geração do DANFSe foi sobrestada em 03/08/2026** (NT-008 v1.02 p.6). O caminho online da lib (`strategy: 'online'`/`'auto'`, `consultarDanfse`) foi removido; resta só o render local.

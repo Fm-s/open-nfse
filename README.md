@@ -35,7 +35,7 @@ Histórico por versão (auditorias de conformidade, breaking renames pré-1.0, d
 - **CNPJ alfanumérico** em produção desde 10/08/2026 (bundle `20260727`, adotado na v0.11.0): validação XSD, builders de Id e consultas por chave aceitam `[0-9A-Z]` na inscrição, nos dois leiautes.
 - **IBS/CBS**: grupos obrigatórios desde 03/08/2026 no leiaute vigente; pelas orientações do CGNFS-e (07/08 e 29/10/2026), a omissão do grupo ainda não rejeita a nota (destaque escalonado: 01/10/2026 para serviços da LC 116 em geral; o Ato Conjunto RFB/CGIBS nº 7, de 11/11/2026, adiou o lote de 01/12/2026 para 01/01/2027 e 01/03/2027, inclusive para o Simples Nacional). Se o grupo for preenchido, todos os campos obrigatórios dele passam a ser exigidos.
 - **Simples Nacional** obrigado ao Emissor Nacional desde **01/11/2026** (Resolução CGSN nº 191; critério: data de competência).
-- **NT 008/2026** (v1.02): a API oficial de geração do DANFSe foi **suspensa em 03/08/2026** — desde a v0.10.1 o default de `gerarDanfse` é `'local'` e o caminho online (`'auto'`/`'online'`/`consultarDanfse`) está deprecated; a adequação do renderer local ao leiaute nacional único da NT 008 está no roadmap.
+- **NT 008/2026** (v1.02): a API oficial de geração do DANFSe foi **suspensa em 03/08/2026** — `gerarDanfse` renderiza sempre localmente (o caminho online — `'auto'`/`'online'`/`consultarDanfse` — foi removido); a adequação do renderer local ao leiaute nacional único da NT 008 está no roadmap.
 
 Acompanhamento e roteiro de verificação em [`specs/standards-watch.md`](./specs/standards-watch.md).
 
@@ -234,7 +234,6 @@ DTO in, DTO out. Erros tipados, uma classe por modo de falha (hierarquia sob `Op
 |--------------------------------|----------------------------------------------------|-------------------------------------------|
 | SEFIN Nacional                 | `sefin.producaorestrita.nfse.gov.br/SefinNacional` | `sefin.nfse.gov.br/SefinNacional`         |
 | ADN Contribuintes              | `adn.producaorestrita.nfse.gov.br/contribuintes`   | `adn.nfse.gov.br/contribuintes`           |
-| ADN DANFSe                     | `adn.producaorestrita.nfse.gov.br/danfse`          | `adn.nfse.gov.br/danfse`                  |
 | ADN Parâmetros Municipais      | `adn.producaorestrita.nfse.gov.br/parametrizacao`  | `adn.nfse.gov.br/parametrizacao`          |
 
 São os endpoints atuais (versão 1.01). Em Produção, a NT 009 usa endpoints novos de Sefin e ADN (versão 1.02), cujas URLs ainda não foram publicadas — veja [Ambientes](https://fm-s.github.io/open-nfse/guide/ambientes).

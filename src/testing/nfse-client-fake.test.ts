@@ -236,7 +236,7 @@ describe('NfseClientFake — CNPJ alfanumérico', () => {
   // pela regra de formação de TSIdNFSe — fora das posições 7–20 de TSChaveNFSe.
   const CNPJ_ALFA = '12ABC34501DE35';
 
-  it('a chave sintetizada passa no fetchByChave, consultarDanfse e cancelar do próprio fake', async () => {
+  it('a chave sintetizada passa no fetchByChave e cancelar do próprio fake', async () => {
     const fake = new NfseClientFake({ layout: 'nt004' });
     const p = baseEmitirParams();
     const r = await fake.emitir({ ...p, emitente: { ...p.emitente, cnpj: CNPJ_ALFA } });
@@ -245,7 +245,6 @@ describe('NfseClientFake — CNPJ alfanumérico', () => {
     expect(chave.slice(9, 23)).toBe(CNPJ_ALFA);
 
     await expect(fake.fetchByChave(chave)).resolves.toMatchObject({ chaveAcesso: chave });
-    await expect(fake.consultarDanfse(chave)).resolves.toBeInstanceOf(Buffer);
     await expect(
       fake.cancelar({
         chaveAcesso: chave,

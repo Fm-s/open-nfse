@@ -24,7 +24,6 @@ describe('AMBIENTE_ENDPOINTS', () => {
     const pr = AMBIENTE_ENDPOINTS[Ambiente.ProducaoRestrita];
     expect(pr.sefin).toBe('https://sefin.producaorestrita.nfse.gov.br/SefinNacional');
     expect(pr.adn).toBe('https://adn.producaorestrita.nfse.gov.br/contribuintes');
-    expect(pr.danfse).toBe('https://adn.producaorestrita.nfse.gov.br/danfse');
     expect(pr.parametrosMunicipais).toBe('https://adn.producaorestrita.nfse.gov.br/parametrizacao');
   });
 
@@ -58,7 +57,6 @@ describe('endpointsDoLayout', () => {
   it.each(ambientes)('nt009 em %s: só Sefin e ADN podem mudar com o layout', (ambiente) => {
     const base = AMBIENTE_ENDPOINTS[ambiente];
     const efetivos = endpointsDoLayout(ambiente, 'nt009');
-    expect(efetivos.danfse).toBe(base.danfse);
     expect(efetivos.parametrosMunicipais).toBe(base.parametrosMunicipais);
     for (const url of [efetivos.sefin, efetivos.adn]) expect(url).toMatch(/^https:\/\//);
   });

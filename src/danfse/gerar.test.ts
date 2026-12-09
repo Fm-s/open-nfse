@@ -4,9 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { Ambiente, TipoAmbiente } from '../ambiente.js';
 import { dpsNt009Completa } from '../nfse/__fixtures__/dps-nt009.js';
 import type { NfseNt009 } from '../nfse/domain.js';
+import { TipoAmbienteDps } from '../nfse/enums.js';
 import { parseNfseXml } from '../nfse/parse-xml.js';
 import { synthNfse } from '../testing/synth.js';
-import { gerarDanfse } from './gerar.js';
+import { formatCnpjCpf, formatDataHora, gerarDanfse } from './gerar.js';
 
 const SAMPLE_XML = readFileSync(
   join(
@@ -19,6 +20,10 @@ const SAMPLE_XML = readFileSync(
   ),
   'utf-8',
 );
+
+const CHAVE = '21113002200574753000100000000000146726037032711025';
+const URL_PRODUCAO = 'https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=';
+const URL_RESTRITA = 'https://www.producaorestrita.nfse.gov.br/ConsultaPublica/?tpc=1&chave=';
 
 describe('gerarDanfse', () => {
   it('produces a valid PDF buffer from a real NFS-e fixture', async () => {
@@ -51,15 +56,68 @@ describe('gerarDanfse', () => {
     const nfse = parseNfseXml(SAMPLE_XML);
     const pdfProd = await gerarDanfse(nfse, { ambiente: Ambiente.Producao });
     const pdfHomo = await gerarDanfse(nfse, { ambiente: Ambiente.ProducaoRestrita });
-    // Homologação adiciona o watermark, então fica maior.
+    // Homologação adiciona "NFS-e SEM VALIDADE JURÍDICA" ao cabeçalho, então fica maior.
     expect(pdfHomo.length).toBeGreaterThan(pdfProd.length);
+    expect(pdfHomo.toString('latin1')).toContain(URL_RESTRITA + CHAVE);
   });
 
   it('uses the custom urlConsultaPublica when provided', async () => {
     const nfse = parseNfseXml(SAMPLE_XML);
     const customUrl = 'https://minha.prefeitura.gov.br/consulta';
     const pdf = await gerarDanfse(nfse, { urlConsultaPublica: customUrl });
-    expect(pdf.toString('latin1')).toContain(customUrl);
+    expect(pdf.toString('latin1')).toContain(`${customUrl}?chave=${CHAVE}`);
+  });
+
+  it('QR Code e link apontam para a Consulta Pública da NT 008 (item 2.4.3)', async () => {
+    const pdf = (await gerarDanfse(parseNfseXml(SAMPLE_XML))).toString('latin1');
+    expect(pdf).toContain(URL_PRODUCAO + CHAVE);
+    expect(pdf).not.toContain('producaorestrita');
+  });
+
+  it('NFS-e com tpAmb = 2 sai como homologação sem depender de options.ambiente', async () => {
+    const homologacao = synthNfse(dpsNt009Completa(), CHAVE, TipoAmbiente.Homologacao);
+    expect(homologacao.infNFSe.DPS.infDPS.tpAmb).toBe(TipoAmbienteDps.Homologacao);
+
+    const semOpcao = (await gerarDanfse(homologacao)).toString('latin1');
+    expect(semOpcao).toContain(URL_RESTRITA + CHAVE);
+
+    // `Ambiente.Producao` não desfaz a marcação de um documento de homologação.
+    const comProducao = await gerarDanfse(homologacao, { ambiente: Ambiente.Producao });
+    expect(comProducao.toString('latin1')).toContain(URL_RESTRITA + CHAVE);
+  });
+});
+
+describe('formatCnpjCpf', () => {
+  it('mascara CNPJ numérico e CPF', () => {
+    expect(formatCnpjCpf('00574753000100')).toBe('00.574.753/0001-00');
+    expect(formatCnpjCpf('12345678909')).toBe('123.456.789-09');
+  });
+
+  it('mantém as letras do CNPJ alfanumérico (IN RFB nº 2.229/2024)', () => {
+    // Exemplo da RFB: 3 letras e 11 dígitos — antes saía com máscara de CPF, sem as letras.
+    expect(formatCnpjCpf('12ABC34501DE35')).toBe('12.ABC.345/01DE-35');
+    expect(formatCnpjCpf('A1B2C3D4E5F601')).toBe('A1.B2C.3D4/E5F6-01');
+  });
+
+  it('aceita valor já mascarado e devolve o que não é CNPJ nem CPF como veio', () => {
+    expect(formatCnpjCpf('12.ABC.345/01DE-35')).toBe('12.ABC.345/01DE-35');
+    expect(formatCnpjCpf('123.456.789-09')).toBe('123.456.789-09');
+    expect(formatCnpjCpf('')).toBe('');
+    expect(formatCnpjCpf('DE123456789')).toBe('DE123456789');
+    expect(formatCnpjCpf('1234567890')).toBe('1234567890');
+  });
+});
+
+describe('formatDataHora', () => {
+  it('formata DD/MM/AAAA hh:mm:ss no horário de Brasília, não em UTC', () => {
+    // dhProc do sample: 2026-03-03T12:17:37-03:00.
+    expect(formatDataHora(parseNfseXml(SAMPLE_XML).infNFSe.dhProc)).toBe('03/03/2026 12:17:37');
+  });
+
+  it('não vira o dia para notas processadas à noite', () => {
+    expect(formatDataHora(new Date('2026-01-10T22:30:00-03:00'))).toBe('10/01/2026 22:30:00');
+    expect(formatDataHora(new Date('2026-01-11T02:59:59Z'))).toBe('10/01/2026 23:59:59');
+    expect(formatDataHora(new Date('2026-01-11T03:00:00Z'))).toBe('11/01/2026 00:00:00');
   });
 });
 

@@ -14,7 +14,6 @@ export type {
 } from './certificate/types.js';
 export type { EmitenteConfig, FetchByNsuParams, NfseClientConfig, ReplayItem } from './client.js';
 export { ClientClosedError, NfseClient } from './client.js';
-export { consultarDanfse } from './danfse/fetch.js';
 export type { GerarDanfseOptions } from './danfse/gerar.js';
 // v0.7 — DANFSe PDF
 export { gerarDanfse } from './danfse/gerar.js';

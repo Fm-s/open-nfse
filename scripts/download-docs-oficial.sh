@@ -61,7 +61,7 @@ dl producao-restrita "$BASE/producao-restrita/nfse-esquemas_xsd-rtc-v1-00-202512
 dl producao-restrita "$BASE/producao-restrita/anexovi-leiautesrn_rtc_ibscbs-v1-01-03-nt004.xlsx"
 
 echo "== rtc =="
-dl rtc "$BASE/rtc/nt-008-se-cgnfse-danfse-20260505.pdf"
+dl rtc "$BASE/rtc/nt-008-se-cgnfse-danfse-20260714-v1-02.pdf"
 dl rtc "$BASE/rtc/nt-007-se-cgnfse-v1-0.pdf"
 dl rtc "$BASE/rtc/nt-006-se-cgnfse-leiaute-nfse-via.pdf"
 dl rtc "$BASE/rtc/nt-005-se-cgnfse-novo-layout-rtc.pdf"

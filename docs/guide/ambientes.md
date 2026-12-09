@@ -31,7 +31,6 @@ A API oficial está **dividida em hosts distintos**. O `NfseClient` resolve auto
 |------------------------------|-------------------------------------------------------------|-----------------------------------------|
 | **SEFIN Nacional**           | `sefin.producaorestrita.nfse.gov.br/SefinNacional`          | `sefin.nfse.gov.br/SefinNacional`       |
 | **ADN Contribuintes**        | `adn.producaorestrita.nfse.gov.br/contribuintes`            | `adn.nfse.gov.br/contribuintes`         |
-| **ADN DANFSe**               | `adn.producaorestrita.nfse.gov.br/danfse`                   | `adn.nfse.gov.br/danfse`                |
 | **ADN Parâmetros Municipais**| `adn.producaorestrita.nfse.gov.br/parametrizacao`           | `adn.nfse.gov.br/parametrizacao`        |
 
 ::: warning Contratos diferentes por host
@@ -49,7 +48,6 @@ A API oficial está **dividida em hosts distintos**. O `NfseClient` resolve auto
 | `replayPendingEvents`                  | POST   | `/nfse` (emissões) e `/nfse/{chaveAcesso}/eventos` (eventos)  | SEFIN                       |
 | `replayPendingEvents` (reconciliação)  | GET    | `/dps/{idDps}`, depois `/nfse/{chaveAcesso}`                  | SEFIN                       |
 | `fetchByNsu`                           | GET    | `/DFe/{NSU}`                                                  | ADN Contribuintes           |
-| `consultarDanfse`, `gerarDanfse` (`'online'`/`'auto'`, deprecated) | GET | `/{chaveAcesso}`                      | ADN DANFSe                  |
 | `consultarAliquota`                    | GET    | `/{codMunicipio}/{codServico}/{competencia}/aliquota`         | ADN Parâmetros Municipais   |
 | `consultarHistoricoAliquotas`          | GET    | `/{codMunicipio}/{codServico}/historicoaliquotas`             | ADN Parâmetros Municipais   |
 | `consultarBeneficio`                   | GET    | `/{codMunicipio}/{numeroBeneficio}/{competencia}/beneficio`   | ADN Parâmetros Municipais   |
@@ -141,13 +139,12 @@ import { AMBIENTE_ENDPOINTS, Ambiente } from 'open-nfse';
 const endpoints = AMBIENTE_ENDPOINTS[Ambiente.Producao];
 endpoints.sefin;                  // "https://sefin.nfse.gov.br/SefinNacional"
 endpoints.adn;                    // "https://adn.nfse.gov.br/contribuintes"
-endpoints.danfse;
 endpoints.parametrosMunicipais;
 ```
 
 ### Endpoints da versão 1.02 (`nt009` em Produção) {#endpoints-1-02}
 
-Os endpoints acima são os da versão 1.01, usados pelo layout `nt004`. Em Produção, a partir de 08/12/2026, a NT 009 (layout `nt009`) usa **endpoints novos** de emissão da Sefin e de compartilhamento do ADN (versão 1.02); o cliente os escolhe pelo próprio `layout`. DANFSe e parâmetros municipais não mudam.
+Os endpoints acima são os da versão 1.01, usados pelo layout `nt004`. Em Produção, a partir de 08/12/2026, a NT 009 (layout `nt009`) usa **endpoints novos** de emissão da Sefin e de compartilhamento do ADN (versão 1.02); o cliente os escolhe pelo próprio `layout`. Os parâmetros municipais não mudam.
 
 As URLs da 1.02 **ainda não foram publicadas** no Portal da NFS-e. Enquanto a lib não as traz, um cliente `nt009` em `Ambiente.Producao` usa os endpoints atuais — que seguem com os schemas da NT 004 e **rejeitam** a DPS `versao="1.02"` do `nt009` — e o construtor loga `warn` `nfse.endpoints.pendentes` (`{ layout, ambiente, pendentes, sefin, adn }`, com `pendentes` listando `'sefin'` e/ou `'adn'`). Cada `emitir` rejeitado ali já consumiu um `nDPS`, e o `fetchByNsu` segue lendo o ADN da versão 1.01. Em Produção Restrita não há endpoints novos anunciados: o `nt009` segue nos atuais, sem aviso (detalhes em [Leiautes](./layouts.md)).
 

@@ -56,10 +56,9 @@ Os TTLs estão em `DEFAULT_TTL_MS`.
 #### DANFSe
 | Método                | Assinatura                                                                                         |
 |-----------------------|----------------------------------------------------------------------------------------------------|
-| `gerarDanfse`         | `(nfse: NFSe, options?: GerarDanfseOptions & { strategy?: 'auto' \| 'online' \| 'local' }) → Buffer` |
-| `consultarDanfse`     | `(chaveAcesso: string) → Buffer` — **deprecated**                                                  |
+| `gerarDanfse`         | `(nfse: NFSe, options?: GerarDanfseOptions) → Buffer`                                              |
 
-`'local'` (default desde v0.10.1) renderiza offline. `'auto'`/`'online'` e `consultarDanfse` são **deprecated** (NT 008/2026 — endpoint suspenso em 03/08/2026; cada uso loga `danfse.online.deprecated`): `'auto'` tenta online e cai para local **só em transientes** (`NetworkError`/`TimeoutError`/`ServerError`); permission/404 propagam. `consultarDanfse` valida a chave upfront (`InvalidChaveAcessoError`).
+Renderer local, offline (não toca a rede nem carrega o certificado). O caminho online (`strategy` `'auto'`/`'online'` e `consultarDanfse`) foi removido — a NT 008/2026 suspendeu a API oficial em 03/08/2026. Para uma nota que você só tem pela chave: `fetchByChave(chave)` e depois `gerarDanfse(resultado.nfse)`.
 
 #### Lifecycle
 | Método                | Assinatura                                           |
@@ -88,7 +87,7 @@ Após `close()`, qualquer método lança `ClientClosedError`.
 
 ## Helpers standalone
 
-Reexportados do pacote raiz. As funções que recebem `httpClient` (`consultarDanfse`, `postEvento`, `cancelar`, `substituir`, `fetchDpsStatus`/`existsDpsStatus`, `fetch*` de parâmetros municipais) esperam o `HttpClient` interno da lib, que não é exportado — em código de aplicação use os métodos do `NfseClient`; as demais funcionam sem cliente. Assíncronos (retornam `Promise`): `validate*Xml`, `gerarDanfse`, `consultarDanfse`, `postEvento`, `cancelar`, `substituir`, `fetchDpsStatus`/`existsDpsStatus` e `fetch*` de parâmetros municipais.
+Reexportados do pacote raiz. As funções que recebem `httpClient` (`postEvento`, `cancelar`, `substituir`, `fetchDpsStatus`/`existsDpsStatus`, `fetch*` de parâmetros municipais) esperam o `HttpClient` interno da lib, que não é exportado — em código de aplicação use os métodos do `NfseClient`; as demais funcionam sem cliente. Assíncronos (retornam `Promise`): `validate*Xml`, `gerarDanfse`, `postEvento`, `cancelar`, `substituir`, `fetchDpsStatus`/`existsDpsStatus` e `fetch*` de parâmetros municipais.
 
 | Função                     | Assinatura                                                                          | Para quê                                                 |
 |----------------------------|-------------------------------------------------------------------------------------|----------------------------------------------------------|
@@ -107,7 +106,6 @@ Reexportados do pacote raiz. As funções que recebem `httpClient` (`consultarDa
 | `createInMemoryRetryStore` | `() → RetryStore`                                                                   | Store em memória (testes/demos)                          |
 | `createInMemoryParametrosCache` | `() → ParametrosCache`                                                         | Cache em memória (default do client)                     |
 | `gerarDanfse`              | `(nfse: NFSe, options?: GerarDanfseOptions) → Buffer`                               | PDF local (pdfkit + QR code)                             |
-| `consultarDanfse`          | `(httpClient: HttpClient, chaveAcesso: string) → Buffer`                            | GET /danfse/{chave} raw (uso interno do cliente; endpoint suspenso pela NT 008/2026) |
 | `buildCancelamentoXml`     | `(params: BuildCancelamentoXmlParams, options: BuildEventoXmlOptions /* { layout, includeXmlDeclaration? } */) → string` | XML do pedRegEvento 101101; `layout` obrigatório — define a `versao` (`1.01`/`1.02`) e o pattern da chave no `Id` |
 | `buildSubstituicaoXml`     | `(params: BuildSubstituicaoXmlParams, options: BuildEventoXmlOptions) → string`     | **Deprecated**: XML do pedRegEvento 105102, só para inspeção/testes de XSD — o 105102 é gerado pelo Sistema Nacional; use `substituir` |
 | `buildEventoPedidoId`      | `(params: BuildEventoPedidoIdParams /* { layout, chaveAcesso, tipoEvento } */) → string` | `infPedReg.Id` canônico; a chave é checada contra o `TSIdPedRegEvt` do `layout` (obrigatório) |
