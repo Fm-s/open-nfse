@@ -9,11 +9,13 @@ import type {
   NsuQueryResult,
   ProcessingMessage,
   StatusDistribuicao,
+  TipoConsultaDistribuicao,
   TipoDocumento,
   TipoEvento,
 } from './types.js';
 
 interface AdnLoteDistribuicaoResponse {
+  readonly TipoConsulta?: TipoConsultaDistribuicao | null;
   readonly StatusProcessamento: StatusDistribuicao;
   readonly LoteDFe: AdnDistribuicaoNSU[] | null;
   readonly Alertas: AdnMensagemProcessamento[] | null;
@@ -73,6 +75,7 @@ export async function fetchByNsu(
     alertas: (raw.Alertas ?? []).map(mapMessage),
     erros: (raw.Erros ?? []).map(mapMessage),
     ultimoNsu: documentos.reduce((max, doc) => Math.max(max, doc.nsu), ultimoNsu),
+    ...(raw.TipoConsulta ? { tipoConsulta: raw.TipoConsulta } : {}),
     tipoAmbiente: raw.TipoAmbiente,
     versaoAplicativo: raw.VersaoAplicativo,
     dataHoraProcessamento: new Date(raw.DataHoraProcessamento),

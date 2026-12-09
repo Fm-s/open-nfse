@@ -5,7 +5,12 @@ import { RuleViolationError } from '../errors/validation.js';
 import { HttpClient } from '../http/client.js';
 import { gzipBase64Encode } from '../http/encoding.js';
 import { fetchByNsu } from './fetch-by-nsu.js';
-import { StatusDistribuicao, TipoDocumento, TipoEvento } from './types.js';
+import {
+  StatusDistribuicao,
+  TipoConsultaDistribuicao,
+  TipoDocumento,
+  TipoEvento,
+} from './types.js';
 
 const ADN_ORIGIN = 'https://adn.example.test';
 const ADN_BASE = `${ADN_ORIGIN}/contribuintes`;
@@ -221,6 +226,32 @@ describe('fetchByNsu', () => {
 
     const result = await fetchByNsu(httpClient, 7, { cpfConsulta: '12345678909' });
     expect(result.status).toBe(StatusDistribuicao.NenhumDocumento);
+  });
+
+  it('expõe TipoConsulta: como o ADN autorizou a consulta (manual v1.1)', async () => {
+    const corpo = {
+      StatusProcessamento: 'NENHUM_DOCUMENTO_LOCALIZADO',
+      LoteDFe: null,
+      Alertas: null,
+      Erros: null,
+      TipoAmbiente: 'HOMOLOGACAO',
+      VersaoAplicativo: '1.0.0',
+      DataHoraProcessamento: '2026-04-16T12:00:00-03:00',
+    };
+    mockAgent
+      .get(ADN_ORIGIN)
+      .intercept({ path: '/contribuintes/DFe/1?cnpjConsulta=12345678000271', method: 'GET' })
+      .reply(404, { ...corpo, TipoConsulta: 'CnpjBase' });
+    mockAgent
+      .get(ADN_ORIGIN)
+      .intercept({ path: '/contribuintes/DFe/2', method: 'GET' })
+      .reply(404, corpo);
+
+    const comTipo = await fetchByNsu(httpClient, 1, { cnpjConsulta: '12345678000271' });
+    expect(comTipo.tipoConsulta).toBe(TipoConsultaDistribuicao.CnpjBase);
+    // Resposta sem o campo (versões anteriores do ADN): a propriedade não aparece.
+    const semTipo = await fetchByNsu(httpClient, 2);
+    expect('tipoConsulta' in semTipo).toBe(false);
   });
 
   it('rejeita cnpjConsulta junto de cpfConsulta antes de tocar a rede (E2244)', async () => {

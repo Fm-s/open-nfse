@@ -6,6 +6,20 @@ export enum StatusDistribuicao {
   DocumentosEncontrados = 'DOCUMENTOS_LOCALIZADOS',
 }
 
+/**
+ * Como o ADN autorizou a consulta de DF-e (manual do ADN para contribuintes
+ * v1.1, 03/11/2026; `TipoConsultaDistribuicao` no Swagger). Os valores são os
+ * do fio.
+ */
+export enum TipoConsultaDistribuicao {
+  /** Documentos do próprio titular do certificado. */
+  InscricaoCertificado = 'InscricaoCertificado',
+  /** CNPJ consultado com o mesmo CNPJ base do certificado. */
+  CnpjBase = 'CnpjBase',
+  /** Outra inscrição, mediante procuração eletrônica. */
+  Procuracao = 'Procuracao',
+}
+
 export enum TipoDocumento {
   Nenhum = 'NENHUM',
   Dps = 'DPS',
@@ -61,6 +75,11 @@ export interface NsuQueryResult {
    * NSU if the batch is empty. Feed this back as `ultimoNsu` on the next call.
    */
   readonly ultimoNsu: number;
+  /**
+   * Como a consulta foi autorizada. Nas respostas de rejeição o ADN devolve
+   * `InscricaoCertificado` por padrão; ausente quando o ADN não informa.
+   */
+  readonly tipoConsulta?: TipoConsultaDistribuicao;
   readonly tipoAmbiente: TipoAmbiente;
   readonly versaoAplicativo: string;
   readonly dataHoraProcessamento: Date;

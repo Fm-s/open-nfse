@@ -23,7 +23,12 @@ export type {
   NsuQueryResult,
   ProcessingMessage,
 } from './dfe/types.js';
-export { StatusDistribuicao, TipoDocumento, TipoEvento } from './dfe/types.js';
+export {
+  StatusDistribuicao,
+  TipoConsultaDistribuicao,
+  TipoDocumento,
+  TipoEvento,
+} from './dfe/types.js';
 export { OpenNfseError } from './errors/base.js';
 export {
   CertificateError,
