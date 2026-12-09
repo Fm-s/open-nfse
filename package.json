@@ -1,6 +1,6 @@
 {
   "name": "open-nfse",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "description": "Biblioteca TypeScript/Node.js para o Padrão Nacional de NFS-e (nfse.gov.br): consulta, distribuição, emissão síncrona, cancelamento e substituição — direto na API oficial da Receita Federal.",
   "keywords": [
     "nfse",
@@ -68,7 +68,7 @@
     "prepublishOnly": "npm run lint && npm run typecheck && npm test && npm run clean && npm run build"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.19.0"
   },
   "publishConfig": {
     "access": "public"

@@ -13,7 +13,7 @@ Cliente TypeScript/Node.js para o **Padrão Nacional de NFS-e** (nfse.gov.br) �
 
 | Versão | dist-tag | Leiautes | Situação |
 |--------|----------|----------|----------|
-| **0.12.0** | `latest` | `nt004` + `nt009` (NT 009 releases 1 a 3, versão 1.02) | Estável — este README e a documentação descrevem esta versão |
+| **0.12.1** | `latest` | `nt004` + `nt009` (NT 009 releases 1 a 3, versão 1.02) | Estável — este README e a documentação descrevem esta versão |
 | 0.11.x e anteriores | — | só o leiaute vigente (sem opção `layout`) | Deprecated no npm — atualize para a 0.12 ([migração](https://fm-s.github.io/open-nfse/guide/migracao-0.12)) |
 
 > **Em produção hoje, use `layout: 'nt004'`.** O `'nt009'` ainda **não emite em Produção**: as URLs dos endpoints 1.02 não foram publicadas no Portal da NFS-e, então a DPS e o pedido de cancelamento `versao="1.02"` vão para os endpoints atuais e são rejeitados — e cada `emitir` rejeitado já consumiu um `nDPS`. Hoje o `'nt009'` é para Produção Restrita; em Produção, só quando as URLs saírem (elas podem ser passadas em `endpoints`, sem esperar um release). As leituras (`fetchByChave`, `fetchByNsu`, DANFSe) não dependem do `layout` e leem notas dos dois formatos.

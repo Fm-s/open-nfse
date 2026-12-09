@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.1] — 2026-12-08
+
+Sem mudança de código nem de comportamento em relação à `0.12.0`: corrige o requisito de Node.js declarado pelo pacote e o README exibido no npm.
+
+### Fixed
+
+- **`engines.node` passa a declarar `>=22.19.0`.** O pacote declarava `>=20`, mas o `undici` 8 (dependência desde a `0.11.1`) exige Node.js 22.19 ou mais novo. Em Node 20, o `npm install` passa a avisar (ou a falhar, com `engine-strict`) em vez de a lib quebrar em runtime.
+- README, documentação e exemplos: o requisito é **Node.js 22.19+** (diziam 20+).
+- README e documentação: `DpsCounter` e `RetryStore` são interfaces para a persistência que o consumidor já usa — os textos diziam "produção usa Postgres", que é só o banco dos exemplos.
+
 ## [0.12.0] — 2026-12-08
 
 Versão final da 0.12, com os dois layouts (`nt004` e `nt009`); passa a ser a `latest` no lugar da 0.11.x. As mudanças em relação à 0.11 (inclusive os **breaking changes**, como o `layout` obrigatório) estão nas entradas `0.12.0-rc.1` e `0.12.0-rc.2` abaixo e no [guia de migração](https://fm-s.github.io/open-nfse/guide/migracao-0.12); esta entrada lista o que mudou desde a `rc.2`.

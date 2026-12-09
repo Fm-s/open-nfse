@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository status
 
-**v0.12.0 (final; published on npm on 2026-12-08 as `latest` — `next` points to it too; tag `v0.12.0`). Every earlier version is deprecated on npm, 0.11.x and the two RCs (rc.1, rc.2) included — see CHANGELOG. In production today only `nt004` emits: NT 009 was deployed on 2026-12-08, but the 1.02 production endpoint URLs are still unpublished (tracked in GitHub issue #4).** Full fiscal lifecycle covered:
+**v0.12.1 (patch over 0.12.0 with no code change: `engines.node` is now `>=22.19.0`, the real minimum since `undici` 8, plus README fixes). 0.12.0 was published on npm on 2026-12-08 as `latest` (tag `v0.12.0`); every version before it is deprecated on npm, 0.11.x and the two RCs (rc.1, rc.2) included — see CHANGELOG. In production today only `nt004` emits: NT 009 was deployed on 2026-12-08, but the 1.02 production endpoint URLs are still unpublished (tracked in GitHub issue #4).** Full fiscal lifecycle covered:
 
 - **v0.1** — `fetchByChave`, `fetchByNsu`, parser RTC v1.01.
 - **v0.2** — `emitirDpsPronta` / `emitirEmLote`, dry-run, XMLDSig, XSD WASM, CPF/CNPJ DV, ViaCEP, `buildDps`.
