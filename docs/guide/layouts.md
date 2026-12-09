@@ -74,7 +74,7 @@ Atenção às pendências: o `RetryStore` guarda o XML já assinado — emissõe
 
 ## O que a versão 1.02 traz no `nt009` {#versao-1-02}
 
-O bundle `20261208` consolida os releases 1 a 3 da NT 009. Em relação ao bundle anterior (`20261124`, release 2), muda o seguinte — quem vem da `0.12.0-rc.2` tem o passo a passo em [Migração — da `rc.2` para a `0.12.0`](./migracao-0.12.md#rc2-final):
+O bundle `20261208` consolida os releases 1 a 3 da NT 009. Em relação ao bundle anterior (`20261124`, release 2), muda o seguinte:
 
 - **`versao="1.02"`** na DPS e no pedido de registro de evento (`pedRegEvento`). O `TVerNFSe` do XSD da 1.02 só aceita `1.02`; o `nt004` segue em `1.01`. `buildDps` preenche a `versao` pelo `layout`; numa DPS montada à mão, use `VERSAO_DO_LAYOUT[layout]` (exportado; `'1.02'` no `nt009`). Uma DPS com `versao` que o XSD do layout não aceita lança `RuleViolationError` (`rule: 'TVerNFSe'`) antes da serialização — no cliente real (mesmo com `skipValidation`) e no `NfseClientFake`.
 - **Chave de acesso do release 3** (NT 009 v1.02, item 2.17): a chave da NFS-e leva a série da DPS (5 posições, 41–45) seguida de um código aleatório **alfanumérico** de 4 posições (46–49) e do DV, no lugar do código numérico de 9. As leituras por chave (`fetchByChave`, `consultarDanfse`, `NfseClientFake`) aceitam o formato novo e o antigo, nos dois layouts. Os guards que espelham o XSD seguem o layout:

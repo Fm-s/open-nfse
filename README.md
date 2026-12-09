@@ -21,7 +21,7 @@ A **0.12** suporta **dois leiautes ao mesmo tempo**, escolhidos explicitamente p
 - **`'nt004'`** — leiaute vigente em produção (RTC v1.01, bundle XSD **20260727**: NT 004 + `tpRetPisCofins` da NT 007 + **CNPJ alfanumérico**). Usa os endpoints atuais (versão 1.01), que seguem com os schemas da NT 004 durante a transição para a NT 009 (desligamento a ser divulgado em nova Nota Técnica; adequação recomendada até 01/01/2027).
 - **`'nt009'`** — **NT 009/2026 releases 1 a 3, versão 1.02 dos leiautes** (bundle `esquemas-xsd-producao-restrita-20261208`), com produção em **08/12/2026** em endpoints novos da Sefin e do ADN. A DPS e o pedido de evento saem com `versao="1.02"`. O cliente escolhe os endpoints pelo `layout`, mas **as URLs dos endpoints 1.02 de Produção ainda não foram publicadas no Portal**: até lá, um cliente `nt009` em Produção cai nos endpoints atuais — que rejeitam a DPS `versao="1.02"` — e loga `warn` `nfse.endpoints.pendentes`; quando saírem, informe-as em `endpoints: { sefin, adn }`, sem esperar um release da lib (veja [Leiautes](https://fm-s.github.io/open-nfse/guide/layouts)). Em Produção Restrita o `nt009` usa os endpoints atuais. O leiaute traz `vAjusteBC` no lugar de `vDedRed`/`gReeRepRes`, `finNFSe` e `indDest`/`dest` na raiz da DPS, CST/cClassTrib reposicionados, imóvel reestruturado, bens móveis, `comExt` refatorado, grupo de condomínio, `emitRepres` (emissão por representação, só leitura) e a chave de acesso do release 3. Os tipos `*Nt009` e os inputs `destinatario`/`ajusteBC`/`ibsCbs` ainda podem mudar quando a lib adotar um bundle novo da NT 009 (o release 4), sempre em versão MINOR anunciada no CHANGELOG.
 
-O parser lê NFS-e dos dois leiautes sem perda (detecta pelo `infDPS/finNFSe`), então notas antigas que chegam por consulta/DF-e depois da virada continuam legíveis. Quem vem da 0.11: [migração 0.11 → 0.12](https://fm-s.github.io/open-nfse/guide/migracao-0.12) (inclui o roteiro para drenar o `RetryStore` antes de trocar para o `nt009`); quem testou a `0.12.0-rc.2`: [da `rc.2` para a `0.12.0`](https://fm-s.github.io/open-nfse/guide/migracao-0.12#rc2-final) (há breaking changes no `nt009` e nas funções de baixo nível de evento); detalhes em [Leiautes](https://fm-s.github.io/open-nfse/guide/layouts).
+O parser lê NFS-e dos dois leiautes sem perda (detecta pelo `infDPS/finNFSe`), então notas antigas que chegam por consulta/DF-e depois da virada continuam legíveis. Quem vem da 0.11: [migração 0.11 → 0.12](https://fm-s.github.io/open-nfse/guide/migracao-0.12) (inclui o roteiro para drenar o `RetryStore` antes de trocar para o `nt009`); detalhes em [Leiautes](https://fm-s.github.io/open-nfse/guide/layouts).
 
 Ciclo fiscal completo nos dois leiautes: consulta (chave + NSU), emissão segura com `DpsCounter` + `RetryStore`, cancelamento (101101) e substituição (DPS com `<subst>`; o Sistema Nacional gera o 105102), validações locais (XSD por leiaute / CPF+CNPJ com DV alfanumérico / CEP), guards fail-fast das regras fechadas do Anexo I, parâmetros municipais com cache, DANFSe em PDF (renderer local), `NfseClientFake` em `open-nfse/testing`. Pipeline de retry consciente de 429 (`TooManyRequestsError` → `retry_pending` com `notBefore` honrando `Retry-After`; `RetryPolicy` pluggable), com reconciliação via `GET /dps/{id}` antes de descartar uma emissão.
 
@@ -44,6 +44,19 @@ npm install open-nfse
 ```
 
 Requer Node.js 20+ e certificado digital A1 (ICP-Brasil) em `.pfx` ou `.p12` do CNPJ emitente habilitado no Emissor Nacional.
+
+## Migrando da 0.11
+
+A 0.12 tem **breaking changes**. Para quem segue em produção no leiaute atual, o XML enviado é o mesmo da 0.11 — escolha `'nt004'` em tudo:
+
+1. Passe `layout: 'nt004'` em `new NfseClient`, `new NfseClientFake`, `buildDps` e nos validadores de XSD (`validateDpsXml(xml, { layout: 'nt004' })`).
+2. Troque os tipos que ganharam sufixo: `InfDPS` → `InfDPSNt004`, `InfNFSe` → `InfNFSeNt004`, `InfoValores` → `InfoValoresNt004` etc. Não há alias sem sufixo.
+3. Se você chama as funções de baixo nível de evento, elas exigem o layout: `buildCancelamentoXml(params, { layout })`, `buildSubstituicaoXml(params, { layout })`, `buildEventoPedidoId({ layout, chaveAcesso, tipoEvento })` e a função livre `cancelar(..., layout)`. `cliente.cancelar()` e `cliente.substituir()` não mudam.
+4. DTOs de `DPS` persistidos na 0.11 precisam de `layout: 'nt004'` antes de voltar à lib.
+5. Trate os resultados novos de emissão: `UnreadableAuthorizedNfseError` e os status `success_unreadable` / `success_emission_unreadable` indicam nota **autorizada** com resposta ilegível — persista a chave e não reemita.
+6. Antes de trocar um cliente para `'nt009'`, drene o `RetryStore` com o cliente `nt004`.
+
+Lista completa, com antes/depois de cada item: [Migração 0.11 → 0.12](https://fm-s.github.io/open-nfse/guide/migracao-0.12).
 
 ## Exemplo mínimo
 

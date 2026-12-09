@@ -1,12 +1,12 @@
 # Migração 0.11 → 0.12
 
-A `0.12.0` introduz o suporte a dois leiautes (`nt004` e `nt009`; veja [Leiautes](./layouts.md)). É uma versão com **breaking changes**. Quem testou as release candidates deve ler também [Da rc.1 para a rc.2](#rc1-rc2) e [Da rc.2 para a 0.12.0](#rc2-final): a final adota o pacote XSD da versão 1.02 e traz quebras no `nt009` e nas funções de baixo nível de evento.
+A `0.12.0` introduz o suporte a dois leiautes (`nt004` e `nt009`; veja [Leiautes](./layouts.md)). É uma versão com **breaking changes**. Este guia cobre a migração a partir da 0.11; as release candidates (`0.12.0-rc.1` e `rc.2`) estão deprecated, e o que mudou entre elas e a final está nas entradas correspondentes do [CHANGELOG](https://github.com/Fm-s/open-nfse/blob/main/CHANGELOG.md).
 
 ## Checklist
 
 1. Passe `layout` ao construir o cliente.
 2. Passe `layout` ao chamar `buildDps`.
-3. Passe `{ layout }` às funções de validação de XSD e, se você usa as funções de baixo nível de evento, a `buildCancelamentoXml`, `buildSubstituicaoXml`, `buildEventoPedidoId` e à função livre `cancelar` ([código](#rc2-final)).
+3. Passe `{ layout }` às funções de validação de XSD e, se você usa as funções de baixo nível de evento, a `buildCancelamentoXml`, `buildSubstituicaoXml`, `buildEventoPedidoId` e à função livre `cancelar` ([seção 3](#eventos-baixo-nivel)).
 4. Troque os nomes de tipos e enums que ganharam sufixo ([seção 4](#tipos-renomeados)).
 5. Use `NfseClientFake({ layout })` nos testes.
 6. Se você escreveu `NfseClientLike` próprio, revise a nova assinatura genérica.
@@ -15,7 +15,6 @@ A `0.12.0` introduz o suporte a dois leiautes (`nt004` e `nt009`; veja [Leiautes
 9. Ao trocar para o `nt009`, drene o `RetryStore` com o cliente `nt004` antes ([seção 7](#virada-retrystore)). O `nt009` vai para os endpoints novos da versão 1.02; o `nt004` segue nos atuais (1.01) durante a transição.
 10. Revise os pré-checks novos de `cancelar`/`substituir`, os status novos (`success_unreadable`, `success_emission_unreadable`), o tratamento de `UnreadableAuthorizedNfseError` e as mudanças do `NfseClientFake` ([seção 6](#outras-mudancas)) — valem também no `nt004`.
 11. Se você decodificava referências de caractere (`&#231;`) nos DTOs por conta própria, remova esse passo: o parser agora decodifica.
-12. Vindo da `0.12.0-rc.2` com um cliente `nt009`: drene o `RetryStore` **antes** de atualizar, passe `layout` às funções de baixo nível de evento e trate `InfoValoresNt009.trib` como opcional ([Da rc.2 para a 0.12.0](#rc2-final)).
 
 Para quem continua em produção no leiaute atual, escolha `'nt004'` em tudo: os XMLs enviados e o fluxo de emissão são os da 0.11, **com** os pré-checks locais, os resultados novos e as mudanças do fake listados na [seção 6](#outras-mudancas).
 
@@ -106,6 +105,24 @@ await validateEventoXml(xml, { layout: 'nt004' });
 await validatePedRegEventoXml(xml, { layout: 'nt004' });
 ```
 
+### Funções de baixo nível de evento {#eventos-baixo-nivel}
+
+Só para quem as chama direto — `cliente.cancelar(...)` e `cliente.substituir(...)` não mudam, porque usam o layout do cliente. O `layout` define o atributo `versao` do pedido (`1.01` no `nt004`, `1.02` no `nt009`) e o pattern da chave no `Id`; ausente ou desconhecido, lança `InvalidLayoutError`.
+
+```ts
+// antes (0.11)
+buildCancelamentoXml(params);
+buildSubstituicaoXml(params);
+buildEventoPedidoId({ chaveAcesso, tipoEvento: '101101' });
+await cancelar(httpClient, certificate, retryPolicy, params);
+
+// depois (0.12) — 'nt004' ou 'nt009'
+buildCancelamentoXml(params, { layout: 'nt004' });
+buildSubstituicaoXml(params, { layout: 'nt004' });
+buildEventoPedidoId({ layout: 'nt004', chaveAcesso, tipoEvento: '101101' });
+await cancelar(httpClient, certificate, retryPolicy, params, 'nt004');
+```
+
 ## 4. Tipos renomeados {#tipos-renomeados}
 
 Tipos que mudam entre os layouts — ou que só existem em um deles — ganharam sufixo, **sem alias sem sufixo**. Todos os nomes exportados pela 0.11 que mudaram:
@@ -160,7 +177,7 @@ const fake9 = new NfseClientFake({ layout: 'nt009', ambiente: TipoAmbiente.Homol
 ## 6. Outras mudanças {#outras-mudancas}
 
 - `parseNfseXml(xml, { logger? })` lê os dois leiautes; campos do outro leiaute geram `warn` `nfse.parse.unexpected_field` (e são ignorados); valores aceitos pelo XSD mas sempre rejeitados pelo Anexo I (nt009: E0031, E0034) são mantidos, com `warn` `nfse.parse.rule_violation`.
-- `cancelar` (função livre) ganhou `layout` **obrigatório** ao final; `substituir` (função livre) ganhou `layout?` e, depois dele, `logger?` (recebe os `warn` do parser da substituta). `buildCancelamentoXml` e `buildSubstituicaoXml` exigem `{ layout }` no segundo argumento, e `buildEventoPedidoId`, `layout` nos params: ele define a `versao` do pedido e o pattern da chave no `Id` ([antes/depois](#rc2-final)). Pelo `NfseClient` nada muda.
+- `cancelar` (função livre) ganhou `layout` **obrigatório** ao final; `substituir` (função livre) ganhou `layout?` e, depois dele, `logger?` (recebe os `warn` do parser da substituta). `buildCancelamentoXml` e `buildSubstituicaoXml` exigem `{ layout }` no segundo argumento, e `buildEventoPedidoId`, `layout` nos params: ele define a `versao` do pedido e o pattern da chave no `Id` ([antes/depois](#eventos-baixo-nivel)). Pelo `NfseClient` nada muda.
 - `PendingEvent.layout?` (opcional, observabilidade) — dados já persistidos continuam válidos.
 - Novos enums `TipoAjusteBCNt009`, `TipoAjusteBCLocImoveisNt009` e `IndicadorRepresentacaoNt009` (este com o tipo `EmitRepresNt009`, só de leitura — veja [Leiautes](./layouts.md#versao-1-02)), novos erros `InvalidLayoutError` e `LayoutMismatchError` (com `field` opcional).
 
@@ -190,57 +207,6 @@ const fake9 = new NfseClientFake({ layout: 'nt009', ambiente: TipoAmbiente.Homol
 - As chaves sintetizadas seguem a regra de formação de `TSIdNFSe` a partir do `infDPS.Id` (`synthChaveAcesso(seq, cnpj, idDps?)`), então passam na E0042 ao serem substituídas.
 - `synthNfse` calcula `infNFSe.valores` pelas fórmulas do Anexo I (`vBC` com os ajustes da BC, `vISSQN = vBC × pAliq`, `vTotalRet`, e `vLiq` subtraindo ISSQN/PIS/COFINS **só quando retidos** — na 0.11 o ISSQN era sempre subtraído) e lança `InvalidLayoutError` para DPS sem `layout`.
 - Os resultados de emissão do fake são estreitados pelo layout como no real (`NfseClientFake<'nt009'>` / `NfseClientLike<'nt009'>` → `NfseNt009`).
-
-## Da `rc.1` para a `rc.2` {#rc1-rc2}
-
-A `0.12.0-rc.2` adota o **release 2 da NT 009** (bundle `esquemas-xsd-producao-restrita-20261124`). Só o `nt009` muda de comportamento; quem ainda não usou a `rc.1` pode pular esta seção — as tabelas acima já estão atualizadas.
-
-- **`destinatario` saiu de `ibsCbs`**: em `buildDps`/`emitir` passe-o na raiz dos params (`{ layout: 'nt009', destinatario, ibsCbs }`). O `indDest` continua derivado e agora é emitido em toda DPS `nt009`, com ou sem `ibsCbs`.
-- **DTO de baixo nível**: `InfDPSNt009.indDest` (obrigatório) e `InfDPSNt009.dest?` substituem `IBSCBS.indDest`/`IBSCBS.dest`. Uma DPS `nt009` montada à mão no formato da `rc.1` lança `LayoutMismatchError` (`field: 'infDPS.IBSCBS.indDest'`).
-- **Renomes**: `Serv` → `ServNt004`/`ServNt009`; `ComExterior` → `ComExteriorNt004`/`ComExteriorNt009`; `AtvEvento` → `AtvEventoNt004`/`AtvEventoNt009`; `ModoPrestacao` → `ModoPrestacaoNt004`/`ModoPrestacaoNt009`.
-- **`ComExteriorNt009`**: sem `vServMoeda`; `nDI`/`nRE` → `nDUIMP`/`nDUE`; novos `nFatura?`, `vFatura?`, `nContCambio?`. Em `ModoPrestacaoNt009`, `'3'` é Movimento Temporário de Pessoas Físicas e `'4'` é Consumo no Exterior.
-- **Pendências `nt009` no `RetryStore`** gravadas pela `rc.1` em Produção Restrita têm o XML no formato antigo e serão rejeitadas por schema no replay; descarte-as (o ambiente não tem efeito fiscal).
-- Caminhos de `collectIdentifiersFromDps`/`collectCepsFromDps` para o destinatário `nt009`: `infDPS.dest…`.
-
-## Da `rc.2` para a `0.12.0` {#rc2-final}
-
-A `0.12.0` final adota o **pacote XSD da versão 1.02** (bundle `esquemas-xsd-producao-restrita-20261208`, NT 009 releases 1 a 3, com os Anexos I e II `v1-02-20261208`) no lugar do bundle `20261124`. No XML enviado, só o `nt009` muda. As quebras de assinatura ficam nas funções de baixo nível de evento, nos dois layouts; os métodos de `NfseClient` e `NfseClientFake` não mudam, porque passam o próprio layout. O que o bundle traz está em [Leiautes](./layouts.md#versao-1-02).
-
-**`versao="1.02"` no `nt009`.** A DPS e o pedido de registro de evento (`pedRegEvento`) do `nt009` passam a sair com `versao="1.02"`; o `nt004` segue em `1.01`. O XSD da 1.02 só aceita `1.02`: uma DPS `nt009` montada pela `rc.2` (`versao="1.01"`) — o XML guardado ou o DTO persistido — é rejeitada: o DTO lança `RuleViolationError` (`rule: 'TVerNFSe'`) antes da serialização, no cliente real e no `NfseClientFake`. Remonte-a com `buildDps` ou, num DTO montado à mão, use `versao: VERSAO_DO_LAYOUT.nt009` (`'1.02'`; a constante passou a ser exportada).
-
-**Funções de baixo nível de evento exigem `layout`.** Ele define o atributo `versao` do pedido e o pattern da chave no `Id`; ausente ou desconhecido, lança `InvalidLayoutError`.
-
-```ts
-// antes (rc.2)
-buildCancelamentoXml(params);
-buildSubstituicaoXml(params);
-buildEventoPedidoId({ chaveAcesso, tipoEvento: '101101' });
-await cancelar(httpClient, certificate, retryPolicy, params);           // layout era opcional
-
-// depois (0.12.0) — 'nt004' ou 'nt009'
-buildCancelamentoXml(params, { layout: 'nt009' });
-buildSubstituicaoXml(params, { layout: 'nt009' });
-buildEventoPedidoId({ layout: 'nt009', chaveAcesso, tipoEvento: '101101' });
-await cancelar(httpClient, certificate, retryPolicy, params, 'nt009');  // layout obrigatório
-```
-
-`cliente.cancelar(...)` e `cliente.substituir(...)` continuam iguais.
-
-**`InfoValoresNt009.trib` é opcional** (`minOccurs="0"` no XSD da 1.02). `buildDps` sempre preenche o grupo; o código que lê uma NFS-e ou DPS `nt009` precisa tratar `undefined`:
-
-```ts
-// antes (rc.2)
-const pAliq = nfse.infNFSe.DPS.infDPS.valores.trib.tribMun.pAliq;
-// depois (0.12.0) — nfse: NfseNt009
-const pAliq = nfse.infNFSe.DPS.infDPS.valores.trib?.tribMun.pAliq;
-```
-
-**Demais mudanças do `nt009`:**
-
-- **Chave de acesso do release 3** (NT 009 v1.02, item 2.17): série da DPS (posições 41–45) + código aleatório **alfanumérico** (46–49) + DV. As leituras (`fetchByChave`, `consultarDanfse`, `NfseClientFake`) já a aceitavam. Agora os guards do `nt009` que espelham o XSD também aceitam: `subst/chSubstda` (o `TSChaveNFSe` da 1.02 é `[0-9]{9}[0-9A-Z]{14}[0-9]{22}[0-9A-Z]{4}[0-9]`, com a inscrição nas posições 10–23) e o `Id` do pedido de evento (`TSIdPedRegEvt`). Os guards do `nt004` mantêm os patterns da 1.01 e rejeitam uma chave do release 3 com letra no código aleatório.
-- **Grupo de desconto do condomínio** (`RtcDescontoCondominioNt009`, `gDesconto`; item 2.19): a ordem no XML passa a ser `tpDesconto`, `xTpDesconto`, `vDesconto`. Os campos do DTO não mudam. `gAjusteBCLocImoveis` aceita no máximo 10 ocorrências (eram 1000).
-- **Guard E0903** (`buildDps`/`emitir`): `ibsCbs.tpOper` passa a ser exigido só quando `tpEnteGov` é informado. Até o Anexo I `20261124` também era exigido nos subitens 25.05, 15.09, 17.12 e 10.05; no Anexo I `20261208` a lista saiu da E0903, e a E0904 admite `tpOper` fora da compra governamental só em 17.12 e 10.05 (a E0904 não é checada pela lib).
-- **Pendências `nt009` no `RetryStore`**: as entradas gravadas pela `rc.2` com um cliente `nt009` carregam XML assinado com `versao="1.01"`, que o schema da 1.02 rejeita. Drene o store com `replayPendingEvents` **antes** de atualizar. O que sobrar é reenviado como está: uma emissão rejeitada por schema passa pela reconciliação via `GET /dps/{idDps}` (os casos estão no item 4 da [seção 7](#virada-retrystore)); um cancelamento rejeitado sai como `failed_permanent`. Pendências de um cliente `nt004` não são afetadas.
 
 ## 7. Virada para o `nt009`: drenar o `RetryStore` {#virada-retrystore}
 
