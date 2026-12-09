@@ -1,39 +1,25 @@
 # Leiautes: `nt004` e `nt009`
 
-A NFS-e Padrão Nacional ganha um leiaute novo com a NT 009/2026, com produção em **08/12/2026** como **versão 1.02** dos leiautes, em endpoints novos que convivem com os atuais (versão 1.01, NT 004) durante a transição. Como NFS-e e DPS nos dois formatos convivem por muito tempo, a lib suporta **dois leiautes ao mesmo tempo**, identificados por `Layout`:
+A NFS-e Padrão Nacional ganha um leiaute novo com a NT 009/2026, em produção desde **08/12/2026** como **versão 1.02** dos leiautes, num endpoint de emissão novo que convive com o atual (versão 1.01, NT 004) durante a transição. Como NFS-e e DPS nos dois formatos convivem por muito tempo, a lib suporta **dois leiautes ao mesmo tempo**, identificados por `Layout`:
 
 | `layout`  | O que é | Bundle XSD | Pasta |
 |-----------|---------|------------|-------|
 | `'nt004'` | Leiaute vigente em produção: NT 004 v2.0 + `tpRetPisCofins` (NT 007) + CNPJ alfanumérico | `20260727` | `schemas/1.01/` |
 | `'nt009'` | NT 009 releases 1 a 3, versão 1.02 dos leiautes (`vAjusteBC` no lugar de `vDedRed`/`gReeRepRes`, `finNFSe` e `indDest`/`dest` na raiz da DPS, CST/cClassTrib reposicionados, imóvel reestruturado, bens móveis, `comExt` refatorado, grupo de condomínio, `emitRepres` na NFS-e e no evento, chave de acesso com série da DPS + código alfanumérico) | `esquemas-xsd-producao-restrita-20261208` | `schemas/1.02-nt009/` |
 
-O que distingue os dois é a estrutura do XML, a versão e os endpoints:
+O que distingue os dois é a estrutura do XML, a versão e o endpoint de emissão:
 
-| `layout`  | `versao` da DPS e do pedido de evento | Endpoints de emissão (Sefin) e de compartilhamento (ADN) |
+| `layout`  | `versao` da DPS e do pedido de evento | Endpoint de emissão (Sefin Nacional) |
 |-----------|---------------------------------------|---------------------------------------------------------|
-| `'nt004'` | `1.01` | Atuais (`AMBIENTE_ENDPOINTS`), que seguem com os schemas da NT 004 durante a transição |
-| `'nt009'` | `1.02` (o XSD da 1.02 só aceita esse valor) | Em Produção: novos, da versão 1.02 — **URLs ainda não publicadas**: até lá, os atuais (que rejeitam a DPS `versao="1.02"`) ou os informados em `endpoints`. Em Produção Restrita: os atuais |
+| `'nt004'` | `1.01` | O atual (`…/SefinNacional`), que segue com os schemas da NT 004 durante a transição |
+| `'nt009'` | `1.02` (o XSD da 1.02 só aceita esse valor) | Em Produção: `https://sefin.nfse.gov.br/v2`, que só aceita a versão 1.02. Em Produção Restrita: o atual |
 
-O cliente escolhe os endpoints pelo próprio `layout`; os parâmetros municipais não mudam. `LAYOUTS` exporta a lista (`readonly ['nt004', 'nt009']`).
+O cliente escolhe a Sefin pelo próprio `layout`; o ADN para contribuintes (`fetchByNsu`) e os parâmetros municipais são os mesmos nos dois. `LAYOUTS` exporta a lista (`readonly ['nt004', 'nt009']`).
 
-::: warning Pendente: URLs dos endpoints 1.02 de Produção
-O pacote XSD da versão 1.02 foi publicado no Portal da NFS-e em 08/12/2026 (bundle `esquemas-xsd-producao-restrita-20261208`, com os Anexos I e II `v1-02-20261208`), e é ele que o `nt009` segue: a DPS e o pedido de evento saem com `versao="1.02"`. As **URLs dos endpoints 1.02 de Produção** (Sefin e ADN) ainda não foram publicadas. Sem elas, um cliente `nt009` em `Ambiente.Producao` usa os endpoints atuais (1.01) — que seguem com os schemas da NT 004 e **rejeitam** a DPS `versao="1.02"` — e o construtor do `NfseClient` loga `warn` `nfse.endpoints.pendentes`. Em Produção Restrita não há endpoints novos anunciados: os releases da NT 009 são implantados nos endpoints atuais, e o aviso não aparece.
+::: tip Sefin da versão 1.02 em Produção — na lib desde a 0.12.1
+O pacote XSD da versão 1.02 foi publicado no Portal da NFS-e em 08/12/2026 (bundle `esquemas-xsd-producao-restrita-20261208`, com os Anexos I e II `v1-02-20261208`; o mesmo pacote está em "Documentação Atual" desde 09/12), e é ele que o `nt009` segue: a DPS e o pedido de evento saem com `versao="1.02"`. A URL de Produção saiu na noite de 08/12 ([notícia do CGNFS-e](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-em-producao)): um cliente `nt009` em `Ambiente.Producao` emite em `https://sefin.nfse.gov.br/v2`, com as mesmas rotas e o mesmo contrato da Sefin 1.01. Em Produção Restrita os releases da NT 009 são implantados nos endpoints atuais.
 
-Quando o Portal publicar as URLs, `NfseClientConfig.endpoints` aponta o cliente `nt009` para elas, sem esperar um release da lib. O override é campo a campo (só o informado muda; `undefined` ou string vazia contam como campo omitido), e o `warn` só deixa de ser logado com `sefin` **e** `adn` informados — com um só, ele lista o que falta em `pendentes`:
-
-```ts
-const cliente = new NfseClient({
-  layout: 'nt009',
-  ambiente: Ambiente.Producao,
-  certificado: { pfx, password },
-  endpoints: {
-    sefin: '<URL da Sefin 1.02>', // emissão, eventos, consulta por chave e por DPS
-    adn: '<URL do ADN 1.02>',     // distribuição por NSU
-  },
-});
-```
-
-As URLs entram na tabela interna da lib em uma versão seguinte; a partir dela o override deixa de ser necessário.
+Na **0.12.0** a lib ainda não trazia essa URL: um cliente `nt009` em Produção caía na Sefin 1.01 (que rejeita a DPS `versao="1.02"`) e logava `warn` `nfse.endpoints.pendentes`. Esse aviso não existe mais. Detalhes e o que não muda com o layout em [Ambientes](./ambientes.md#endpoints-1-02).
 :::
 
 ::: warning Preview
@@ -66,9 +52,9 @@ await validateEventoXml(xml, { layout: 'nt009' });
 
 ## Transição a partir de 08/12/2026 {#transicao-1-02}
 
-A NT 009 (releases 1, 2 e 3) entra em produção em **08/12/2026** (data adiada de 07/12), nos endpoints novos da versão 1.02. Os endpoints atuais (1.01) **continuam funcionando** durante a transição, com os schemas da NT 004; a data de desligamento será divulgada em nova Nota Técnica, e o CGNFS-e recomenda a adequação até **01/01/2027** (notícia de 04/12/2026, atualizada em 07/12). Um cliente `nt004` segue emitindo normalmente nesse período.
+A NT 009 (releases 1, 2 e 3) está em produção desde **08/12/2026**, na Sefin Nacional da versão 1.02. Os endpoints atuais (1.01) **continuam funcionando** durante a transição, com os schemas da NT 004; a data de desligamento será divulgada em nova Nota Técnica, e o CGNFS-e recomenda a adequação até **01/01/2027** (notícia de 04/12/2026, atualizada em 07/12). Um cliente `nt004` segue emitindo normalmente nesse período.
 
-Para migrar, **crie um novo cliente** com `layout: 'nt009'` (o `layout` não muda em um cliente existente). Antes, valide o fluxo em Produção Restrita. Em Produção, o cliente `nt009` só emite nos endpoints da versão 1.02: enquanto a lib não traz as URLs, informe-as em `endpoints` (aviso acima).
+Para migrar, **crie um novo cliente** com `layout: 'nt009'` (o `layout` não muda em um cliente existente). Antes, valide o fluxo em Produção Restrita. Em Produção, o cliente `nt009` emite na Sefin da versão 1.02 — a lib traz a URL desde a 0.12.1.
 
 Atenção às pendências: o `RetryStore` guarda o XML já assinado — emissões e pedidos de cancelamento, cada um com a `versao` do seu layout — e o replay o reenvia como está, pelos endpoints do cliente que roda o replay. A lib não converte entre layouts. Drene as pendências `nt004` com um cliente `nt004`, que continua nos endpoints 1.01; um cliente `nt009` as mandaria aos endpoints 1.02, cujo XSD só aceita `versao="1.02"`. `PendingEvent.layout?` registra o layout de origem; uma emissão de outro layout que o do cliente gera `warn` `nfse.replay.layout_divergente`. Se mesmo assim uma emissão pendente for rejeitada por schema, o replay consulta `GET /dps/{idDps}` antes de apagar a entrada: se a DPS já tinha virado NFS-e (timeout depois do commit), o item volta como `success_emission` com `reconciledFrom`; se não (404), vira `failed_permanent` e a emissão precisa ser refeita, com novo `nDPS`; qualquer outra falha da consulta mantém a entrada (`still_pending`). Um cancelamento pendente não tem essa reconciliação: rejeitado, sai como `failed_permanent`. O roteiro está em [Migração 0.11 → 0.12](./migracao-0.12.md#virada-retrystore).
 

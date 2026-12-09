@@ -2,8 +2,12 @@
 
 A `0.12.0` introduz o suporte a dois leiautes (`nt004` e `nt009`; veja [Leiautes](./layouts.md)). É uma versão com **breaking changes**. Este guia cobre a migração a partir da 0.11; as release candidates (`0.12.0-rc.1` e `rc.2`) estão deprecated, e o que mudou entre elas e a final está nas entradas correspondentes do [CHANGELOG](https://github.com/Fm-s/open-nfse/blob/main/CHANGELOG.md).
 
-::: warning Em produção hoje: `nt004`
-Use `layout: 'nt004'`. O `'nt009'` ainda **não emite em Produção**: as URLs dos endpoints 1.02 não foram publicadas no Portal da NFS-e, então a DPS e o pedido de cancelamento `versao="1.02"` vão para os endpoints atuais e são rejeitados — e cada `emitir` rejeitado já consumiu um `nDPS`. Hoje o `'nt009'` é para Produção Restrita; em Produção, só quando as URLs saírem (elas podem ser passadas em `endpoints`, sem esperar um release). As leituras (`fetchByChave`, `fetchByNsu`, DANFSe) não dependem do `layout` e leem notas dos dois formatos. Detalhes em [Leiautes](./layouts.md).
+::: tip Qual layout usar em produção
+Para seguir emitindo como na 0.11, use `layout: 'nt004'`: é o mesmo XML, na mesma Sefin (versão 1.01), que continua no ar durante a transição. O `'nt009'` é o leiaute novo (NT 009, versão 1.02) e, em Produção, emite em outra Sefin (`sefin.nfse.gov.br/v2`) — **a partir da 0.12.1**. Na 0.12.0 um cliente `'nt009'` em Produção caía na Sefin 1.01 e era rejeitado, e cada `emitir` rejeitado já tinha consumido um `nDPS`. As leituras leem notas dos dois formatos, qualquer que seja o `layout` do cliente. Detalhes em [Leiautes](./layouts.md).
+:::
+
+::: warning A 0.12.1 muda o DANFSe
+Apesar do número de patch, a 0.12.1 traz mudanças incompatíveis no DANFSe: `gerarDanfse` gera o modelo nacional "DANFSe v2.0" da NT 008 e perdeu as opções `strategy`, `observacoes`, `urlConsultaPublica` e `ambiente`; `consultarDanfse` e `endpoints.danfse` saíram. Veja o [guia do DANFSe](./danfse.md).
 :::
 
 ## Checklist
@@ -16,7 +20,7 @@ Use `layout: 'nt004'`. O `'nt009'` ainda **não emite em Produção**: as URLs d
 6. Se você escreveu `NfseClientLike` próprio, revise a nova assinatura genérica.
 7. DTOs de `DPS` persistidos na 0.11 (sem `layout`) precisam de `layout: 'nt004'` antes de voltar à lib.
 8. `EmitirParams` sem argumento virou a união dos dois layouts: `interface X extends EmitirParams` (ou `BuildDpsParams`) não compila mais, e uma variável/retorno anotado `EmitirParams` não é aceito por um `NfseClient<'nt004'>` — use `EmitirParams<'nt004'>` / `BuildDpsParamsNt004` ([seção 1](#emitirparams-virou-alias-condicional)).
-9. Ao trocar para o `nt009`, drene o `RetryStore` com o cliente `nt004` antes ([seção 7](#virada-retrystore)). O `nt009` vai para os endpoints novos da versão 1.02 — cujas URLs de Produção ainda não foram publicadas, então **não troque em Produção ainda**; o `nt004` segue nos atuais (1.01) durante a transição.
+9. Ao trocar para o `nt009`, drene o `RetryStore` com o cliente `nt004` antes ([seção 7](#virada-retrystore)). Em Produção, o `nt009` emite na Sefin Nacional da versão 1.02 (`sefin.nfse.gov.br/v2`, na lib desde a 0.12.1); o `nt004` segue na atual (1.01) durante a transição.
 10. Revise os pré-checks novos de `cancelar`/`substituir`, os status novos (`success_unreadable`, `success_emission_unreadable`), o tratamento de `UnreadableAuthorizedNfseError` e as mudanças do `NfseClientFake` ([seção 6](#outras-mudancas)) — valem também no `nt004`.
 11. Se você decodificava referências de caractere (`&#231;`) nos DTOs por conta própria, remova esse passo: o parser agora decodifica.
 
@@ -214,7 +218,7 @@ const fake9 = new NfseClientFake({ layout: 'nt009', ambiente: TipoAmbiente.Homol
 
 ## 7. Virada para o `nt009`: drenar o `RetryStore` {#virada-retrystore}
 
-A NT 009 (releases 1, 2 e 3) entra em produção em **08/12/2026** (data adiada de 07/12) como **versão 1.02** dos leiautes, em **endpoints novos** de emissão da Sefin e de compartilhamento do ADN. Os endpoints atuais (1.01) continuam funcionando durante a transição, com os schemas da NT 004; a data de desligamento será divulgada em nova Nota Técnica, e o CGNFS-e recomenda a adequação até 01/01/2027 ([notícia de 04/12/2026, atualizada em 07/12](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-da-nota-tecnica-009-entram-em-producao-em-07-de-dezembro)). Na lib, o endpoint segue o `layout` do cliente: `nt004` nos atuais, `nt009` nos da 1.02. As URLs de Produção da 1.02 ainda não foram publicadas; quando saírem, informe-as em `endpoints` (veja [Leiautes](./layouts.md)).
+A NT 009 (releases 1, 2 e 3) está em produção desde **08/12/2026** como **versão 1.02** dos leiautes, num **endpoint novo de emissão** da Sefin Nacional (`sefin.nfse.gov.br/v2`). Os endpoints atuais (1.01) continuam funcionando durante a transição, com os schemas da NT 004; a data de desligamento será divulgada em nova Nota Técnica, e o CGNFS-e recomenda a adequação até 01/01/2027 ([notícia de 04/12/2026, atualizada em 07/12](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-da-nota-tecnica-009-entram-em-producao-em-07-de-dezembro)). Na lib, a Sefin segue o `layout` do cliente: `nt004` na atual, `nt009` na da versão 1.02 (desde a 0.12.1). O ADN para contribuintes e os parâmetros municipais são os mesmos nos dois (veja [Ambientes](./ambientes.md#endpoints-1-02)).
 
 Não há mais um prazo de virada para o `nt004`: um cliente `nt004` segue emitindo e drenando suas pendências enquanto os endpoints 1.01 estiverem no ar. O `RetryStore` guarda o XML **já assinado** de cada emissão ou cancelamento pendente, e o replay o reenvia como está, pelos endpoints do cliente que o roda: uma pendência `nt004` reenviada por um cliente `nt009` iria aos endpoints 1.02, que esperam o leiaute novo, e pode ser rejeitada por schema (E1235). Isso vale também para os cancelamentos: o pedido de evento leva a `versao` do layout (`1.01` no `nt004`, `1.02` no `nt009`), e o XSD da 1.02 só aceita `1.02`.
 

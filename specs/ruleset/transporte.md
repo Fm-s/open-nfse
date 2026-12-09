@@ -20,6 +20,7 @@
 | Serviço | `Ambiente.*` | Host Produção Restrita | Host Produção | Wire-format |
 |---|---|---|---|---|
 | **SEFIN Nacional** | `endpoints.sefin` | `sefin.producaorestrita.nfse.gov.br/SefinNacional` | `sefin.nfse.gov.br/SefinNacional` | camelCase, `tipoAmbiente:int` |
+| **SEFIN Nacional — versão 1.02** (layout `nt009`) | `endpoints.sefin` | a mesma da 1.01 | `sefin.nfse.gov.br/v2` (Swagger de Produção, 09/12/2026: mesmas rotas e contrato) | camelCase, `tipoAmbiente:int` |
 | **ADN Contribuintes** | `endpoints.adn` | `adn.producaorestrita.nfse.gov.br/contribuintes` | `adn.nfse.gov.br/contribuintes` | PascalCase, `TipoAmbiente:string` |
 | **ADN DANFSe** | — (sem campo em `endpoints`; API suspensa em 03/08/2026, NT 008) | `adn.producaorestrita.nfse.gov.br/danfse` | `adn.nfse.gov.br/danfse` | PascalCase |
 | **ADN Parâmetros Municipais** | `endpoints.parametrosMunicipais` | `adn.producaorestrita.nfse.gov.br/parametrizacao` | `adn.nfse.gov.br/parametrizacao` | PascalCase |

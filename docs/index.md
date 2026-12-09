@@ -2,7 +2,7 @@
 
 Cliente TypeScript/Node.js para o **Padrão Nacional de NFS-e** (nfse.gov.br) — a API unificada da Receita Federal, obrigatória em todo o Brasil a partir de 1º de janeiro de 2026 (LC 214/2025). Fala direto na API oficial, sem gateway intermediário.
 
-Suporta os **dois leiautes** que convivem na virada da NT 009/2026: `nt004` (vigente em produção, nos endpoints da versão 1.01) e `nt009` (NT 009, produção a partir de 08/12/2026 como versão 1.02, em endpoints novos). A escolha é explícita — `layout` é obrigatório. Veja [Leiautes](./guide/layouts.md).
+Suporta os **dois leiautes** que convivem na virada da NT 009/2026: `nt004` (vigente em produção, nos endpoints da versão 1.01) e `nt009` (NT 009, em produção desde 08/12/2026 como versão 1.02, na Sefin Nacional `v2`). A escolha é explícita — `layout` é obrigatório. Veja [Leiautes](./guide/layouts.md).
 
 [npm](https://www.npmjs.com/package/open-nfse) · [GitHub](https://github.com/fm-s/open-nfse) · [Changelog](https://github.com/fm-s/open-nfse/blob/main/CHANGELOG.md)
 
@@ -98,4 +98,4 @@ No `nt009` o cliente é criado com `layout: 'nt009'` e a emissão aceita também
 
 ## Status
 
-**v0.12.1** — dois leiautes simultâneos, `nt004` e `nt009` (NT 009/2026 releases 1 a 3, versão 1.02 dos leiautes, bundle de Produção Restrita `20261208`). O `nt009` serializa `versao="1.02"`; as URLs dos endpoints 1.02 de Produção ainda não foram publicadas no Portal — quando saírem, informe-as na opção `endpoints` do cliente (veja [Leiautes](./guide/layouts.md)). Os tipos `*Nt009` e os inputs `destinatario`/`ajusteBC`/`ibsCbs` ainda podem mudar a cada bundle novo da NT 009, sempre em versão MINOR. Ciclo fiscal inteiro coberto nos dois leiautes. Foco até 1.0 é estabilização; a API pública ainda pode receber ajustes, sempre anunciados no CHANGELOG. Não afiliado à Receita Federal.
+**v0.12.1** — dois leiautes simultâneos, `nt004` e `nt009` (NT 009/2026 releases 1 a 3, versão 1.02 dos leiautes, bundle de Produção Restrita `20261208`). O `nt009` serializa `versao="1.02"` e, em Produção, emite na Sefin Nacional da versão 1.02 (veja [Leiautes](./guide/layouts.md)). O DANFSe é gerado no modelo nacional "DANFSe v2.0" da NT 008. Os tipos `*Nt009` e os inputs `destinatario`/`ajusteBC`/`ibsCbs` ainda podem mudar a cada bundle novo da NT 009, sempre em versão MINOR. Ciclo fiscal inteiro coberto nos dois leiautes. Foco até 1.0 é estabilização; a API pública ainda pode receber ajustes, sempre anunciados no CHANGELOG. Não afiliado à Receita Federal.

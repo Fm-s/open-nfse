@@ -6,7 +6,7 @@
 
 Até 2025, cada um dos **~5.570 municípios** brasileiros operava seu próprio sistema de NFS-e, cada um com layout e protocolo próprios. A partir de **1º de janeiro de 2026**, conforme a [LC 214/2025](https://www.planalto.gov.br/), toda NFS-e passa obrigatoriamente pelo Padrão Nacional — uma única API REST operada pela Receita Federal.
 
-O leiaute do Padrão Nacional muda com a Reforma Tributária, por Notas Técnicas. A troca em curso é a **NT 009/2026**: o leiaute novo entra em produção em **08/12/2026** como versão 1.02, em endpoints novos, e o atual segue nos endpoints da versão 1.01 durante a transição (desligamento a ser divulgado em nova Nota Técnica). Como DPS e NFS-e dos dois formatos convivem — notas antigas continuam chegando por consulta e DF-e depois da virada —, a lib suporta os dois ao mesmo tempo:
+O leiaute do Padrão Nacional muda com a Reforma Tributária, por Notas Técnicas. A troca em curso é a **NT 009/2026**: o leiaute novo está em produção desde **08/12/2026** como versão 1.02, numa Sefin Nacional própria, e o atual segue na Sefin da versão 1.01 durante a transição (desligamento a ser divulgado em nova Nota Técnica). Como DPS e NFS-e dos dois formatos convivem — notas antigas continuam chegando por consulta e DF-e depois da virada —, a lib suporta os dois ao mesmo tempo:
 
 | `layout`  | Leiaute | Bundle XSD |
 |-----------|---------|------------|

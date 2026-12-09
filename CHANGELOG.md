@@ -5,14 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.12.1] — 2026-12-09
 
-O DANFSe local passa a seguir o modelo nacional único **"DANFSe v2.0"** da NT 008 v1.02 (Anexo I), e o caminho online — dependente da API oficial suspensa em 03/08/2026 — sai da lib.
+O `nt009` passa a emitir em **Produção**: a Sefin Nacional da versão 1.02 foi publicada em 08/12/2026 e está na lib. O DANFSe local passa a seguir o modelo nacional único **"DANFSe v2.0"** da NT 008 v1.02, e o caminho online — dependente da API oficial suspensa em 03/08/2026 — sai. A consulta de DF-e ganha a consulta por CPF e o tipo de consulta do manual do ADN v1.1. O requisito de Node.js declarado pelo pacote é corrigido.
+
+**Atenção: apesar do número de patch, esta versão tem mudanças incompatíveis no DANFSe** (seções "Changed (breaking)" e "Removed (breaking)"). Emissão, eventos e leitura não mudam de API.
+
+### Added
+
+- **`nt009` em Produção — Sefin Nacional da versão 1.02.** As URLs do "Ambiente 2 · v1.02" saíram no Portal em 08/12/2026 ([notícia do CGNFS-e](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-em-producao)). Um cliente `nt009` em `Ambiente.Producao` passa a emitir, registrar eventos e consultar em **`https://sefin.nfse.gov.br/v2`** — base lida do Swagger de Produção em 09/12/2026, com as mesmas rotas e o mesmo contrato da Sefin 1.01 (`specs/sefin-nacional-v2.openapi.json`). Na 0.12.0 esse cliente caía na Sefin 1.01, que rejeita a DPS `versao="1.02"`. O `nt004` segue em `…/SefinNacional`, e a Produção Restrita não muda (um ambiente só). Fecha a pendência da 0.12.0 ([#4](https://github.com/Fm-s/open-nfse/issues/4)).
+- **`fetchByNsu` — consulta por CPF e tipo de consulta** (manual do ADN para contribuintes v1.1, de 03/11/2026): `cpfConsulta` em `FetchByNsuParams`/`FetchByNsuOptions`, para consultar outra inscrição mediante procuração eletrônica; informado junto de `cnpjConsulta`, a lib lança `RuleViolationError` (`rule: 'E2244'`) antes de tocar a rede. `NsuQueryResult.tipoConsulta?` (novo enum `TipoConsultaDistribuicao`: `InscricaoCertificado`, `CnpjBase`, `Procuracao`) diz como o ADN autorizou a consulta.
+- **`GerarDanfseOptions.situacao`** (`'cancelada' | 'substituida'`): marca d'água "CANCELADA" / "SUBSTITUÍDA" da NT 008 (item 2.5). O XML da NFS-e não carrega essa situação — ela vem da aplicação; a lib não a deduz de `cStat` nem de `subst/chSubstda`.
+- **`GerarDanfseOptions.canhoto`**: imprime o bloco opcional de canhoto (padrão: não).
+- **`GerarDanfseOptions.nomeMunicipio`**: função `(codigoIbge) => nome` para o campo "Município / Sigla UF" dos endereços informados na DPS (tomador, destinatário, intermediário e, quando não é o emitente, o prestador), que no XML só trazem o código IBGE. A sigla da UF sai do próprio código; sem a função, o campo é impresso como `- / UF`. O guia mostra como baixar a tabela do IBGE e carregá-la.
+- **`GerarDanfseOptions.fontes`**: arquivos TrueType/OpenType (`titulo`, `tituloNegrito`, `conteudo`) no lugar da Helvetica embutida, para quem tem as fontes da NT (Arial e Microsoft Sans Serif) licenciadas. Arquivo inválido lança o novo **`InvalidDanfseFontError`** (com `face`).
 
 ### Changed (breaking)
 
 - **`gerarDanfse` gera o modelo "DANFSe v2.0" da NT 008 v1.02**, no lugar do layout próprio da lib: uma página A4 com cabeçalho (logomarca da NFS-e), identificação e QR Code, prestador, tomador, destinatário, intermediário, serviço, tributação municipal, federal e IBS/CBS, valor total e informações complementares, com os textos de supressão das notas 2 a 4, a linha de "Totais Aproximados dos Tributos" e as regras de truncamento da NT. Vale para notas `nt004` e `nt009` (os campos renomeados da versão 1.02 caem nos mesmos quadros). O [guia](https://fm-s.github.io/open-nfse/guide/danfse#conformidade-com-a-nt-008) lista o que segue a NT ao pé da letra, o que é interpretação da lib e o que difere (fontes, nome do município sem lookup, QR Code de homologação).
 - `NfseClient.gerarDanfse` não carrega mais o certificado nem abre o dispatcher mTLS: é offline puro. Após `close()` segue lançando `ClientClosedError`.
+
+### Changed
+
+- **Só a Sefin muda com o layout.** O "ADN v2" publicado junto com a Sefin 1.02 (`adn.nfse.gov.br/v2`) é a API de **recepção** usada pelos municípios (`POST /DFe`), não a de distribuição: a API do ADN para contribuintes não tem endereço por versão (`adn.nfse.gov.br/v2/contribuintes` responde 404), e o `fetchByNsu` segue em `adn.nfse.gov.br/contribuintes` nos dois layouts. A 0.12.0 previa um ADN próprio do `nt009`; isso não existe.
+- O aviso `nfse.endpoints.pendentes` deixa de existir: não há mais URL pendente. `NfseClientConfig.endpoints` continua disponível para sobrescrever uma URL (proxy, endereço publicado antes de um release).
+- `specs/`: Swaggers oficiais de Produção de 09/12/2026 — `sefin-nacional-v2.openapi.json`, `adn-recepcao-v2.openapi.json` e `adn-contribuinte.openapi.json` atualizado (`cpfConsulta`, `TipoConsulta`, `GET /DFe/PrimeiroNSU/{data}`).
 
 ### Removed (breaking)
 
@@ -23,28 +40,19 @@ O DANFSe local passa a seguir o modelo nacional único **"DANFSe v2.0"** da NT 0
   - `AmbienteEndpoints.danfse` (e as URLs correspondentes em `AMBIENTE_ENDPOINTS`); `endpoints: { danfse }` no `NfseClientConfig` deixa de compilar e é ignorado em runtime.
   - Os logs `danfse.online.deprecated` e `danfse.online.fallback`.
 
-### Added
-
-- **`GerarDanfseOptions.situacao`** (`'cancelada' | 'substituida'`): marca d'água "CANCELADA" / "SUBSTITUÍDA" da NT 008 (item 2.5). O XML da NFS-e não carrega essa situação — ela vem da aplicação; a lib não a deduz de `cStat` nem de `subst/chSubstda`.
-- **`GerarDanfseOptions.canhoto`**: imprime o bloco opcional de canhoto (padrão: não).
-- **`GerarDanfseOptions.nomeMunicipio`**: função `(codigoIbge) => nome` para o campo "Município / Sigla UF" dos endereços informados na DPS (tomador, destinatário, intermediário e, quando não é o emitente, o prestador), que no XML só trazem o código IBGE. A sigla da UF sai do próprio código; sem a função, o campo é impresso como `- / UF`. O guia mostra como baixar a tabela do IBGE e carregá-la.
-- **`GerarDanfseOptions.fontes`**: arquivos TrueType/OpenType (`titulo`, `tituloNegrito`, `conteudo`) no lugar da Helvetica embutida, para quem tem as fontes da NT (Arial e Microsoft Sans Serif) licenciadas. Arquivo inválido lança o novo **`InvalidDanfseFontError`** (com `face`).
-
-### Fixed
-
-- **QR Code do DANFSe** codifica o endereço da Consulta Pública fixado pela NT 008 (item 2.4.3): `https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=<chave>` (em homologação, `www.producaorestrita.nfse.gov.br`). O endereço antigo (`adn.nfse.gov.br/contribuintes/consulta?chave=`) é um host mTLS, que o tomador não consegue abrir.
-- **CNPJ alfanumérico** (IN RFB nº 2.229/2024) sai no DANFSe com a máscara `00.000.000/0000-00` e com as letras. Antes o formatador contava só os dígitos: um CNPJ com 3 letras saía com máscara de CPF, sem as letras.
-- **Datas e horas do DANFSe** saem como `DD/MM/AAAA hh:mm:ss` no horário de Brasília (formato da NT 008). Antes a data do processamento saía em UTC, três horas à frente do `dhProc` do XML — uma nota processada à noite aparecia com a data do dia seguinte.
-
-## [0.12.1] — 2026-12-08
-
-Sem mudança de código nem de comportamento em relação à `0.12.0`: corrige o requisito de Node.js declarado pelo pacote e o README exibido no npm.
-
 ### Fixed
 
 - **`engines.node` passa a declarar `>=22.19.0`.** O pacote declarava `>=20`, mas o `undici` 8 (dependência desde a `0.11.1`) exige Node.js 22.19 ou mais novo. Em Node 20, o `npm install` passa a avisar (ou a falhar, com `engine-strict`) em vez de a lib quebrar em runtime.
 - README, documentação e exemplos: o requisito é **Node.js 22.19+** (diziam 20+).
 - README e documentação: `DpsCounter` e `RetryStore` são interfaces para a persistência que o consumidor já usa — os textos diziam "produção usa Postgres", que é só o banco dos exemplos.
+- **QR Code do DANFSe** codifica o endereço da Consulta Pública fixado pela NT 008 (item 2.4.3): `https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=<chave>` (em homologação, `www.producaorestrita.nfse.gov.br`). O endereço antigo (`adn.nfse.gov.br/contribuintes/consulta?chave=`) é um host mTLS, que o tomador não consegue abrir.
+- **CNPJ alfanumérico** (IN RFB nº 2.229/2024) sai no DANFSe com a máscara `00.000.000/0000-00` e com as letras. Antes o formatador contava só os dígitos: um CNPJ com 3 letras saía com máscara de CPF, sem as letras.
+- **Datas e horas do DANFSe** saem como `DD/MM/AAAA hh:mm:ss` no horário de Brasília (formato da NT 008). Antes a data do processamento saía em UTC, três horas à frente do `dhProc` do XML — uma nota processada à noite aparecia com a data do dia seguinte.
+
+### Não verificado
+
+- Em Produção, cada Sefin recebe as DPS da sua versão. Não há informação oficial sobre a Sefin 1.02 devolver, em `GET /nfse/{chave}` ou `GET /dps/{id}`, notas emitidas na Sefin 1.01, nem o contrário — consulte uma nota com um cliente do layout em que ela foi emitida. O replay já não trata o 404 de outra Sefin como prova de que a nota não existe (`nfse.replay.reconcile_outro_layout`, desde a 0.12.0).
+- `GET /DFe/PrimeiroNSU/{data}` (primeiro NSU do contribuinte numa data), presente no Swagger do ADN, não está embrulhado pela lib.
 
 ## [0.12.0] — 2026-12-08
 

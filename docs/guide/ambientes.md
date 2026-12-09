@@ -21,7 +21,7 @@ const cliente = new NfseClient({
 });
 ```
 
-Em Produção Restrita os hosts são os mesmos para os dois leiautes; em Produção, a NT 009 usa endpoints novos de Sefin e ADN (versão 1.02), cujas URLs ainda não foram publicadas ([abaixo](#endpoints-1-02)). O `nt009` está em Produção Restrita desde 20/10/2026 e entra em produção em 08/12/2026; o `nt004` segue nos endpoints atuais (1.01) durante a transição — valide o `nt009` em `ProducaoRestrita` antes de trocar. Detalhes em [Leiautes](./layouts.md).
+Em Produção Restrita os hosts são os mesmos para os dois leiautes; em Produção, o `nt009` emite na Sefin Nacional da versão 1.02 ([abaixo](#endpoints-1-02)). O `nt009` está em Produção Restrita desde 20/10/2026 e em Produção desde 08/12/2026; o `nt004` segue nos endpoints atuais (1.01) durante a transição — valide o `nt009` em `ProducaoRestrita` antes de trocar. Detalhes em [Leiautes](./layouts.md).
 
 ## Hosts por ambiente
 
@@ -29,7 +29,8 @@ A API oficial está **dividida em hosts distintos**. O `NfseClient` resolve auto
 
 | Serviço                      | ProducaoRestrita                                            | Producao                                |
 |------------------------------|-------------------------------------------------------------|-----------------------------------------|
-| **SEFIN Nacional**           | `sefin.producaorestrita.nfse.gov.br/SefinNacional`          | `sefin.nfse.gov.br/SefinNacional`       |
+| **SEFIN Nacional — versão 1.01** (`nt004`) | `sefin.producaorestrita.nfse.gov.br/SefinNacional` | `sefin.nfse.gov.br/SefinNacional`       |
+| **SEFIN Nacional — versão 1.02** (`nt009`) | a mesma da 1.01                                    | `sefin.nfse.gov.br/v2`                  |
 | **ADN Contribuintes**        | `adn.producaorestrita.nfse.gov.br/contribuintes`            | `adn.nfse.gov.br/contribuintes`         |
 | **ADN Parâmetros Municipais**| `adn.producaorestrita.nfse.gov.br/parametrizacao`           | `adn.nfse.gov.br/parametrizacao`        |
 
@@ -144,21 +145,33 @@ endpoints.parametrosMunicipais;
 
 ### Endpoints da versão 1.02 (`nt009` em Produção) {#endpoints-1-02}
 
-Os endpoints acima são os da versão 1.01, usados pelo layout `nt004`. Em Produção, a partir de 08/12/2026, a NT 009 (layout `nt009`) usa **endpoints novos** de emissão da Sefin e de compartilhamento do ADN (versão 1.02); o cliente os escolhe pelo próprio `layout`. Os parâmetros municipais não mudam.
+Em Produção há dois ambientes de emissão, e o cliente escolhe pelo próprio `layout`:
 
-As URLs da 1.02 **ainda não foram publicadas** no Portal da NFS-e. Enquanto a lib não as traz, um cliente `nt009` em `Ambiente.Producao` usa os endpoints atuais — que seguem com os schemas da NT 004 e **rejeitam** a DPS `versao="1.02"` do `nt009` — e o construtor loga `warn` `nfse.endpoints.pendentes` (`{ layout, ambiente, pendentes, sefin, adn }`, com `pendentes` listando `'sefin'` e/ou `'adn'`). Cada `emitir` rejeitado ali já consumiu um `nDPS`, e o `fetchByNsu` segue lendo o ADN da versão 1.01. Em Produção Restrita não há endpoints novos anunciados: o `nt009` segue nos atuais, sem aviso (detalhes em [Leiautes](./layouts.md)).
+| Ambiente do Portal | Layout da lib | Sefin Nacional | Aceita |
+|---|---|---|---|
+| Ambiente 1 · v1.01 | `nt004` | `https://sefin.nfse.gov.br/SefinNacional` | só a versão 1.01 (NT 004 + NT 007) |
+| Ambiente 2 · v1.02 | `nt009` | `https://sefin.nfse.gov.br/v2` | só a versão 1.02 (NT 009, releases 1 a 3) |
 
-Quando as URLs saírem, `NfseClientConfig.endpoints` aponta o cliente `nt009` para elas sem esperar um release da lib. O override é campo a campo (só o informado muda; `undefined` ou string vazia contam como campo omitido), e o `warn` só deixa de ser logado com `sefin` **e** `adn` informados — com um só, ele lista o que falta em `pendentes`:
+A URL da versão 1.02 foi publicada em 08/12/2026 ([notícia do CGNFS-e](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-em-producao)) e está na lib **desde a 0.12.1** — na 0.12.0, um cliente `nt009` em Produção caía na Sefin 1.01 e era rejeitado. As rotas e o contrato são os mesmos da 1.01 (`POST /nfse`, `GET /nfse/{chave}`, `/nfse/{chave}/eventos`, `GET`/`HEAD /dps/{id}`): só a base muda. O Ambiente 1 continua no ar durante a transição; a data de desligamento virá em Nota Técnica específica.
+
+O que **não** muda com o `layout`:
+
+- **ADN para contribuintes** (`fetchByNsu`): continua em `adn.nfse.gov.br/contribuintes`. O "ADN v2" publicado junto (`adn.nfse.gov.br/v2`) é a API de **recepção** usada pelos municípios para compartilhar documentos (`POST /DFe`), não a de distribuição — a API de contribuintes não tem endereço por versão.
+- **Parâmetros municipais**: `adn.nfse.gov.br/parametrizacao`.
+- **Produção Restrita**: um ambiente só; os dois layouts usam os mesmos hosts.
+
+::: warning O que não está confirmado
+Cada Sefin de Produção recebe as DPS da sua versão. Não há informação oficial sobre a Sefin 1.02 devolver, em `GET /nfse/{chave}` ou `GET /dps/{id}`, notas emitidas na Sefin 1.01 (e vice-versa). Por isso o replay de uma emissão de outro layout nunca trata o 404 como prova de que a nota não existe (`nfse.replay.reconcile_outro_layout`), e a consulta de uma nota deve ser feita com um cliente do layout em que ela foi emitida. A distribuição por NSU é uma só para o contribuinte.
+:::
+
+`NfseClientConfig.endpoints` continua disponível para sobrescrever uma URL, campo a campo (só o informado muda; `undefined` ou string vazia contam como campo omitido) — por exemplo, para apontar o cliente para um proxy:
 
 ```typescript
 const cliente = new NfseClient({
   layout: 'nt009',
   ambiente: Ambiente.Producao,
   certificado: { pfx, password },
-  endpoints: {
-    sefin: '<URL da Sefin 1.02>',
-    adn: '<URL do ADN 1.02>',
-  },
+  endpoints: { sefin: 'https://meu-proxy.exemplo.com.br/sefin-v2' },
 });
 ```
 
@@ -166,7 +179,7 @@ const cliente = new NfseClient({
 
 1. ✅ Certificado A1 **do CNPJ real** (o de produção, não o de testes).
 2. ✅ CNPJ habilitado no Emissor Nacional com IM ativa no município aderente.
-3. ✅ Fechou ciclo completo em Produção Restrita **no `layout` que vai usar em produção**: emitir → consultar → cancelar → substituir → distribuição por NSU. Com `layout: 'nt009'`, confira também os [endpoints da versão 1.02](#endpoints-1-02): sem `endpoints.sefin`, o cliente cai nos endpoints 1.01 de Produção, que rejeitam a DPS `nt009`.
+3. ✅ Fechou ciclo completo em Produção Restrita **no `layout` que vai usar em produção**: emitir → consultar → cancelar → substituir → distribuição por NSU. Com `layout: 'nt009'`, o cliente emite na [Sefin da versão 1.02](#endpoints-1-02) — use a 0.12.1 ou mais nova (a 0.12.0 mandava o `nt009` para a Sefin 1.01, que o rejeita).
 4. ✅ Schema SQL de [integração](./integracao.md) implementado e testado.
 5. ✅ Cron de `replayPendingEvents` rodando (emissões e eventos pendentes, com reconciliação via `GET /dps/{id}`). Nota **autorizada** com resposta ilegível — `UnreadableAuthorizedNfseError` (lançado por `emitir`/`emitirDpsPronta`/`substituir`), `success_unreadable` (`emitirEmLote`) e `success_emission_unreadable` (replay) — é persistida pela chave do erro, nunca reemitida.
 6. ✅ Plano para a troca de leiaute (`nt004` → `nt009`): [drenar o `RetryStore`](./migracao-0.12.md#virada-retrystore) com o cliente `nt004` antes de criar o cliente `nt009`.

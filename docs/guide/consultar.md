@@ -150,10 +150,22 @@ while (true) {
 ```typescript
 await cliente.fetchByNsu({
   ultimoNsu: 12345,
-  cnpjConsulta: '00574753000100',    // opcional — consulta em nome de outro CNPJ
+  cnpjConsulta: '00574753000100',    // opcional — documentos de outro CNPJ
   lote: true,                         // opcional — pede lote completo
 });
 ```
+
+Sem `cnpjConsulta`/`cpfConsulta`, o ADN devolve os documentos do titular do certificado. Para consultar outra inscrição (manual do ADN para contribuintes v1.1, de 03/11/2026):
+
+| Parâmetro | Quando é autorizado |
+|---|---|
+| `cnpjConsulta` (14 caracteres) com o **mesmo CNPJ base** do certificado | sempre, sem procuração |
+| `cnpjConsulta` com outro CNPJ base | só com procuração eletrônica outorgada ao titular do certificado (senão, rejeição E2245) |
+| `cpfConsulta` (11 dígitos) | o CPF do certificado, ou outro mediante procuração |
+
+Os dois não podem ir juntos: a lib lança `RuleViolationError` (`rule: 'E2244'`) antes de tocar a rede. As procurações são cadastradas pelo outorgante no Portal de Serviços da Receita Federal.
+
+`r.tipoConsulta` (`TipoConsultaDistribuicao`) diz como o ADN autorizou a consulta: `InscricaoCertificado`, `CnpjBase` ou `Procuracao`. Nas rejeições o ADN devolve `InscricaoCertificado` por padrão; o campo fica ausente quando o ADN não o informa.
 
 ### Status retornados
 

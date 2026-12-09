@@ -73,7 +73,7 @@ Após `close()`, qualquer método lança `ClientClosedError`.
 |--------------------|-----------------------------------|---------------------------------|----------------------------------------|
 | `layout`           | `L extends Layout` (`'nt004' \| 'nt009'`) | — (sem default)          | sempre                                 |
 | `ambiente`         | `Ambiente`                        | —                               | sempre                                 |
-| `endpoints`        | `Partial<AmbienteEndpoints>?`     | os do ambiente + layout         | sobrescrever URL, campo a campo — `nt009` em Produção: `sefin`/`adn` da versão 1.02, ainda não publicadas ([Ambientes](./guide/ambientes.md#endpoints-1-02)) |
+| `endpoints`        | `Partial<AmbienteEndpoints>?`     | os do ambiente + layout         | sobrescrever URL, campo a campo (`sefin`, `adn`, `parametrosMunicipais`) — normalmente omitido: a lib já resolve a Sefin de cada layout ([Ambientes](./guide/ambientes.md#endpoints-1-02)) |
 | `certificado`      | `CertificateInput`                | —                               | sempre                                 |
 | `emitente`         | `EmitenteConfig?`                 | —                               | (reservado)                            |
 | `timeoutMs`        | `number?`                         | `60_000`                        | —                                      |
@@ -259,7 +259,7 @@ Todos os DTOs de domínio (`src/nfse/domain.ts`; versão 1.01 no `nt004`, 1.02 n
 | `EmitirParams<L>`             | `BuildDpsParamsFor<L>` sem `layout` (vem do cliente), `nDPS` opcional + `EmitOptions`              |
 | `EmitRepresNt009`             | `{ indRepresentacao: IndicadorRepresentacaoNt009, identificador: { CNPJ } \| { CPF } }` — `InfNFSeNt009.emitRepres?` e `InfEvento.emitRepres?`; gerado pela Sefin na emissão por representação |
 | `NfseQueryResult`             | `{ chaveAcesso, xmlNfse, nfse: NFSe, tipoAmbiente, versaoAplicativo, dataHoraProcessamento }`      |
-| `NsuQueryResult`              | `{ status, documentos[], alertas[], erros[], ultimoNsu, ... }`                                      |
+| `NsuQueryResult`              | `{ status, documentos[], alertas[], erros[], ultimoNsu, tipoConsulta?, ... }` — `tipoConsulta` (`TipoConsultaDistribuicao`): `InscricaoCertificado` / `CnpjBase` / `Procuracao` |
 | `NfseEmitResult<L>`           | `{ chaveAcesso, idDps, xmlNfse, nfse: NfseFor<L>, alertas[], ... }`                                 |
 | `EmitirResult<L>` (discriminated)| `{ status: 'ok', nfse: NfseEmitResult<L> }` \| `{ status: 'retry_pending', pending, error }`    |
 | `DpsDryRunResult`             | `{ dryRun: true, xmlDpsAssinado, xmlDpsGZipB64 }`                                                   |
