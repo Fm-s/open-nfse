@@ -31,6 +31,7 @@ O layout `nt009` passa a seguir a **versão 1.02 dos leiautes** (NT 009 releases
 - `NfseClientFake`: no `nt009`, a chave sintetizada tem a forma do release 3 (série da DPS + código com letra nas posições 46–49); o evento sintetizado leva a `versao` do layout.
 - **Ruleset `specs/ruleset/nt009/`** regenerado dos Anexos I e II `v1-02-20261208`: 18 regras novas no Anexo I (E1291 de `emitRepres`; condomínio: E0438, E0456, E0457, E0927, E0975–E0987) e 14 com texto alterado (E1263 com a formação nova do Id da NFS-e; exceções de MEI/ME-EPP em E0016, E0037, E0038, E0084, E0116, E0119, E0228, E0231, E0287, E0289 e E0312; E0903/E0904); no Anexo II, a E0718 saiu e a assinatura por representação entrou em E0812/E0815.
 - Guias: o `nt004` não é mais tratado como rejeitado na virada — segue nos endpoints 1.01 durante a transição; o roteiro de drenagem do `RetryStore` continua valendo, sem prazo de 07/12.
+- README: nova seção "Migrando da 0.11", com o checklist para seguir no `nt004`. O [guia de migração](https://fm-s.github.io/open-nfse/guide/migracao-0.12) passa a cobrir só 0.11 → 0.12: as seções sobre as release candidates saíram (as diferenças entre `rc.1`, `rc.2` e a final ficam nas entradas deste CHANGELOG), e o antes/depois das funções de baixo nível de evento foi para a seção 3.
 
 ### Fixed
 
