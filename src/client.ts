@@ -4,7 +4,6 @@ import {
   type AmbienteEndpoints,
   endpointsDoLayout,
   mesmaSefinEntreLayouts,
-  servicosPendentesDoLayout,
   tpAmbDoAmbiente,
 } from './ambiente.js';
 import type { CepValidator } from './cep/types.js';
@@ -198,24 +197,20 @@ export interface NfseClientConfig<L extends Layout = Layout> {
   readonly layout: L;
   /**
    * Ambiente (Produção ou Produção Restrita). Junto com o `layout`, define os
-   * endpoints: em Produção, o `nt009` (NT 009, versão 1.02 dos leiautes) usa os
-   * endpoints novos de emissão da Sefin e de compartilhamento do ADN; o `nt004`
-   * segue nos atuais (versão 1.01). URLs da 1.02 pendentes: até lá o `nt009`
-   * usa os atuais e, em Produção, o construtor loga `warn`
-   * `nfse.endpoints.pendentes` (com os serviços pendentes: `sefin` e/ou
-   * `adn`). Os endpoints 1.01 de Produção seguem com os schemas da NT 004:
-   * rejeitam a DPS e o pedido de evento `versao="1.02"` — cada `emitir`
-   * rejeitado ali já consumiu um `nDPS` —, e o ADN 1.01 é o que `fetchByNsu`
-   * consulta. Informe `endpoints` quando o Portal publicar as URLs.
+   * endpoints: em Produção, o `nt009` (NT 009, versão 1.02 dos leiautes) emite
+   * na Sefin Nacional da versão 1.02 (`https://sefin.nfse.gov.br/v2`) e o
+   * `nt004` segue na atual (versão 1.01, `…/SefinNacional`), que continua no
+   * ar durante a transição. Cada Sefin só aceita a versão dela. O ADN para
+   * contribuintes (`fetchByNsu`) e os parâmetros municipais são os mesmos nos
+   * dois layouts; em Produção Restrita os dois layouts usam os mesmos hosts.
    */
   readonly ambiente: Ambiente;
   /**
    * Sobrescreve URLs base do ambiente/layout (`sefin`, `adn`,
    * `parametrosMunicipais`) — só as informadas; `undefined` ou string vazia
-   * contam como campo omitido. Normalmente omitido. Serve para apontar o
-   * `nt009` para os endpoints da versão 1.02 de Produção (`sefin` **e**
-   * `adn`) assim que forem publicados, antes de um release da lib (veja o
-   * guia de leiautes).
+   * contam como campo omitido. Normalmente omitido: serve para apontar o
+   * cliente para um proxy ou para um endereço que o Portal publique antes de
+   * um release da lib.
    */
   readonly endpoints?: Partial<AmbienteEndpoints>;
   readonly certificado: CertificateInput;
@@ -302,19 +297,6 @@ export class NfseClient<L extends Layout = Layout> {
     this.provider = normalizeProvider(config.certificado);
     this.timeoutMs = config.timeoutMs ?? 60_000;
     this.logger = config.logger ?? noopLogger;
-    const pendentes = servicosPendentesDoLayout(config.ambiente, this.layout, config.endpoints);
-    if (pendentes.length > 0) {
-      // Sem a Sefin/ADN do layout, o cliente usa os endpoints da versão 1.01 —
-      // que em Produção seguem com os schemas da NT 004 e rejeitam a DPS e o
-      // pedido de evento nt009 (versao 1.02).
-      this.logger.warn('nfse.endpoints.pendentes', {
-        layout: this.layout,
-        ambiente: this.ambiente,
-        pendentes,
-        sefin: this.endpoints.sefin,
-        adn: this.endpoints.adn,
-      });
-    }
     this.dispatcherOverride = config.dispatcher;
     this.cepValidator = config.cepValidator;
     this.retryStore = config.retryStore;

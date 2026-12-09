@@ -163,71 +163,47 @@ describe('NfseClient', () => {
     await comOverride.close();
   });
 
-  // Estado atual: URLs 1.02 de Produção pendentes (ver LAYOUT_ENDPOINTS).
-  it('avisa (nfse.endpoints.pendentes) quando o nt009 cairia nos endpoints 1.01 de Produção', () => {
+  it('nt009 em Produção emite na Sefin v2 e consulta o DF-e no ADN de contribuintes atual', async () => {
     const warn = vi.fn();
     const logger: Logger = { debug() {}, info() {}, warn, error() {} };
-    const base = { certificado: { pfx, password: senha }, dispatcher: mockAgent, logger };
+    mockAgent
+      .get('https://sefin.nfse.gov.br')
+      .intercept({ path: `/v2/nfse/${CHAVE}`, method: 'GET' })
+      .reply(200, {
+        tipoAmbiente: 1,
+        versaoAplicativo: '1.0.0',
+        dataHoraProcessamento: '2026-12-09T12:00:00-03:00',
+        chaveAcesso: CHAVE,
+        nfseXmlGZipB64: gzipBase64Encode(XML_SAMPLE),
+      });
+    mockAgent
+      .get('https://adn.nfse.gov.br')
+      .intercept({ path: '/contribuintes/DFe/0', method: 'GET' })
+      .reply(200, {
+        StatusProcessamento: 'NENHUM_DOCUMENTO_LOCALIZADO',
+        LoteDFe: null,
+        Alertas: null,
+        Erros: null,
+        TipoAmbiente: 'PRODUCAO',
+        VersaoAplicativo: '1.0.0',
+        DataHoraProcessamento: '2026-12-09T12:00:00-03:00',
+      });
 
-    new NfseClient({ ...base, layout: 'nt009', ambiente: Ambiente.Producao });
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn).toHaveBeenCalledWith('nfse.endpoints.pendentes', {
+    const client = new NfseClient({
       layout: 'nt009',
       ambiente: Ambiente.Producao,
-      pendentes: ['sefin', 'adn'],
-      sefin: 'https://sefin.nfse.gov.br/SefinNacional',
-      adn: 'https://adn.nfse.gov.br/contribuintes',
+      certificado: { pfx, password: senha },
+      dispatcher: mockAgent,
+      logger,
     });
-
-    // Só a Sefin sobrescrita: o ADN (fetchByNsu) segue no da versão 1.01 — avisa.
-    warn.mockClear();
-    new NfseClient({
-      ...base,
-      layout: 'nt009',
-      ambiente: Ambiente.Producao,
-      endpoints: { sefin: 'https://sefin-102.example.test/SefinNacional' },
-    });
-    expect(warn).toHaveBeenCalledWith('nfse.endpoints.pendentes', {
-      layout: 'nt009',
-      ambiente: Ambiente.Producao,
-      pendentes: ['adn'],
-      sefin: 'https://sefin-102.example.test/SefinNacional',
-      adn: 'https://adn.nfse.gov.br/contribuintes',
-    });
-
-    // Override vazio (variável de ambiente não definida) não conta: avisa e
-    // mantém as URLs padrão em vez de quebrar na primeira chamada.
-    warn.mockClear();
-    new NfseClient({
-      ...base,
-      layout: 'nt009',
-      ambiente: Ambiente.Producao,
-      endpoints: { sefin: undefined, adn: '' } as never,
-    });
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn).toHaveBeenCalledWith(
-      'nfse.endpoints.pendentes',
-      expect.objectContaining({
-        pendentes: ['sefin', 'adn'],
-        sefin: 'https://sefin.nfse.gov.br/SefinNacional',
-        adn: 'https://adn.nfse.gov.br/contribuintes',
-      }),
+    expect((await client.fetchByChave(CHAVE)).chaveAcesso).toBe(CHAVE);
+    expect((await client.fetchByNsu({ ultimoNsu: 0 })).status).toBe(
+      StatusDistribuicao.NenhumDocumento,
     );
-
-    warn.mockClear();
-    new NfseClient({ ...base, layout: 'nt004', ambiente: Ambiente.Producao });
-    // Produção Restrita: os releases da NT 009 saem nos endpoints atuais.
-    new NfseClient({ ...base, layout: 'nt009', ambiente: Ambiente.ProducaoRestrita });
-    new NfseClient({
-      ...base,
-      layout: 'nt009',
-      ambiente: Ambiente.Producao,
-      endpoints: {
-        sefin: 'https://sefin-102.example.test/SefinNacional',
-        adn: 'https://adn-102.example.test/contribuintes',
-      },
-    });
+    mockAgent.assertNoPendingInterceptors();
+    // As URLs da versão 1.02 estão na lib: nada de aviso de endpoint pendente.
     expect(warn).not.toHaveBeenCalled();
+    await client.close();
   });
 
   it('routes fetchByNsu to the ADN Contribuintes host', async () => {
@@ -1568,14 +1544,16 @@ describe('NfseClient — NFS-e autorizada com resposta ilegível, logger e recon
   });
 
   it('replay em Produção: emissão de outro layout + GET /dps 404 → still_pending (a Sefin é outra; o 404 não prova nada)', async () => {
+    // Cliente nt009 em Produção: re-POST e GET /dps vão para a Sefin da versão 1.02 (v2),
+    // que nunca recebeu a DPS nt004 pendente.
     const PROD = 'https://sefin.nfse.gov.br';
     mockAgent
       .get(PROD)
-      .intercept({ path: '/SefinNacional/nfse', method: 'POST' })
+      .intercept({ path: '/v2/nfse', method: 'POST' })
       .reply(400, rejeicao('E1235'));
     mockAgent
       .get(PROD)
-      .intercept({ path: `/SefinNacional/dps/${ID_DPS}`, method: 'GET' })
+      .intercept({ path: `/v2/dps/${ID_DPS}`, method: 'GET' })
       .reply(404, { erro: { codigo: 'E404', descricao: 'não encontrada' } });
     const warn = vi.fn();
     const store = await storeComEmissao('nt004');
