@@ -121,7 +121,7 @@ O PDF segue o modelo "DANFSe v2.0" da NT 008 v1.02 (Anexo I). Três grupos de po
 **Difere do texto da NT**
 
 - **Fontes:** sem a opção `fontes`, o PDF usa Helvetica no lugar de Arial e Microsoft Sans Serif. Veja [Fontes](#fontes).
-- **Nome do município** de tomador, destinatário e intermediário: sem a opção `nomeMunicipio`, sai `- / UF`. Veja [Nome do município](#nome-do-municipio-tabela-do-ibge).
+- **Nome do município** nos endereços informados na DPS (tomador, destinatário, intermediário; prestador quando não é o emitente): sem a opção `nomeMunicipio`, sai `- / UF`. Veja [Nome do município](#nome-do-municipio-tabela-do-ibge).
 - **QR Code em homologação:** aponta para a Consulta Pública de Produção Restrita (`www.producaorestrita.nfse.gov.br`); a NT só cita o endereço de produção, `https://www.nfse.gov.br/ConsultaPublica/?tpc=1&chave=<chave>`.
 
 ## Fontes
@@ -167,11 +167,11 @@ const pdf = await gerarDanfse(nfse, {
 });
 ```
 
-Com a Helvetica embutida, caracteres que ela não codifica (emoji, setas, alfabetos fora do latino) saem como `?`. Com uma fonte sua, o texto vai como está e sai o que a fonte tiver.
+Com a Helvetica embutida, caracteres que ela não codifica (emoji, setas, alfabetos fora do latino) saem como `?`; acentos decompostos são recompostos antes. Com uma fonte sua, o texto vai como está e sai o que a fonte tiver.
 
 ## Nome do município (tabela do IBGE)
 
-O XML da NFS-e traz só o **código IBGE** (7 dígitos) no endereço de tomador, destinatário e intermediário; a NT 008 pede o **nome** do município. A lib não embarca a tabela (5.571 municípios, que o IBGE atualiza): você fornece uma função que devolve o nome a partir do código. A sigla da UF a lib tira do próprio código.
+O XML da NFS-e traz só o **código IBGE** (7 dígitos) nos endereços informados na DPS — tomador, destinatário, intermediário e, quando não é ele quem emite a nota, o prestador; a NT 008 pede o **nome** do município. A lib não embarca a tabela (5.571 municípios, que o IBGE atualiza): você fornece uma função que devolve o nome a partir do código. A sigla da UF a lib tira do próprio código.
 
 **Onde baixar.** O IBGE publica a tabela pela API de localidades, em JSON, neste endereço:
 
@@ -215,9 +215,9 @@ const pdf = await gerarDanfse(nfse, {
 });
 ```
 
-A função é síncrona e chamada no máximo três vezes por PDF (tomador, destinatário e intermediário). Se devolver `undefined`, lançar, ou devolver algo que não seja texto, o campo sai como `- / UF` e o PDF é gerado normalmente. Não faça a consulta à API do IBGE dentro da função: gere o arquivo antes.
+A função é síncrona e chamada uma vez para cada endereço nacional lido da DPS: tomador, destinatário, intermediário e — quando a nota foi emitida pelo tomador ou pelo intermediário — o prestador. São no máximo quatro chamadas por PDF. Se devolver `undefined`, lançar, ou devolver algo que não seja texto, o campo sai como `- / UF` e o PDF é gerado normalmente. Não faça a consulta à API do IBGE dentro da função: gere o arquivo antes.
 
-O município do **emitente**, o local da prestação e os municípios de incidência do ISSQN e do IBS/CBS **não** dependem dessa função: a Sefin Nacional já devolve esses nomes na própria NFS-e.
+O município de **quem emitiu a nota**, o local da prestação e os municípios de incidência do ISSQN e do IBS/CBS **não** dependem dessa função: a Sefin Nacional já devolve esses nomes na própria NFS-e.
 
 ## Limites conhecidos
 

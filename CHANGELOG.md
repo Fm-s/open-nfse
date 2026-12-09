@@ -27,7 +27,7 @@ O DANFSe local passa a seguir o modelo nacional único **"DANFSe v2.0"** da NT 0
 
 - **`GerarDanfseOptions.situacao`** (`'cancelada' | 'substituida'`): marca d'água "CANCELADA" / "SUBSTITUÍDA" da NT 008 (item 2.5). O XML da NFS-e não carrega essa situação — ela vem da aplicação; a lib não a deduz de `cStat` nem de `subst/chSubstda`.
 - **`GerarDanfseOptions.canhoto`**: imprime o bloco opcional de canhoto (padrão: não).
-- **`GerarDanfseOptions.nomeMunicipio`**: função `(codigoIbge) => nome` para o campo "Município / Sigla UF" de tomador, destinatário e intermediário, cujo endereço no XML só traz o código IBGE. A sigla da UF sai do próprio código; sem a função, o campo é impresso como `- / UF`. O guia mostra como baixar a tabela do IBGE e carregá-la.
+- **`GerarDanfseOptions.nomeMunicipio`**: função `(codigoIbge) => nome` para o campo "Município / Sigla UF" dos endereços informados na DPS (tomador, destinatário, intermediário e, quando não é o emitente, o prestador), que no XML só trazem o código IBGE. A sigla da UF sai do próprio código; sem a função, o campo é impresso como `- / UF`. O guia mostra como baixar a tabela do IBGE e carregá-la.
 - **`GerarDanfseOptions.fontes`**: arquivos TrueType/OpenType (`titulo`, `tituloNegrito`, `conteudo`) no lugar da Helvetica embutida, para quem tem as fontes da NT (Arial e Microsoft Sans Serif) licenciadas. Arquivo inválido lança o novo **`InvalidDanfseFontError`** (com `face`).
 
 ### Fixed

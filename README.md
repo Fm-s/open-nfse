@@ -215,7 +215,7 @@ Exemplos runnables em [`examples/emit-nfse/`](./examples/emit-nfse/). Padrão co
 │  Parâmetros municipais (6× consultar + cache)              │
 │  DANFSe: gerar (pdfkit local, modelo v2.0 da NT 008)       │
 ├────────────────────────────────────────────────────────────┤
-│  HTTP client (undici + mTLS + HTTP/1.1, GZip/Base64, PDF)  │
+│  HTTP client (undici + mTLS + HTTP/1.1, GZip/Base64)       │
 │  · TooManyRequestsError (429) + getRetryAfterMs()          │
 ├────────────────────────────────────────────────────────────┤
 │  Certificado A1 (node-forge, ICP-Brasil, pluggable)        │

@@ -48,6 +48,10 @@ export interface RecursosDesenho {
 export interface RelatorioDesenho {
   readonly descricaoServicoReduzida: boolean;
   readonly informacoesComplementaresReduzidas: boolean;
+  /** Textos de uma linha que não couberam na largura do campo e receberam reticências. */
+  readonly encurtados: readonly string[];
+  /** Ponto mais baixo (em pontos, a partir do topo) ocupado pelo corpo, sem o canhoto. */
+  readonly fimDoConteudoPt: number;
 }
 
 interface Campo {
@@ -78,7 +82,10 @@ export function desenharDanfse(
   // sombreados, depois a marca d'água, por fim linhas e textos. Assim a marca
   // d'água fica atrás do conteúdo (que continua legível) e na frente dos
   // sombreados (que não a recortam).
-  let fase: 'fundo' | 'frente' = 'fundo';
+  // A fase `medida` não desenha nada: serve para medir a altura dos blocos.
+  let fase: 'medida' | 'fundo' | 'frente' = 'fundo';
+  const encurtados: string[] = [];
+  let maisBaixo = 0;
 
   // ---------------------------------------------------------------- primitivas
   const xDaColuna = (col: number): number => X[col] ?? X_FIM;
@@ -110,13 +117,15 @@ export function desenharDanfse(
   ): void => {
     if (fase !== 'frente') return;
     usar(face, tamanho);
-    let linha = recursos.preparar(texto, face).replace(/\n/g, ' ');
-    if (opcoes.largura !== undefined) linha = caber(linha, opcoes.largura);
+    const preparado = recursos.preparar(texto, face).replace(/\n/g, ' ');
+    const linha = opcoes.largura === undefined ? preparado : caber(preparado, opcoes.largura);
+    if (linha !== preparado) encurtados.push(texto);
     const dx =
       opcoes.centralizar && opcoes.largura !== undefined
         ? (opcoes.largura - doc.widthOfString(linha)) / 2
         : 0;
     doc.fillColor(opcoes.cor ?? CORES.texto).text(linha, x + dx, y, { lineBreak: false });
+    maisBaixo = Math.max(maisBaixo, y + doc.currentLineHeight());
   };
 
   /** Quebra o texto em linhas que cabem na largura (fonte já selecionada); `\n` é respeitado. */
@@ -155,6 +164,12 @@ export function desenharDanfse(
     const cortou = linhas.length > maximo;
     if (fase !== 'frente') return cortou;
     const visiveis = cortou ? linhas.slice(0, Math.max(maximo, 0)) : linhas;
+    if (visiveis.length > 0) {
+      maisBaixo = Math.max(
+        maisBaixo,
+        y + (visiveis.length - 1) * ENTRELINHA_PT + doc.currentLineHeight(),
+      );
+    }
     visiveis.forEach((linha, i) => {
       const ultimaCortada = cortou && i === visiveis.length - 1;
       const texto = ultimaCortada ? caber(`${linha}...`, LARGURA_TOTAL_TEXTO) : linha;
@@ -250,9 +265,18 @@ export function desenharDanfse(
     const xDireita = cm(CABECALHO.direita.x) + RECUO_PT;
     const larguraDireita = cm(CABECALHO.direita.largura) - 2 * RECUO_PT;
     const d = CABECALHO.direita;
-    if (c.municipio !== undefined) {
-      escrever(c.municipio, xDireita, cm(d.yMunicipio) + 2, 'conteudo', FONTE.municipio, {
-        largura: larguraDireita,
+    if (c.municipio !== undefined && fase === 'frente') {
+      // Até 37 caracteres num campo de 0,64 cm de altura: cabe em duas linhas
+      // de 8 pontos, como no desenho do Anexo I — a UF não pode se perder.
+      usar('conteudo', FONTE.municipio);
+      const linhas = quebrar(recursos.preparar(c.municipio, 'conteudo'), larguraDireita);
+      const segunda = linhas.slice(1).join(' ');
+      const visiveis = [linhas[0] ?? '', ...(segunda ? [caber(segunda, larguraDireita)] : [])];
+      if (linhas.length > 2) encurtados.push(c.municipio);
+      visiveis.forEach((texto, i) => {
+        doc
+          .fillColor(CORES.texto)
+          .text(texto, xDireita, cm(d.yMunicipio) + 0.5 + i * 8.8, { lineBreak: false });
       });
     }
     escrever(c.ambienteGerador, xDireita, cm(d.yAmbienteGerador), 'conteudo', FONTE.ambiente, {
@@ -389,16 +413,17 @@ export function desenharDanfse(
     return cursor;
   };
 
-  /** Altura dos blocos fixos que ficam abaixo da "Descrição do Serviço". */
+  /**
+   * Altura dos blocos fixos que ficam abaixo da "Descrição do Serviço", medida
+   * com as próprias funções de desenho (fase `medida`), para que uma linha a
+   * mais num bloco nunca fique fora da conta.
+   */
   const alturaAbaixoDaDescricao = (): number => {
-    const issqn =
-      'suprimido' in modelo.issqn
-        ? cm(ALTURA_BLOCO_SUPRIMIDO)
-        : cm(PASSO_LINHA) * (modelo.issqn.beneficio ? 4 : 3);
-    const federal = cm(PASSO_LINHA) * (modelo.federal.linhaPisCofins ? 2 : 1);
-    const ibsCbs = cm(PASSO_LINHA) * 4;
-    const total = cm(PASSO_LINHA_ALTA) * 2;
-    return issqn + federal + ibsCbs + total + cm(ALTURA_LINHA_SIMPLES);
+    const anterior = fase;
+    fase = 'medida';
+    const altura = total(ibsCbs(federal(issqn(0)))) + cm(ALTURA_LINHA_SIMPLES);
+    fase = anterior;
+    return altura;
   };
 
   const servico = (y: number, fim: number): { y: number; reduzida: boolean } => {
@@ -686,10 +711,13 @@ export function desenharDanfse(
     y = ibsCbs(y);
     y = total(y);
     const complementoReduzido = informacoesComplementares(y, fimDoCorpo);
+    const fimDoConteudoPt = maisBaixo;
     if (modelo.canhoto) canhoto(modelo.canhoto.numeroEChave);
     return {
       descricaoServicoReduzida: descricao.reduzida,
       informacoesComplementaresReduzidas: complementoReduzido,
+      encurtados,
+      fimDoConteudoPt,
     };
   };
 

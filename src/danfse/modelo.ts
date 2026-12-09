@@ -32,7 +32,11 @@ export interface OpcoesModeloDanfse {
   readonly situacao?: 'cancelada' | 'substituida';
   /** Imprime o bloco opcional de canhoto. */
   readonly canhoto?: boolean;
-  /** Nome do município a partir do código IBGE de 7 dígitos. */
+  /**
+   * Nome do município a partir do código IBGE de 7 dígitos. Chamada uma vez
+   * para cada endereço nacional lido da DPS — tomador, destinatário,
+   * intermediário e, quando não é ele o emitente da nota, o prestador.
+   */
   readonly nomeMunicipio?: (codigoIbge: string) => string | undefined;
 }
 
@@ -175,7 +179,12 @@ interface FontePessoa {
   readonly email?: string;
 }
 
-export function montarModeloDanfse(nfse: NFSe, opcoes: OpcoesModeloDanfse = {}): DanfseModelo {
+export function montarModeloDanfse(
+  nfse: NFSe,
+  opcoesInformadas?: OpcoesModeloDanfse,
+): DanfseModelo {
+  // `null` de um chamador JS vale como opções ausentes.
+  const opcoes: OpcoesModeloDanfse = opcoesInformadas ?? {};
   const inf = nfse.infNFSe;
   const dps = inf.DPS.infDPS;
   const homologacao = dps.tpAmb === '2';
@@ -333,7 +342,11 @@ function blocoPessoa(fonte: FontePessoa, nfse: NFSe, opcoes: OpcoesModeloDanfse)
   } else if (emit) {
     const e = emit.enderNac;
     endereco = logradouro(e);
-    municipioUf = `${texto(inf.xLocEmi)} / ${texto(e.UF)}`;
+    // `xLocEmi` é o nome do município de emissão (`cLocEmi`): só serve de nome
+    // para o endereço do emitente quando os dois códigos coincidem.
+    const nome =
+      e.cMun === inf.DPS.infDPS.cLocEmi ? texto(inf.xLocEmi) : nomeDoMunicipio(e.cMun, opcoes);
+    municipioUf = `${nome} / ${texto(e.UF)}`;
     ibgeCep = `${texto(e.cMun)} / ${formatCep(e.CEP)}`;
   }
 
@@ -376,7 +389,13 @@ function ajustesBcIbsCbs(nfse: NFSe): number | undefined {
 
 /** Dedução/redução da base do ISSQN: calculada pela Sefin ou, na falta, a informada na DPS. */
 function deducaoIssqn(nfse: NFSe): number | undefined {
-  if (nfse.layout === 'nt009') return nfse.infNFSe.valores.vCalcAjusteBCISSQN;
+  if (nfse.layout === 'nt009') {
+    const ajuste = nfse.infNFSe.DPS.infDPS.valores.vAjusteBC?.ajusteIssqn;
+    return (
+      nfse.infNFSe.valores.vCalcAjusteBCISSQN ??
+      (ajuste && 'vAjusteBCISSQN' in ajuste ? ajuste.vAjusteBCISSQN : undefined)
+    );
+  }
   const informada = nfse.infNFSe.DPS.infDPS.valores.vDedRed;
   return (
     nfse.infNFSe.valores.vCalcDR ?? (informada && 'vDR' in informada ? informada.vDR : undefined)
@@ -409,7 +428,13 @@ function blocoIssqn(nfse: NFSe): BlocoIssqn | BlocoSuprimido {
 
   return {
     tipoTributacao: descricao('tribISSQN', tribMun.tribISSQN),
-    localIncidencia: `${texto(inf.xLocIncid)} / ${ufDoCodigoIbge(inf.cLocIncid) ?? TRACO} / ${texto(tribMun.cPaisResult ?? 'BR')}`,
+    // País: o do resultado do serviço; "BR" quando a incidência é num município
+    // brasileiro; sem um nem outro, nada a imprimir.
+    localIncidencia: concatenar(
+      inf.xLocIncid,
+      ufDoCodigoIbge(inf.cLocIncid),
+      tribMun.cPaisResult ?? (inf.cLocIncid ? 'BR' : undefined),
+    ),
     // `regEspTrib` é obrigatório no XSD: esta linha nunca fica vazia.
     regimeEspecial: truncar(descricao('regEspTrib', dps.prest.regTrib.regEspTrib), 27),
     tipoImunidade: truncar(descricao('tpImunidade', tribMun.tpImunidade), 40),

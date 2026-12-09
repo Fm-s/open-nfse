@@ -7,6 +7,7 @@ import type { NFSe, NfseNt009 } from '../nfse/domain.js';
 import { parseNfseXml } from '../nfse/parse-xml.js';
 import { synthNfse } from '../testing/synth.js';
 import { LOGO_NFSE_PNG_BASE64 } from './_logo-nfse.generated.js';
+import { CANHOTO, CORPO, cm } from './geometria.js';
 import { gerarDanfse, InvalidDanfseFontError, renderizarDanfse } from './gerar.js';
 
 const CHAVE = '21113002200574753000100000000000146726037032711025';
@@ -60,7 +61,8 @@ describe('gerarDanfse — modelo DANFSe v2.0 da NT 008', () => {
   });
 
   it('o título do PDF leva a chave de acesso', async () => {
-    expect((await gerarDanfse(SAMPLE)).toString('latin1')).toMatch(/\/Title/);
+    const pdf = (await gerarDanfse(SAMPLE)).toString('latin1');
+    expect(pdf).toContain(`(DANFSe ${CHAVE})`);
   });
 
   it("nota máxima em caixa alta, com canhoto e marca d'água, continua em uma página", async () => {
@@ -76,13 +78,48 @@ describe('gerarDanfse — modelo DANFSe v2.0 da NT 008', () => {
     // Se a descrição também for reduzida aqui, o desenho está desperdiçando altura.
     expect(relatorio.descricaoServicoReduzida).toBe(false);
     expect(relatorio.informacoesComplementaresReduzidas).toBe(true);
+    // Nada do corpo invade o canhoto.
+    expect(relatorio.fimDoConteudoPt).toBeLessThanOrEqual(cm(CANHOTO.y));
+  });
+
+  it('sem canhoto, a nota máxima vai até o fim do corpo e não passa dele', async () => {
+    const notaMaxima = comTextos(MAX, {
+      xDescServ: 'A PALAVRA '.repeat(130).trim(),
+      xOutInf: 'B TEXTO '.repeat(250).trim(),
+    });
+    const { relatorio } = await renderizarDanfse(notaMaxima);
+    expect(relatorio.fimDoConteudoPt).toBeLessThanOrEqual(cm(CORPO.fim));
+    expect(relatorio.fimDoConteudoPt).toBeGreaterThan(cm(CANHOTO.y));
+  });
+
+  it('município longo no cabeçalho quebra em duas linhas e mantém a UF', async () => {
+    for (const xLocEmi of ['São Bernardo do Campo', 'Vila Bela da Santíssima Trindade']) {
+      const nota = { ...SAMPLE, infNFSe: { ...SAMPLE.infNFSe, xLocEmi } } as NFSe;
+      const { relatorio, modelo } = await renderizarDanfse(nota);
+      expect(modelo.cabecalho.municipio).toBe(`Município: ${xLocEmi} / MA`);
+      expect(relatorio.encurtados).not.toContain(modelo.cabecalho.municipio);
+    }
+  });
+
+  it('o relatório lista os textos de uma linha que perderam caracteres', async () => {
+    const email = `${'e'.repeat(70)}@x.com.br`;
+    const { relatorio } = await renderizarDanfse(comTextos(SAMPLE, { toma: { email } }));
+    expect(relatorio.encurtados).toEqual([email]);
+    const nome = 'W'.repeat(80);
+    const longo = await renderizarDanfse(comTextos(SAMPLE, { toma: { xNome: nome } }));
+    expect(longo.relatorio.encurtados).toEqual([nome]);
+  });
+
+  it('opções nulas (chamador JS) valem como ausentes', async () => {
+    expect(paginas(await gerarDanfse(SAMPLE, null as never))).toBe(1);
   });
 
   it('nota comum não tem texto reduzido', async () => {
     const { relatorio } = await renderizarDanfse(SAMPLE);
-    expect(relatorio).toEqual({
+    expect(relatorio).toMatchObject({
       descricaoServicoReduzida: false,
       informacoesComplementaresReduzidas: false,
+      encurtados: [],
     });
   });
 
@@ -91,6 +128,7 @@ describe('gerarDanfse — modelo DANFSe v2.0 da NT 008', () => {
     const { pdf, relatorio } = await renderizarDanfse(comTextos(SAMPLE, { xDescServ }));
     expect(paginas(pdf)).toBe(1);
     expect(relatorio.descricaoServicoReduzida).toBe(true);
+    expect(relatorio.fimDoConteudoPt).toBeLessThanOrEqual(cm(CORPO.fim));
   });
 
   it('texto sem ponto de quebra fica na caixa e em uma página', async () => {
@@ -98,7 +136,9 @@ describe('gerarDanfse — modelo DANFSe v2.0 da NT 008', () => {
       xDescServ: 'A'.repeat(1300),
       toma: { email: `${'e'.repeat(70)}@x.com.br` },
     });
-    expect(paginas(await gerarDanfse(nota))).toBe(1);
+    const { pdf, relatorio } = await renderizarDanfse(nota);
+    expect(paginas(pdf)).toBe(1);
+    expect(relatorio.fimDoConteudoPt).toBeLessThanOrEqual(cm(CORPO.fim));
   });
 
   it('caracteres fora do WinAnsi não derrubam a fonte embutida', async () => {

@@ -286,6 +286,49 @@ describe('casos dirigidos — pessoas e opções', () => {
     expect(judicial.identificacao.situacao).toBe('NFS-e de Decisão Judicial');
   });
 
+  it('opções nulas (chamador JS) valem como ausentes', () => {
+    expect(montarModeloDanfse(SAMPLE, null as never).identificacao.chave).toBe(CHAVE);
+  });
+
+  it('DTO que passou por JSON imprime as mesmas datas', () => {
+    const viaJson = JSON.parse(JSON.stringify(SAMPLE)) as NFSe;
+    expect(montarModeloDanfse(viaJson).identificacao).toEqual(
+      montarModeloDanfse(SAMPLE).identificacao,
+    );
+    expect(montarModeloDanfse(viaJson).federal.linhaPisCofins).toBeDefined();
+  });
+
+  it('nomeMunicipio é consultado para cada endereço nacional lido da DPS, inclusive o do prestador', () => {
+    const consultados: string[] = [];
+    const prest = {
+      ...MAX.infNFSe.DPS.infDPS.prest,
+      end: {
+        localidade: { endNac: { cMun: '3550308', CEP: '01001000' } },
+        xLgr: 'Praça da Sé',
+        nro: '1',
+        xBairro: 'Sé',
+      },
+    };
+    const m = montarModeloDanfse(comDps(MAX, { prest }), {
+      nomeMunicipio: (c) => {
+        consultados.push(c);
+        return c === '3550308' ? 'São Paulo' : undefined;
+      },
+    });
+    expect(consultados).toEqual(['3550308', '2111300', '2111300', '2111300']);
+    expect(m.prestador.municipioUf).toBe('São Paulo / SP');
+  });
+
+  it('endereço vindo do emit só usa xLocEmi quando o município é o de emissão', () => {
+    // cLocEmi diferente do município do endereço do emitente: xLocEmi não é o nome dele.
+    const outro = comDps(SAMPLE, { cLocEmi: '3550308' });
+    expect(montarModeloDanfse(outro).prestador.municipioUf).toBe('- / MA');
+    expect(
+      montarModeloDanfse(outro, { nomeMunicipio: () => 'São Luís' }).prestador.municipioUf,
+    ).toBe('São Luís / MA');
+    expect(montarModeloDanfse(SAMPLE).prestador.municipioUf).toBe('São Luís / MA');
+  });
+
   it('datas inválidas num DTO montado à mão viram traço', () => {
     const m = montarModeloDanfse(comDps(SAMPLE, { dhEmi: new Date(Number.NaN) }));
     expect(m.identificacao.emissaoDps).toBe('-');
@@ -465,6 +508,39 @@ describe('casos dirigidos — tributos', () => {
     );
     expect((m.issqn as BlocoIssqn).tipoTributacao).toBe('Imunidade');
     expect((m.issqn as BlocoIssqn).tipoImunidade).toBe('Livros, jornais, periódicos e o papel...');
+  });
+
+  it('local de incidência sem dado na nota não inventa o país', () => {
+    const imune = comTrib(SAMPLE, {
+      tribMun: {
+        tribISSQN: TipoTribISSQN.Imunidade,
+        tpImunidade: TipoImunidadeISSQN.TemplosDeCulto,
+        tpRetISSQN: TipoRetISSQN.NaoRetido,
+      },
+    });
+    const semLocal = comInf(imune, { xLocIncid: undefined, cLocIncid: undefined });
+    expect((montarModeloDanfse(semLocal).issqn as BlocoIssqn).localIncidencia).toBe('-');
+    const noExterior = comTrib(SAMPLE, {
+      tribMun: {
+        tribISSQN: TipoTribISSQN.ExportacaoServico,
+        cPaisResult: 'US',
+        tpRetISSQN: TipoRetISSQN.NaoRetido,
+      },
+    });
+    expect(
+      (
+        montarModeloDanfse(comInf(noExterior, { xLocIncid: undefined, cLocIncid: undefined }))
+          .issqn as BlocoIssqn
+      ).localIncidencia,
+    ).toBe('- / - / US');
+  });
+
+  it('nt009: sem o valor calculado pela Sefin, a dedução do ISSQN vem da DPS', () => {
+    if (MAX.layout !== 'nt009') throw new Error('a fixture máxima é nt009');
+    const { vCalcAjusteBCISSQN: _calc, ...valores } = MAX.infNFSe.valores;
+    const m = montarModeloDanfse(comInf(MAX, { valores }));
+    // vAjusteBCISSQN da DPS (30) + ajustes do IBS/CBS (10 + 190).
+    expect((m.issqn as BlocoIssqn).beneficio?.deducoesReducoes).toBe('R$ 230,00');
   });
 
   it('suspensão da exigibilidade e benefício informado só na DPS', () => {

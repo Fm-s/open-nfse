@@ -38,8 +38,17 @@ const DATA_HORA_BRASILIA = new Intl.DateTimeFormat('pt-BR', {
   hourCycle: 'h23',
 });
 
-function partesEmBrasilia(data: Date | undefined): Record<string, string> | undefined {
-  if (!(data instanceof Date) || Number.isNaN(data.getTime())) return undefined;
+function partesEmBrasilia(valor: Date | undefined): Record<string, string> | undefined {
+  // Um DTO que passou por JSON traz as datas como texto ISO: aceita, em vez de
+  // imprimir um traço no lugar de uma data que existe.
+  const bruto: unknown = valor;
+  const data =
+    bruto instanceof Date
+      ? bruto
+      : typeof bruto === 'string' || typeof bruto === 'number'
+        ? new Date(bruto)
+        : undefined;
+  if (data === undefined || Number.isNaN(data.getTime())) return undefined;
   const partes: Record<string, string> = {};
   for (const { type, value } of DATA_HORA_BRASILIA.formatToParts(data)) partes[type] = value;
   return partes;
@@ -164,15 +173,17 @@ export function ufDoCodigoIbge(codigo: string | undefined): string | undefined {
 const EXTRAS_WIN_ANSI = new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
 
 /**
- * Deixa o texto seguro para as fontes embutidas do PDF: tab e espaço
- * não-separável viram espaço, quebras de linha são normalizadas para `\n`,
- * caracteres de controle somem e o que a fonte não codifica vira `?`.
+ * Deixa o texto seguro para as fontes embutidas do PDF: acentos decompostos
+ * são recompostos (NFC), tab e espaço não-separável viram espaço, quebras de
+ * linha são normalizadas para `\n`, caracteres de controle e de largura zero
+ * somem e o que a fonte não codifica vira `?`.
  */
 export function paraWinAnsi(valor: string): string {
   let saida = '';
-  for (const caractere of valor.replace(/\r\n?/g, '\n')) {
+  for (const caractere of valor.normalize('NFC').replace(/\r\n?/g, '\n')) {
     const codigo = caractere.codePointAt(0) ?? 0;
     if (caractere === '\n') saida += '\n';
+    else if ((codigo >= 0x200b && codigo <= 0x200d) || codigo === 0xfeff) continue;
     else if (caractere === '\t' || codigo === 0xa0) saida += ' ';
     else if (codigo < 0x20 || (codigo >= 0x7f && codigo <= 0x9f)) continue;
     else if (codigo <= 0x7e || (codigo >= 0xa1 && codigo <= 0xff)) saida += caractere;

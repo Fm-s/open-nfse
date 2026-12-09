@@ -55,8 +55,10 @@ export async function gerarDanfse(nfse: NFSe, options?: GerarDanfseOptions): Pro
 /** @internal exportada só para os testes — não faz parte da API pública. */
 export async function renderizarDanfse(
   nfse: NFSe,
-  options: GerarDanfseOptions = {},
+  opcoesInformadas?: GerarDanfseOptions,
 ): Promise<{ pdf: Buffer; relatorio: RelatorioDesenho; modelo: DanfseModelo }> {
+  // `null` de um chamador JS vale como opções ausentes.
+  const options: GerarDanfseOptions = opcoesInformadas ?? {};
   const modelo = montarModeloDanfse(nfse, options);
   const qr = QRCode.create(modelo.urlQrCode, { errorCorrectionLevel: 'M' });
 

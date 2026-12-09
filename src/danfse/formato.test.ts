@@ -54,6 +54,13 @@ describe('datas', () => {
     expect(formatDataHora(undefined)).toBe('-');
     expect(formatDataHora(new Date(Number.NaN))).toBe('-');
   });
+
+  it('aceita a data como texto ISO (DTO que passou por JSON)', () => {
+    const iso = JSON.parse(JSON.stringify({ d: new Date('2026-03-03T12:17:37-03:00') })).d;
+    expect(formatDataHora(iso as never)).toBe('03/03/2026 12:17:37');
+    expect(formatData(iso as never)).toBe('03/03/2026');
+    expect(formatData('não é data' as never)).toBe('-');
+  });
 });
 
 describe('texto', () => {
@@ -139,6 +146,11 @@ describe('paraWinAnsi', () => {
     expect(paraWinAnsi('a\u0000b\u0007c')).toBe('abc');
     expect(paraWinAnsi('linha 1\nlinha 2')).toBe('linha 1\nlinha 2');
     expect(paraWinAnsi('a\r\nb\rc')).toBe('a\nb\nc');
+  });
+
+  it('recompõe acentos decompostos e descarta caracteres de largura zero', () => {
+    expect(paraWinAnsi('Jose\u0301 Conceic\u0327a\u0303o')).toBe('José Conceição');
+    expect(paraWinAnsi('a\u200bb\ufeffc\u200dd')).toBe('abcd');
   });
 });
 
