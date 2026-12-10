@@ -1809,3 +1809,42 @@ describe('nt009 inputs de alto nível', () => {
     ).rejects.toMatchObject({ rule: 'E0453' });
   });
 });
+
+// E0010 — faixas de série por tipo de emissor (Anexo I, nos dois layouts). A
+// lib emite pela API ("aplicativo próprio"): séries 00001 a 49999. Conferido em
+// Produção Restrita em 09/12/2026: a série 70009 foi rejeitada com E0010.
+describe('buildDps — faixa da série para emissão por API (E0010)', () => {
+  const comSerie = (layout: 'nt004' | 'nt009', serie: string) =>
+    ({ ...baseParams(), layout, serie }) as const;
+
+  it.each(['nt004', 'nt009'] as const)('%s: séries de 1 a 49999 passam', (layout) => {
+    for (const serie of ['1', '00001', '3', '49009', '49999']) {
+      expect(buildDps(comSerie(layout, serie)).infDPS.serie).toBe(serie);
+    }
+  });
+
+  it.each(['nt004', 'nt009'] as const)(
+    '%s: séries dos emissores oficiais (50000 a 89999) e a série 0 → E0010',
+    (layout) => {
+      for (const serie of ['50000', '69999', '70009', '80000', '89999', '0', '00000']) {
+        expect(() => buildDps(comSerie(layout, serie))).toThrow(
+          expect.objectContaining({ rule: 'E0010' }),
+        );
+        expect(() => buildDps(comSerie(layout, serie))).toThrow(/per E0010$/);
+      }
+    },
+  );
+
+  it('série que nem é numérica não cai no E0010 — segue para a validação de formato', () => {
+    const erro = (() => {
+      try {
+        buildDps(comSerie('nt009', 'A1'));
+        return undefined;
+      } catch (e) {
+        return e as { rule?: string };
+      }
+    })();
+    expect(erro).toBeDefined();
+    expect(erro?.rule).not.toBe('E0010');
+  });
+});

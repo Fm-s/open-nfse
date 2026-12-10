@@ -41,7 +41,7 @@ try {
 
 O conjunto de regras depende do layout (Anexo I `20260209` no `nt004`, `20261208` no `nt009`):
 
-- **Nos dois layouts:** regime do Simples (E0162, E0166), `aliqIss` acima de 5% (E0595), `aliqIss` com MEI ou com `tribISSQN` 2/3/4 (E0600, E0602), retenção com `tribISSQN` 2/3/4 (E0580), `vReceb` (E0424), total de tributos por regime (E0710, E0712, E0713), `cTribMun` `'000'` (E0315) e 20.01.01 em águas marítimas (E1402).
+- **Nos dois layouts:** série fora da faixa da emissão por API, 1 a 49999 (E0010), regime do Simples (E0162, E0166), `aliqIss` acima de 5% (E0595), `aliqIss` com MEI ou com `tribISSQN` 2/3/4 (E0600, E0602), retenção com `tribISSQN` 2/3/4 (E0580), `vReceb` (E0424), total de tributos por regime (E0710, E0712, E0713), `cTribMun` `'000'` (E0315) e 20.01.01 em águas marítimas (E1402).
 - **Muda por layout:** E0532 (`tribISSQN: '4'` obrigatório) vale só para o 99.01.01 no `nt004` e para todo 99.XX.XX no `nt009`.
 - **Só no `nt009`:** E0313 (MEI sem `cTribMun`), as regras do `ajusteBC` e do `ibsCbs` e, numa DPS montada à mão, E0031/E0034 (`cMotivoEmisTI`, `chNFSeRej`). Lista completa em [Leiautes](./layouts.md#inputs-de-alto-nivel-do-nt009). As regras do grupo de condomínio (E0975–E0987, E0438, E0456, E0457, E0927) não são checadas: o grupo não tem input de alto nível e fica com a SEFIN.
 

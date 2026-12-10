@@ -456,6 +456,7 @@ export function buildDps(params: BuildDpsParams): DPS {
     default:
       return unknownLayout(params);
   }
+  assertSerieDeAplicativoProprio(params.serie);
   assertSimplesNacionalConsistency(params.emitente.regime);
   assertAliqIssRange(params.valores.aliqIss);
   assertValoresConsistency(params.valores, params.emitente.regime, params.layout);
@@ -759,6 +760,25 @@ function subitem(cTribNac: string): string {
 const SUBITEM_LOCACAO_IMOVEL = '9903';
 /** cTribNac 99.04.01 — locação de bens móveis. */
 const CTRIBNAC_BENS_MOVEIS = '990401';
+
+/**
+ * E0010 — a série da DPS tem faixas por tipo de emissor (Anexo I, nos dois
+ * layouts): 00001–49999 emissão com aplicativo próprio, 50000–69999 emissor
+ * móvel, 70000–79999 emissor web, 80000–89999 transcrição manual (web). Quem
+ * emite por esta lib usa a API, isto é, aplicativo próprio.
+ *
+ * Só avalia séries numéricas: o formato (`TSSerieDPS`) é conferido adiante.
+ */
+function assertSerieDeAplicativoProprio(serie: string): void {
+  if (typeof serie !== 'string' || !/^[0-9]+$/.test(serie)) return;
+  const numero = Number(serie);
+  if (numero < 1 || numero > 49999) {
+    throw new RuleViolationError(
+      `serie=${serie} está fora da faixa da emissão com aplicativo próprio (00001 a 49999); as séries de 50000 a 89999 são dos emissores móvel e web — per E0010`,
+      'E0010',
+    );
+  }
+}
 
 /**
  * Regras de rejeição fechadas do Anexo I 20261208 (só `nt009`, execução

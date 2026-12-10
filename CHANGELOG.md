@@ -14,6 +14,7 @@ O `nt009` passa a emitir em **Produção**: a Sefin Nacional da versão 1.02 foi
 ### Added
 
 - **`nt009` em Produção — Sefin Nacional da versão 1.02.** As URLs do "Ambiente 2 · v1.02" saíram no Portal em 08/12/2026 ([notícia do CGNFS-e](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-em-producao)). Um cliente `nt009` em `Ambiente.Producao` passa a emitir, registrar eventos e consultar em **`https://sefin.nfse.gov.br/v2`** — base lida do Swagger de Produção em 09/12/2026, com as mesmas rotas e o mesmo contrato da Sefin 1.01 (`specs/sefin-nacional-v2.openapi.json`). Na 0.12.0 esse cliente caía na Sefin 1.01, que rejeita a DPS `versao="1.02"`. O `nt004` segue em `…/SefinNacional`, e a Produção Restrita não muda (um ambiente só). Fecha a pendência da 0.12.0 ([#4](https://github.com/Fm-s/open-nfse/issues/4)).
+- **Guard E0010 — faixa da série** (`buildDps`/`emitir`, nos dois layouts): a série da DPS precisa estar entre 1 e 49999, a faixa da emissão com aplicativo próprio no Anexo I; 50000 a 89999 são dos emissores móvel e web, e a série 0 não existe. Fora da faixa, `RuleViolationError` (`rule: 'E0010'`) antes de consumir o `nDPS`, assinar ou enviar. Antes, a rejeição só vinha da Sefin, com o `nDPS` já gasto. Uma DPS pronta (`emitirDpsPronta`) não passa por esse guard.
 - **`fetchByNsu` — consulta por CPF e tipo de consulta** (manual do ADN para contribuintes v1.1, de 03/11/2026): `cpfConsulta` em `FetchByNsuParams`/`FetchByNsuOptions`, para consultar outra inscrição mediante procuração eletrônica; informado junto de `cnpjConsulta`, a lib lança `RuleViolationError` (`rule: 'E2244'`) antes de tocar a rede. `NsuQueryResult.tipoConsulta?` (novo enum `TipoConsultaDistribuicao`: `InscricaoCertificado`, `CnpjBase`, `Procuracao`) diz como o ADN autorizou a consulta.
 - **`GerarDanfseOptions.situacao`** (`'cancelada' | 'substituida'`): marca d'água "CANCELADA" / "SUBSTITUÍDA" da NT 008 (item 2.5). O XML da NFS-e não carrega essa situação — ela vem da aplicação; a lib não a deduz de `cStat` nem de `subst/chSubstda`.
 - **`GerarDanfseOptions.canhoto`**: imprime o bloco opcional de canhoto (padrão: não).
@@ -54,7 +55,7 @@ O `nt009` passa a emitir em **Produção**: a Sefin Nacional da versão 1.02 foi
 
 - **A Produção Restrita só aceita a versão 1.02 desde o release 3 (07/12/2026).** É um ambiente só, nos hosts de sempre, e uma DPS `nt004` (`versao="1.01"`) é rejeitada com `E1235` (`TVerNFSe`). Para testar em Produção Restrita, use `layout: 'nt009'`; o `nt004` só emite em Produção. Os exemplos (`examples/emit-nfse`) passam a usar `nt009` por padrão.
 - Ciclo conferido em Produção Restrita com esta versão, layout `nt009`, em 09/12/2026: `emitir` (NFS-e `versao="1.02"`, chave do release 3), `fetchByChave`, `fetchDpsStatus`/`existsDpsStatus`, `gerarDanfse`, `cancelar` e `fetchByNsu` (com `tipoConsulta`).
-- Série da DPS: a emissão por API usa as séries 1 a 49999; as faixas acima são dos emissores oficiais e a Sefin rejeita com `E0010`. A lib não tem guard para isso.
+- Série da DPS: a emissão por API usa as séries 1 a 49999; as faixas acima são dos emissores oficiais e a Sefin rejeita com `E0010` — a lib passa a conferir (veja "Added").
 
 ### Não verificado
 
