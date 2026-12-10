@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.12.1] — 2026-12-09
+## [0.12.1] — 2026-12-10
 
 O `nt009` passa a emitir em **Produção**: a Sefin Nacional da versão 1.02 foi publicada em 08/12/2026 e está na lib. O DANFSe local passa a seguir o modelo nacional único **"DANFSe v2.0"** da NT 008 v1.02, e o caminho online — dependente da API oficial suspensa em 03/08/2026 — sai. A consulta de DF-e ganha a consulta por CPF e o tipo de consulta do manual do ADN v1.1. O requisito de Node.js declarado pelo pacote é corrigido.
 
