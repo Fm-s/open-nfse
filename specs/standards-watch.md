@@ -2,7 +2,7 @@
 
 > **Como usar:** cole no Claude Code: *"Leia `specs/standards-watch.md` e execute a verificação de mudanças no padrão."* Ao final de cada verificação, atualize a seção **Histórico de checagens** deste arquivo (e o "Radar do padrão" no README, se algo mudou).
 
-## Estado da lib na última checagem (2026-12-09, v0.12.1 em preparação)
+## Estado da lib na última checagem (2026-12-09; v0.12.1 publicada em 10/12/2026)
 
 - **09/12/2026 — `nt009` emite em Produção na 0.12.1**: Sefin 1.02 em `https://sefin.nfse.gov.br/v2` (URLs publicadas em 08/12 à noite, confirmadas no Swagger de Produção em 09/12). O ADN para contribuintes não muda de endereço. Detalhes na linha de 2026-12-09 do histórico.
 

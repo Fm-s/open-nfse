@@ -10,6 +10,8 @@ Para seguir emitindo como na 0.11, use `layout: 'nt004'`: é o mesmo XML, na mes
 Apesar do número de patch, a 0.12.1 traz mudanças incompatíveis no DANFSe: `gerarDanfse` gera o modelo nacional "DANFSe v2.0" da NT 008 e perdeu as opções `strategy`, `observacoes`, `urlConsultaPublica` e `ambiente`; `consultarDanfse` e `endpoints.danfse` saíram. Veja o [guia do DANFSe](./danfse.md).
 :::
 
+Já está na 0.12.0? Vá direto para a [seção 8](#de-0-12-0).
+
 ## Checklist
 
 1. Passe `layout` ao construir o cliente.
@@ -23,6 +25,7 @@ Apesar do número de patch, a 0.12.1 traz mudanças incompatíveis no DANFSe: `g
 9. Ao trocar para o `nt009`, drene o `RetryStore` com o cliente `nt004` antes ([seção 7](#virada-retrystore)). Em Produção, o `nt009` emite na Sefin Nacional da versão 1.02 (`sefin.nfse.gov.br/v2`, na lib desde a 0.12.1); o `nt004` segue na atual (1.01) durante a transição.
 10. Revise os pré-checks novos de `cancelar`/`substituir`, os status novos (`success_unreadable`, `success_emission_unreadable`), o tratamento de `UnreadableAuthorizedNfseError` e as mudanças do `NfseClientFake` ([seção 6](#outras-mudancas)) — valem também no `nt004`.
 11. Se você decodificava referências de caractere (`&#231;`) nos DTOs por conta própria, remova esse passo: o parser agora decodifica.
+12. Ajuste o uso do DANFSe e confira os demais pontos da 0.12.1 ([seção 8](#de-0-12-0)) — vale para quem vem da 0.11 e para quem já está na 0.12.0.
 
 Para quem continua em produção no leiaute atual, escolha `'nt004'` em tudo: os XMLs enviados e o fluxo de emissão são os da 0.11, **com** os pré-checks locais, os resultados novos e as mudanças do fake listados na [seção 6](#outras-mudancas).
 
@@ -204,7 +207,7 @@ const fake9 = new NfseClientFake({ layout: 'nt009', ambiente: TipoAmbiente.Homol
 **Leitura e `verAplic`:**
 
 - O parser XML agora decodifica referências de caractere numéricas (`&#231;`/`&#xE7;` → `ç`) em textos e atributos, nos dois leiautes. Na 0.11 elas chegavam literais nos DTOs (`xNome: 'Concei&#231;&#227;o'`) e, ao reserializar o DTO, viravam `&amp;#231;`. Quem decodificava por conta própria deve remover esse passo. `&amp;#231;` continua sendo o texto `&#231;`; entidades HTML (`&nbsp;`) ficam literais. O piso de `fast-xml-parser` subiu para `^5.11.2`.
-- `fetchByChave`, `consultarDanfse` e o `NfseClientFake` aceitam, além do pattern de `TSChaveNFSe`, a chave na regra de formação de `TSIdNFSe` (CNPJ alfanumérico nas posições 10–23) — a chave real de um CNPJ alfanumérico com letra no 12º caractere não casa com o `TSChaveNFSe` da 1.01 — e a chave do release 3 da NT 009 (código aleatório alfanumérico nas posições 46–49).
+- `fetchByChave` e o `NfseClientFake` aceitam, além do pattern de `TSChaveNFSe`, a chave na regra de formação de `TSIdNFSe` (CNPJ alfanumérico nas posições 10–23) — a chave real de um CNPJ alfanumérico com letra no 12º caractere não casa com o `TSChaveNFSe` da 1.01 — e a chave do release 3 da NT 009 (código aleatório alfanumérico nas posições 46–49).
 - `verAplic` default (correção): na forma literal da 0.11 (`open-nfse/<versão>`), `0.12.0-rc.1` passaria dos 20 chars do `TSVerAplic` e todo `buildDps` lançaria. Agora o pré-release convencional é compactado (`0.12.0-rc.1` → `open-nfse/0.12.0rc1`), cai para o prefixo `onfse/` quando não cabe e, como último recurso, para `onfse#<hash>` (nunca trunca nem lança). Versões estáveis não mudam (`open-nfse/0.12.0`). Só importa se você lê o `verAplic` das notas emitidas.
 
 **`NfseClientFake` e `synthNfse`** (testes que afirmavam o comportamento antigo do fake podem quebrar):
@@ -254,3 +257,59 @@ Não há mais um prazo de virada para o `nt004`: um cliente `nt004` segue emitin
 5. **Sobrou algum cancelamento `nt004`?** O cliente `nt009` reenvia o pedido `versao="1.01"` como está — sem o `warn` de layout divergente (ele só existe para emissões) e sem reconciliação: rejeitado, o item sai como `failed_permanent` e a entrada é removida. Confira se a NFS-e já está cancelada (eventos pela distribuição por NSU) e, se não estiver, chame `cancelar` de novo.
 
 A mesma reconciliação vale fora da virada: um re-POST rejeitado com E0014 (série/número já existe) de uma DPS que o SEFIN autorizou antes do timeout volta como `success_emission`, não como falha.
+
+## 8. Da 0.12.0 para a 0.12.1 {#de-0-12-0}
+
+A 0.12.1 tem número de patch, mas **muda o DANFSe de forma incompatível**. O resto é correção ou acréscimo.
+
+### DANFSe (incompatível)
+
+`gerarDanfse` passa a gerar o modelo nacional "DANFSe v2.0" da NT 008, e o caminho online — a API oficial foi suspensa em 03/08/2026 — sai.
+
+| Na 0.12.0 | Na 0.12.1 |
+|---|---|
+| `cliente.consultarDanfse(chave)` | `const { nfse } = await cliente.fetchByChave(chave);` e depois `cliente.gerarDanfse(nfse)` |
+| `gerarDanfse(nfse, { strategy: 'local' })` | `gerarDanfse(nfse)` — só existe o renderer local |
+| `gerarDanfse(nfse, { strategy: 'auto' \| 'online' })` | removido (a API do ADN não existe mais) |
+| `{ observacoes: '...' }` | removido — a NT 008 não admite conteúdo fora do XML da nota |
+| `{ urlConsultaPublica: '...' }` | removido — o QR Code aponta sempre para a Consulta Pública nacional |
+| `{ ambiente: Ambiente.ProducaoRestrita }` | removido — "NFS-e SEM VALIDADE JURÍDICA" vem do `tpAmb` da própria nota |
+| `endpoints: { danfse: '...' }` no cliente | removido (`AmbienteEndpoints.danfse` não existe mais) |
+| função livre `consultarDanfse(httpClient, chave)` | removida |
+
+```ts
+// antes (0.12.0)
+const pdf = await cliente.gerarDanfse(nfse, {
+  strategy: 'local',
+  ambiente: Ambiente.ProducaoRestrita,
+  observacoes: 'Pagamento via PIX',
+});
+
+// depois (0.12.1)
+const pdf = await cliente.gerarDanfse(nfse, {
+  situacao: notaFoiCancelada ? 'cancelada' : undefined, // marca d'água; a lib não deduz isso do XML
+  nomeMunicipio: (codigoIbge) => municipios[codigoIbge], // nome do município do tomador etc.
+});
+```
+
+O PDF mudou de aparência: é o modelo do Anexo I da NT 008, em uma página. As opções novas (`situacao`, `canhoto`, `nomeMunicipio`, `fontes`) e o que segue a NT ao pé da letra estão no [guia do DANFSe](./danfse.md). `NfseClientFake.consultarDanfse` também saiu.
+
+### `nt009` em Produção
+
+- A lib traz a Sefin Nacional da versão 1.02 (`https://sefin.nfse.gov.br/v2`): um cliente `nt009` em `Ambiente.Producao` emite lá sem configuração.
+- **Se você passou `endpoints` para contornar a pendência da 0.12.0, remova.** Em especial, não aponte `endpoints.adn` para `adn.nfse.gov.br/v2`: esse é o ADN de recepção dos municípios, e o `fetchByNsu` deixaria de funcionar. O ADN para contribuintes é o mesmo nos dois layouts.
+- O `warn` `nfse.endpoints.pendentes` não existe mais; remova alertas ou filtros que dependiam dele.
+
+### Correções que mudam o que você observa
+
+- **`fetchDpsStatus` / `existsDpsStatus` / replay:** na 0.12.0 a consulta `GET`/`HEAD /dps/{id}` falhava com HTTP 400 (E2400) na Sefin atual, e o replay não conseguia reconciliar uma emissão. Na 0.12.1 funciona; continue passando o `infDPS.Id` de 45 caracteres. Se você tratava esse 400 por conta própria, o tratamento deixa de ser acionado.
+- **Série da DPS:** uma série fora de 1–49999 agora lança `RuleViolationError` (`rule: 'E0010'`) em `buildDps`/`emitir`, antes de consumir o `nDPS`. Antes, a rejeição vinha da Sefin.
+- **Node.js:** o pacote declara `>=22.19.0` (já era o mínimo real desde a 0.11.1, por causa do `undici` 8).
+
+### Acréscimos
+
+- `fetchByNsu`: parâmetro `cpfConsulta` e `tipoConsulta` no resultado ([Consultar](./consultar.md)).
+
+### Produção Restrita
+
+Desde 07/12/2026 a Produção Restrita só aceita a versão 1.02: uma DPS `nt004` é rejeitada lá com `E1235`. Testes de emissão em Produção Restrita precisam de `layout: 'nt009'`, com série entre 1 e 49999.

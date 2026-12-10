@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository status
 
-**v0.12.1 (prepared on branch `release/0.12.1`; not yet published — npm `latest` is still 0.12.0, tag `v0.12.0`). Despite the patch number it carries breaking DANFSe changes, by owner decision: the local DANFSe follows the NT 008 "DANFSe v2.0" model and the online DANFSe path is gone. It also puts `nt009` in production (Sefin Nacional 1.02 at `https://sefin.nfse.gov.br/v2`), adds `cpfConsulta`/`tipoConsulta` to `fetchByNsu`, and fixes `engines.node` (`>=22.19.0`, the real minimum since `undici` 8). Every version before 0.12.0 is deprecated on npm, 0.11.x and the two RCs included — see CHANGELOG. Both layouts emit in production: `nt004` on the 1.01 Sefin, `nt009` on the 1.02 one.** Full fiscal lifecycle covered:
+**v0.12.1 (published on npm on 2026-12-10 as `latest`; tag `v0.12.1`). Despite the patch number it carries breaking DANFSe changes, by owner decision: the local DANFSe follows the NT 008 "DANFSe v2.0" model and the online DANFSe path is gone. It also puts `nt009` in production (Sefin Nacional 1.02 at `https://sefin.nfse.gov.br/v2`), adds `cpfConsulta`/`tipoConsulta` to `fetchByNsu`, and fixes `engines.node` (`>=22.19.0`, the real minimum since `undici` 8). Every version before 0.12.0 is deprecated on npm, 0.11.x and the two RCs included — see CHANGELOG. Both layouts emit in production: `nt004` on the 1.01 Sefin, `nt009` on the 1.02 one.** Full fiscal lifecycle covered:
 
 - **v0.1** — `fetchByChave`, `fetchByNsu`, parser RTC v1.01.
 - **v0.2** — `emitirDpsPronta` / `emitirEmLote`, dry-run, XMLDSig, XSD WASM, CPF/CNPJ DV, ViaCEP, `buildDps`.
