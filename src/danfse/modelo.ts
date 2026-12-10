@@ -26,19 +26,10 @@ import {
   truncar,
   ufDoCodigoIbge,
 } from './formato.js';
+import type { GerarDanfseOptions } from './opcoes.js';
 
-export interface OpcoesModeloDanfse {
-  /** Marca d'água da NT 008 (item 2.5). O XML da NFS-e não carrega essa situação. */
-  readonly situacao?: 'cancelada' | 'substituida';
-  /** Imprime o bloco opcional de canhoto. */
-  readonly canhoto?: boolean;
-  /**
-   * Nome do município a partir do código IBGE de 7 dígitos. Chamada uma vez
-   * para cada endereço nacional lido da DPS — tomador, destinatário,
-   * intermediário e, quando não é ele o emitente da nota, o prestador.
-   */
-  readonly nomeMunicipio?: (codigoIbge: string) => string | undefined;
-}
+/** A parte das opções de `gerarDanfse` que decide o que é impresso. */
+export type OpcoesModeloDanfse = Pick<GerarDanfseOptions, 'situacao' | 'canhoto' | 'nomeMunicipio'>;
 
 /** Bloco reduzido ao texto fixo da NT 008 (notas 2, 3 e 4 do item 2.4.5). */
 export interface BlocoSuprimido {
@@ -597,12 +588,12 @@ function textoComplementar(nfse: NFSe): string {
     ['Item Ped.', lista(infoCompl?.gItemPed?.xItemPed)],
     ['Inf. A. T. Mun.', inf.xOutInf],
   ];
-  const texto = partes
+  const unido = partes
     .map(([rotulo, valor]) => [rotulo, valor === undefined ? '' : semQuebras(valor)] as const)
     .filter(([, valor]) => valor !== '')
     .map(([rotulo, valor]) => `${rotulo}: ${valor}`)
     .join(' | ');
-  return truncar(texto, 2000);
+  return truncar(unido, 2000);
 }
 
 /** Linha fixa da nota 10 (Lei nº 12.741/2012). */

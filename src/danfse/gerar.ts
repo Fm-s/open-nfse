@@ -5,24 +5,10 @@ import type { NFSe } from '../nfse/domain.js';
 import { LOGO_NFSE_PNG_BASE64 } from './_logo-nfse.generated.js';
 import { desenharDanfse, type FaceDanfse, type RelatorioDesenho } from './desenho.js';
 import { paraWinAnsi } from './formato.js';
-import { type DanfseModelo, montarModeloDanfse, type OpcoesModeloDanfse } from './modelo.js';
+import { type DanfseModelo, montarModeloDanfse } from './modelo.js';
+import type { GerarDanfseOptions } from './opcoes.js';
 
-export interface GerarDanfseOptions extends OpcoesModeloDanfse {
-  /**
-   * Arquivos de fonte (TrueType/OpenType) no lugar da Helvetica embutida. A
-   * NT 008 (item 2.4) pede Arial nos títulos e Microsoft Sans Serif nos
-   * conteúdos — fontes proprietárias, que a lib não distribui. Cada face é
-   * opcional; a que faltar continua em Helvetica.
-   */
-  readonly fontes?: {
-    /** Arial normal — marca d'água. */
-    readonly titulo?: Uint8Array;
-    /** Arial negrito — títulos de bloco e de campo, cabeçalho. */
-    readonly tituloNegrito?: Uint8Array;
-    /** Microsoft Sans Serif — conteúdo dos campos. */
-    readonly conteudo?: Uint8Array;
-  };
-}
+export type { GerarDanfseOptions } from './opcoes.js';
 
 /** Lançada quando uma entrada de `fontes` não é um arquivo de fonte que o pdfkit consiga ler. */
 export class InvalidDanfseFontError extends ValidationError {

@@ -78,14 +78,20 @@ const DUAS_CASAS = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: 2,
 });
 
+/** Duas casas, sem o sinal de um zero negativo (`-0` ou valor que arredonda para zero). */
+function duasCasas(valor: number): string {
+  const formatado = DUAS_CASAS.format(valor);
+  return formatado === '-0,00' ? '0,00' : formatado;
+}
+
 /** `R$ 1.234,56`. */
 export function formatMoeda(valor: number | undefined): string {
-  return valor === undefined ? TRACO : `R$ ${DUAS_CASAS.format(valor)}`;
+  return valor === undefined ? TRACO : `R$ ${duasCasas(valor)}`;
 }
 
 /** `12,34 %`. */
 export function formatPercentual(valor: number | undefined): string {
-  return valor === undefined ? TRACO : `${DUAS_CASAS.format(valor)} %`;
+  return valor === undefined ? TRACO : `${duasCasas(valor)} %`;
 }
 
 /** CEP na máscara da NT 008 (`nn.nnn-nnn`); código postal do exterior volta como veio. */
@@ -129,7 +135,9 @@ export function truncar(valor: string, limite: number): string {
 export function somar(...parcelas: (number | undefined)[]): number | undefined {
   const presentes = parcelas.filter((p): p is number => p !== undefined);
   if (presentes.length === 0) return undefined;
-  return Math.round(presentes.reduce((total, p) => total + p, 0) * 100) / 100;
+  const total = Math.round(presentes.reduce((soma, p) => soma + p, 0) * 100) / 100;
+  // `-0 === 0`: devolve o zero positivo.
+  return total === 0 ? 0 : total;
 }
 
 // Tabela do IBGE: os dois primeiros dígitos do código do município são a UF.

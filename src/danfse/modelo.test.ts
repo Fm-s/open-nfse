@@ -8,6 +8,7 @@ import {
   FinalidadeNFSe,
   IndicadorDestinatario,
   SituacaoNfse,
+  TipoEmitenteDps,
   TipoExigSuspensa,
   TipoImunidadeISSQN,
   TipoRetISSQN,
@@ -332,6 +333,74 @@ describe('casos dirigidos — pessoas e opções', () => {
   it('datas inválidas num DTO montado à mão viram traço', () => {
     const m = montarModeloDanfse(comDps(SAMPLE, { dhEmi: new Date(Number.NaN) }));
     expect(m.identificacao.emissaoDps).toBe('-');
+  });
+
+  it('dhProc e dCompet inválidas viram traço; sem competência legível a linha de PIS/COFINS fica', () => {
+    const invalida = new Date(Number.NaN);
+    expect(montarModeloDanfse(comInf(SAMPLE, { dhProc: invalida })).identificacao.emissaoNfse).toBe(
+      '-',
+    );
+    const semCompetencia = montarModeloDanfse(comDps(SAMPLE, { dCompet: invalida }));
+    expect(semCompetencia.identificacao.competencia).toBe('-');
+    expect(semCompetencia.federal.linhaPisCofins).toBeDefined();
+  });
+
+  it('nota emitida pelo intermediário (tpEmit = 3): é ele quem recebe os dados do emit', () => {
+    const end = {
+      localidade: { endNac: { cMun: '3550308', CEP: '01001000' } },
+      xLgr: 'Praça da Sé',
+      nro: '1',
+      xBairro: 'Sé',
+    };
+    const m = montarModeloDanfse(
+      comDps(SAMPLE, {
+        tpEmit: TipoEmitenteDps.Intermediario,
+        // O prestador é outra empresa, com nome e endereço na DPS (E0122/E0129).
+        prest: {
+          identificador: { CNPJ: '11222333000181' },
+          xNome: 'Prestador de Fora',
+          end,
+          regTrib: SAMPLE.infNFSe.DPS.infDPS.prest.regTrib,
+        },
+        // O intermediário é o emitente: a DPS traz só o documento dele.
+        interm: { identificador: { CNPJ: '00574753000100' } },
+      }),
+    );
+    expect(m.identificacao.emitente).toBe('Intermediário');
+    expect(m.intermediario).toMatchObject({
+      documento: '00.574.753/0001-00',
+      nome: 'VOGA LTDA',
+      inscricaoMunicipal: '6123007',
+      endereco: 'ANTONIO RAPOSO, 210, CUTIM',
+      municipioUf: 'São Luís / MA',
+      ibgeCep: '2111300 / 65.045-215',
+    });
+    expect(m.prestador).toMatchObject({
+      documento: '11.222.333/0001-81',
+      nome: 'Prestador de Fora',
+      endereco: 'Praça da Sé, 1, Sé',
+      municipioUf: '- / SP',
+      inscricaoMunicipal: '-',
+    });
+  });
+
+  it('endereço e e-mail acima de 80 caracteres recebem reticências', () => {
+    const end = {
+      localidade: { endNac: { cMun: '2111300', CEP: '65000000' } },
+      xLgr: 'L'.repeat(70),
+      nro: '1234',
+      xBairro: 'B'.repeat(20),
+    };
+    const email = `${'e'.repeat(75)}@x.com.br`;
+    const m = montarModeloDanfse(
+      comDps(SAMPLE, {
+        toma: { identificador: { CPF: '12345678909' }, xNome: 'X', end, email },
+      }),
+    );
+    const tomador = m.tomador as BlocoPessoa;
+    expect(tomador.endereco).toBe(`${'L'.repeat(70)}, 1234,...`);
+    expect(tomador.endereco).toHaveLength(80);
+    expect(tomador.email).toBe(`${email.slice(0, 77)}...`);
   });
 });
 

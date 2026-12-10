@@ -116,5 +116,7 @@ const DESCRICOES: Readonly<Record<ConjuntoDescricao, Readonly<Record<string, str
 /** Descrição oficial do código; traço quando ausente; o próprio código quando desconhecido. */
 export function descricao(conjunto: ConjuntoDescricao, codigo: string | undefined): string {
   if (codigo === undefined) return TRACO;
-  return DESCRICOES[conjunto][codigo] ?? codigo;
+  const tabela = DESCRICOES[conjunto];
+  // `Object.hasOwn`: um código como 'constructor' não pode achar a propriedade herdada.
+  return Object.hasOwn(tabela, codigo) ? (tabela[codigo] ?? codigo) : codigo;
 }

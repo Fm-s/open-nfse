@@ -80,6 +80,14 @@ describe('moeda e percentual', () => {
     expect(formatMoeda(undefined)).toBe('-');
   });
 
+  it('zero negativo e valores que arredondam para zero não levam sinal', () => {
+    expect(formatMoeda(-0)).toBe('R$ 0,00');
+    expect(formatMoeda(-0.001)).toBe('R$ 0,00');
+    expect(formatPercentual(-0)).toBe('0,00 %');
+    expect(formatPercentual(-0.004)).toBe('0,00 %');
+    expect(formatMoeda(-0.01)).toBe('R$ -0,01');
+  });
+
   it('formatPercentual', () => {
     expect(formatPercentual(2)).toBe('2,00 %');
     expect(formatPercentual(0.05)).toBe('0,05 %');
@@ -123,6 +131,13 @@ describe('somar', () => {
     expect(somar(30, undefined, 190, 10)).toBe(230);
     expect(somar(0, undefined)).toBe(0);
     expect(somar(0.1, 0.2)).toBe(0.3); // arredonda a 2 casas
+  });
+
+  it('nunca devolve zero negativo', () => {
+    // toBe usa Object.is: -0 não passaria.
+    expect(somar(-0.001)).toBe(0);
+    expect(somar(5, -5)).toBe(0);
+    expect(somar(-0.004, 0.001)).toBe(0);
   });
 });
 

@@ -48,4 +48,10 @@ describe('descricao', () => {
     expect(descricao('tpEmit', undefined)).toBe('-');
     expect(descricao('tpEmit', '7')).toBe('7');
   });
+
+  it('nomes de propriedades herdadas de Object não são tratados como código', () => {
+    for (const codigo of ['constructor', 'toString', 'valueOf', '__proto__', 'hasOwnProperty']) {
+      expect(descricao('tpEmit', codigo)).toBe(codigo);
+    }
+  });
 });
