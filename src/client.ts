@@ -1,4 +1,4 @@
-import { Agent, type Dispatcher } from 'undici';
+import type { Dispatcher } from 'undici';
 import {
   type Ambiente,
   type AmbienteEndpoints,
@@ -27,6 +27,7 @@ import type { EventoResult } from './eventos/post-evento.js';
 import { postEvento } from './eventos/post-evento.js';
 import { signPedRegEventoXml } from './eventos/sign-event.js';
 import { HttpClient } from './http/client.js';
+import { Agent } from './http/undici.js';
 import { type Logger, noopLogger } from './logging.js';
 import { type BuildDpsParams, buildDps } from './nfse/build-dps.js';
 import type { DpsFor, NFSe } from './nfse/domain.js';

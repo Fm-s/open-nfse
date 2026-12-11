@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **mTLS no Bun.** O Bun troca o especificador `undici` por uma implementação interna em que o `Agent` não tem `dispatch` nem `close` e o `request` ignora o `dispatcher`. A lib nunca apresentava o certificado A1: toda chamada à Sefin e ao ADN falhava com `NetworkError` (handshake recusado) e `NfseClient.close()` lançava `TypeError: state.dispatcher.close is not a function`. O undici passa a ser carregado por um ponto único, `src/http/undici.ts`, pelo subcaminho `undici/index.js`, que resolve o pacote real no Node e no Bun. Um teste impede novos imports de `'undici'` em tempo de execução fora desse módulo. Nada muda no Node.
+
 ## [0.12.1] — 2026-12-10
 
 O `nt009` passa a emitir em **Produção**: a Sefin Nacional da versão 1.02 foi publicada em 08/12/2026 e está na lib. O DANFSe local passa a seguir o modelo nacional único **"DANFSe v2.0"** da NT 008 v1.02, e o caminho online — dependente da API oficial suspensa em 03/08/2026 — sai. A consulta de DF-e ganha a consulta por CPF e o tipo de consulta do manual do ADN v1.1. O requisito de Node.js declarado pelo pacote é corrigido.
