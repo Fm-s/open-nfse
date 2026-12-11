@@ -11,7 +11,7 @@ O DANFSe local passa a seguir a **NT 008 v1.03** (datada de 02/12/2026, publicad
 
 **A API não muda**: `gerarDanfse(nfse, options?)`, `GerarDanfseOptions` (`situacao`, `canhoto`, `nomeMunicipio`, `fontes`) e `InvalidDanfseFontError` são os mesmos da 0.12.1. **O conteúdo do PDF muda** — quem compara o DANFSe gerado com um arquivo de referência vai ver as diferenças listadas abaixo. No Node.js, emissão, eventos e leitura não mudam.
 
-Fora do DANFSe, a versão corrige o **mTLS no Bun**: a lib passa a carregar o `undici` real e a apresentar o certificado A1. Isso exige o **Bun 1.4 ou superior** — no Bun anterior ao 1.4 o import da lib falha (veja [Problemas conhecidos](#problemas-conhecidos)).
+Fora do DANFSe, a versão corrige o **mTLS no Bun** — contribuição de [@Geraldojrcg](https://github.com/Geraldojrcg) ([#6](https://github.com/Fm-s/open-nfse/pull/6)). Exige o **Bun 1.4 ou superior** (veja [Problemas conhecidos](./README.md#problemas-conhecidos) no README).
 
 ### Added
 
@@ -43,11 +43,7 @@ Fora do DANFSe, a versão corrige o **mTLS no Bun**: a lib passa a carregar o `u
 
 ### Fixed
 
-- **mTLS no Bun (1.4 ou superior).** O Bun troca o especificador `undici` por uma implementação interna em que o `Agent` não tem `dispatch` nem `close` e o `request` ignora o `dispatcher`. A lib nunca apresentava o certificado A1: toda chamada à Sefin e ao ADN falhava com `NetworkError` (handshake recusado) e `NfseClient.close()` lançava `TypeError: state.dispatcher.close is not a function`. A lib passa a importar `undici/index.js`, que carrega o pacote real no Node e no Bun; a regra `noRestrictedImports` do Biome impede a volta do especificador `undici` em `src/`. Nada muda no Node. Verificado no Bun 1.4.0 e no 1.4.4. Quem passa o próprio `dispatcher` (`NfseClientConfig.dispatcher`, `createViaCepValidator`) no Bun deve criá-lo a partir de `undici/index.js`. Contribuição de [@Geraldojrcg](https://github.com/Geraldojrcg) ([#6](https://github.com/Fm-s/open-nfse/pull/6)).
-
-### Problemas conhecidos
-
-- **Bun anterior ao 1.4: o import da lib falha.** A correção do mTLS faz a lib carregar o `undici` 8 real, e ele não carrega no Bun 1.3.9 (`TypeError: webidl.util.markAsUncloneable is not a function`). Nenhuma função fica disponível, nem as que não usam a rede (`gerarDanfse`, parser, `buildDps`). Até a 0.12.1, nesse Bun, a lib carregava e só as chamadas de rede falhavam. Use o Bun 1.4 ou superior, ou o Node.js 22.19+. As versões entre a 1.3.9 e a 1.4.0 não foram testadas.
+- **mTLS no Bun (1.4 ou superior)** — contribuição de [@Geraldojrcg](https://github.com/Geraldojrcg) ([#6](https://github.com/Fm-s/open-nfse/pull/6)).
 
 ### Pendente (release 4 da NT 009)
 

@@ -10,7 +10,7 @@ Este guia cobre instalação, escolha do leiaute, configuração de certificado 
 
 ## Requisitos
 
-- **Node.js 22.19+**
+- **Node.js 22.19+**, ou **Bun 1.4+** a partir da versão 0.12.2 (em versões anteriores do Bun a biblioteca não carrega)
 - **Certificado digital A1** (ICP-Brasil, arquivo `.pfx` ou `.p12`) emitido pelo CNPJ que emitirá notas
 - **CNPJ habilitado** no Emissor Nacional com Inscrição Municipal ativa no município aderente ao Padrão Nacional
 
