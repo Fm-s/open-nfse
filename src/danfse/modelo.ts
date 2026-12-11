@@ -1,13 +1,27 @@
-// Modelo de impressão do DANFSe (NT 008 v1.02, Anexo I): transforma a NFS-e
-// tipada em todos os textos que vão para o PDF — já formatados, descritos,
-// somados e truncados, com os blocos suprimidos marcados. Função pura, sem
-// pdfkit; todo o desvio entre os layouts `nt004` e `nt009` mora aqui.
+// Modelo de impressão do DANFSe (NT 008 v1.03): transforma a NFS-e tipada em
+// todos os textos que vão para o PDF — já formatados, descritos, somados e
+// truncados, com os blocos suprimidos marcados. Função pura, sem pdfkit; todo
+// o desvio entre os layouts `nt004` e `nt009` e entre os dois modelos da NT —
+// "DANFSe v2.1" (Anexo I) e "DANFSe Especial v1.0" (Anexo II) — mora aqui.
 //
-// Os caminhos citados nos comentários são os da NT 008, item 2.4.5. A NT foi
-// escrita sobre os campos da versão 1.01; no `nt009` os campos renomeados caem
-// nos mesmos quadros.
+// Os caminhos citados nos comentários são os da NT 008 v1.03, itens 2.4.5 e
+// 3.4.1, que descrevem os campos da versão 1.02 (`nt009`). Para as notas
+// `nt004` vale o mapeamento da NT 008 v1.02, nos mesmos quadros.
+//
+// Os campos do Simples Nacional que o v2.1 imprime (`regApIBSCBSSN`, `cAtvSN`,
+// `vReceitaBrutaSN`, `gTribSN`) são do release 4 da NT 009 e não existem em
+// nenhum XSD publicado: `camposSimplesNacional` é o único ponto a preencher
+// quando o bundle sair.
 
-import type { Emitente, Endereco, IdentificadorPessoa, NFSe } from '../nfse/domain.js';
+import type {
+  Emitente,
+  Endereco,
+  EnderImovelNt009,
+  EnderObraEvento,
+  IdentificadorPessoa,
+  NFSe,
+} from '../nfse/domain.js';
+import { OpcaoSimplesNacional } from '../nfse/enums.js';
 import { descricao } from './descricoes.js';
 import {
   formatCep,
@@ -17,6 +31,7 @@ import {
   formatDataHora,
   formatMoeda,
   formatNbs,
+  formatNcm,
   formatPercentual,
   formatTelefone,
   semQuebras,
@@ -38,7 +53,8 @@ export interface BlocoSuprimido {
 
 export interface BlocoPessoa {
   readonly documento: string;
-  readonly inscricaoMunicipal: string;
+  /** Ausente no DANFSe Especial, que não exibe o Indicador Municipal (item 3.1). */
+  readonly inscricaoMunicipal?: string;
   readonly telefone: string;
   readonly nome: string;
   readonly municipioUf: string;
@@ -54,11 +70,11 @@ export interface BlocoIssqn {
   readonly tipoImunidade: string;
   readonly suspensao: string;
   readonly numeroProcesso: string;
-  /** Linha do Benefício Municipal; ausente quando nenhum dos quatro campos existe (nota 5). */
+  /** Linha do Benefício Municipal; ausente quando nenhum dos quatro campos existe (nota 6). */
   readonly beneficio?: {
     readonly tipo: string;
     readonly calculo: string;
-    readonly deducoesReducoes: string;
+    readonly totalAjustes: string;
     readonly descontoIncondicionado: string;
   };
   readonly baseCalculo: string;
@@ -67,13 +83,39 @@ export interface BlocoIssqn {
   readonly issqnApurado: string;
 }
 
+/**
+ * Lista de registros de um bloco do DANFSe Especial, já cortada no limite da
+ * NT 008 (notas 5 e 6 do item 3.4.1): um registro por linha de texto.
+ */
+export interface ListaDanfse {
+  /** Um registro por entrada, com o texto de cada coluna da lista. */
+  readonly registros: readonly (readonly string[])[];
+  /** A nota tem mais registros do que os impressos: a lista termina com "(...)". */
+  readonly haMais: boolean;
+}
+
+/** Os dois modelos da NT 008 v1.03: Anexo I (padrão) e Anexo II (especial). */
+export type TipoModeloDanfse = 'padrao' | 'especial';
+
 export interface DanfseModelo {
+  readonly tipo: TipoModeloDanfse;
   readonly cabecalho: {
-    /** Ausente quando o código de tributação nacional é do item 99. */
+    readonly titulo: 'DANFSe v2.1' | 'DANFSe Especial v1.0';
+    /** Só no modelo padrão; ausente quando o código de tributação nacional é do item 99. */
     readonly municipio?: string;
-    readonly ambienteGerador: string;
+    /** Só no modelo especial (item 3.4). */
+    readonly naoSujeitaIssqn?: string;
+    /** Só no modelo padrão. */
+    readonly ambienteGerador?: string;
     readonly tipoAmbiente: string;
     readonly semValidadeJuridica: boolean;
+  };
+  /** Títulos e rótulos que mudam de um modelo para o outro. */
+  readonly rotulos: {
+    readonly prestador: string;
+    readonly tomador: string;
+    readonly valorServico: string;
+    readonly totalRetencoes: string;
   };
   readonly identificacao: {
     readonly chave: string;
@@ -91,23 +133,34 @@ export interface DanfseModelo {
   readonly prestador: BlocoPessoa & {
     readonly simplesNacional: string;
     readonly regimeApuracaoSN: string;
+    /** `regApIBSCBSSN` — campo do release 4 da NT 009; traço até lá. */
+    readonly regimeApuracaoIbsCbsSN: string;
   };
   readonly tomador: BlocoPessoa | BlocoSuprimido;
   readonly destinatario: BlocoPessoa | BlocoSuprimido;
   readonly intermediario: BlocoPessoa | BlocoSuprimido;
   readonly servico: {
+    readonly titulo: string;
+    readonly rotuloCodigos: string;
     readonly codigos: string;
     readonly nbs: string;
+    readonly rotuloLocal: string;
     readonly localPrestacao: string;
     readonly descricaoTributacao: string;
+    /** Só no modelo especial: `xNBS`, na metade direita da linha sem rótulo. */
+    readonly descricaoNbs?: string;
+    /** `cAtvSN` — campo do release 4 da NT 009; a linha é suprimida sem dado (nota 6). */
+    readonly atividadeSN?: string;
+    readonly rotuloDescricao: string;
     readonly descricaoServico: string;
   };
-  readonly issqn: BlocoIssqn | BlocoSuprimido;
+  /** Ausente no modelo especial (operações não sujeitas ao ISSQN). */
+  readonly issqn?: BlocoIssqn | BlocoSuprimido;
   readonly federal: {
     readonly irrf: string;
     readonly cp: string;
     readonly contribSociais: string;
-    /** Só para competência até 2026 (nota 6). */
+    /** Só para competência até 2026 (nota 7). */
     readonly linhaPisCofins?: {
       readonly pis: string;
       readonly cofins: string;
@@ -117,7 +170,7 @@ export interface DanfseModelo {
   readonly ibsCbs: {
     readonly cstClassTrib: string;
     readonly indicadorOperacao: string;
-    readonly exclusoesReducoes: string;
+    readonly ajustesBaseCalculo: string;
     readonly baseCalculo: string;
     readonly reducoesAliquota: string;
     readonly aliquotaIbs: string;
@@ -130,6 +183,45 @@ export interface DanfseModelo {
     readonly aliqEfetivaCbs: string;
     readonly valorTotalCbs: string;
   };
+  /** Bloco "Simples Nacional" (item 2.1.11); ausente para o não optante (item 2.3.3). */
+  readonly simplesNacional?: {
+    readonly receitaBruta: string;
+    /** Suprimida quando nenhum dos quatro campos tem dado (nota 6). */
+    readonly linhaAliquotas?: {
+      readonly aliquotaIbs: string;
+      readonly valorIbs: string;
+      readonly aliquotaCbs: string;
+      readonly valorCbs: string;
+    };
+  };
+  /** Só no modelo especial: "Imóveis Objeto da Operação" (item 3.1.2). */
+  readonly imoveis?: {
+    /** `Código IBGE / Município / Sigla UF`. */
+    readonly municipio: string;
+    readonly vencimentoOriginal: string;
+    /** Linha do grupo `gLocacao`; ausente quando a nota não o traz (nota 7). */
+    readonly locacao?: {
+      readonly copropriedade: string;
+      readonly valorOperacao: string;
+      readonly descontoIncondicionado: string;
+      readonly descontoCondicionado: string;
+    };
+    /** Colunas: CIB ou endereço, inscrição imobiliária. Até 5 registros (nota 5). */
+    readonly unidades?: ListaDanfse;
+  };
+  /** Só no modelo especial: "Bens Móveis Objeto da Operação" (item 3.1.3). */
+  readonly bensMoveis?: {
+    /** Colunas: NCM, descrição, quantidade. Até 10 registros (nota 6). */
+    readonly itens: ListaDanfse;
+  };
+  /** Só no modelo especial: "Operações de Condomínios" (item 3.1.4). */
+  readonly condominios?: {
+    readonly vencimentoOriginal: string;
+    /** Colunas: tipo, descrição, valor. Até 5 registros (nota 5). */
+    readonly cobrancas: ListaDanfse;
+    /** Colunas: tipo, descrição, valor. Até 5 registros (nota 5). */
+    readonly descontos?: ListaDanfse;
+  };
   readonly total: {
     readonly valorServico: string;
     readonly descontoIncondicionado: string;
@@ -140,9 +232,15 @@ export interface DanfseModelo {
     readonly valorLiquidoMaisIbsCbs: string;
   };
   readonly informacoesComplementares: {
-    /** Partes unidas por ` | `; vazio quando não há nenhuma. */
-    readonly texto: string;
-    /** Linha fixa da nota 10 — nunca truncada. */
+    /**
+     * `Inf. Cont.: …` (`xInfComp`), já encurtado ao teto de 2000 caracteres do
+     * campo; vazio quando ausente. É a única parte que pode ser abreviada (item
+     * 2.1.13) — por isso vai separada das demais.
+     */
+    readonly infCont: string;
+    /** As demais partes, `Rótulo: valor` unidas por ` | `; vazio quando não há nenhuma. */
+    readonly demais: string;
+    /** Linha fixa da nota 12 — nunca truncada. */
     readonly totaisAproximados: string;
   };
   readonly marcaDagua?: 'CANCELADA' | 'SUBSTITUÍDA';
@@ -179,18 +277,47 @@ export function montarModeloDanfse(
   const inf = nfse.infNFSe;
   const dps = inf.DPS.infDPS;
   const homologacao = dps.tpAmb === '2';
-  const pessoa = (fonte: FontePessoa) => blocoPessoa(fonte, nfse, opcoes);
+  const tipo = tipoDoModelo(nfse);
+  const simples = camposSimplesNacional(nfse);
+  const padrao = tipo === 'padrao';
+  const pessoa = (fonte: FontePessoa) => blocoPessoa(fonte, nfse, opcoes, tipo);
+  const blocoDoSimples = blocoSimplesNacional(nfse, simples);
+  const tipoAmbiente = `Tipo de Ambiente: ${dps.tpAmb} - ${descricao('tpAmb', dps.tpAmb)}`;
 
   return {
-    cabecalho: {
-      // "Não exibir, quando o item do cód. de tributação nacional informado for 99."
-      ...(dps.serv.cServ.cTribNac.startsWith('99')
-        ? {}
-        : { municipio: `Município: ${texto(inf.xLocEmi)} / ${inf.emit.enderNac.UF}` }),
-      ambienteGerador: `Ambiente Gerador: ${inf.ambGer} - ${descricao('ambGer', inf.ambGer)}`,
-      tipoAmbiente: `Tipo de Ambiente: ${dps.tpAmb} - ${descricao('tpAmb', dps.tpAmb)}`,
-      semValidadeJuridica: homologacao,
-    },
+    tipo,
+    cabecalho: padrao
+      ? {
+          titulo: 'DANFSe v2.1',
+          // "Não exibir, quando o item do cód. de tributação nacional informado for 99."
+          ...(dps.serv.cServ.cTribNac.startsWith('99')
+            ? {}
+            : { municipio: `Município: ${texto(inf.xLocEmi)} / ${inf.emit.enderNac.UF}` }),
+          ambienteGerador: `Ambiente Gerador: ${inf.ambGer} - ${descricao('ambGer', inf.ambGer)}`,
+          tipoAmbiente,
+          semValidadeJuridica: homologacao,
+        }
+      : {
+          // Item 3.4: a redação entre aspas do texto; o desenho do Anexo II traz
+          // "DANFSe Especial – v1.0".
+          titulo: 'DANFSe Especial v1.0',
+          naoSujeitaIssqn: 'Operação Não Sujeita ao ISSQN',
+          tipoAmbiente,
+          semValidadeJuridica: homologacao,
+        },
+    rotulos: padrao
+      ? {
+          prestador: 'PRESTADOR / FORNECEDOR',
+          tomador: 'TOMADOR / ADQUIRENTE',
+          valorServico: 'Valor da Operação / Serviço',
+          totalRetencoes: 'Total das Retenções (ISSQN / Federais)',
+        }
+      : {
+          prestador: 'FORNECEDOR',
+          tomador: 'ADQUIRENTE',
+          valorServico: 'Valor da Oper. / Fornecimento',
+          totalRetencoes: 'Total das Retenções Federais',
+        },
     identificacao: {
       chave: inf.chaveAcesso,
       numeroNfse: texto(inf.nNFSe),
@@ -208,14 +335,17 @@ export function montarModeloDanfse(
       ...pessoa(dps.prest),
       simplesNacional: truncar(descricao('opSimpNac', dps.prest.regTrib.opSimpNac), 40),
       regimeApuracaoSN: truncar(descricao('regApTribSN', dps.prest.regTrib.regApTribSN), 80),
+      regimeApuracaoIbsCbsSN: truncar(texto(simples.regimeApuracaoIbsCbs), 40),
     },
     tomador: dps.toma ? pessoa(dps.toma) : { suprimido: TOMADOR_NAO_IDENTIFICADO },
     destinatario: blocoDestinatario(nfse, pessoa),
     intermediario: dps.interm ? pessoa(dps.interm) : { suprimido: INTERMEDIARIO_NAO_IDENTIFICADO },
-    servico: blocoServico(nfse),
-    issqn: blocoIssqn(nfse),
+    servico: blocoServico(nfse, simples, tipo),
+    // Item 3.1: o modelo especial não tem o bloco do ISSQN nem o texto de não incidência.
+    ...(padrao ? { issqn: blocoIssqn(nfse) } : blocosDoEspecial(nfse, opcoes)),
     federal: blocoFederal(nfse),
-    ibsCbs: blocoIbsCbs(nfse),
+    ibsCbs: blocoIbsCbs(nfse, tipo),
+    ...(blocoDoSimples ? { simplesNacional: blocoDoSimples } : {}),
     total: {
       valorServico: formatMoeda(dps.valores.vServPrest.vServ),
       descontoIncondicionado: formatMoeda(dps.valores.vDescCondIncond?.vDescIncond),
@@ -225,15 +355,203 @@ export function montarModeloDanfse(
       totalIbsCbs: formatMoeda(
         somar(inf.IBSCBS?.totCIBS.gIBS?.vIBSTot, inf.IBSCBS?.totCIBS.gCBS?.vCBS),
       ),
-      valorLiquidoMaisIbsCbs: formatMoeda(inf.IBSCBS?.totCIBS.vTotNF),
+      // "Se o grupo IBSCBS não for informado na DPS, então este campo do DANFSe
+      // refletirá o valor gerado em vLiq na NFS-e."
+      valorLiquidoMaisIbsCbs: formatMoeda(
+        dps.IBSCBS === undefined ? inf.valores.vLiq : inf.IBSCBS?.totCIBS.vTotNF,
+      ),
     },
     informacoesComplementares: {
-      texto: textoComplementar(nfse),
+      ...partesComplementares(nfse, tipo),
       totaisAproximados: totaisAproximados(nfse),
     },
     ...marcaDagua(opcoes.situacao),
     ...(opcoes.canhoto === true
       ? { canhoto: { numeroEChave: `${texto(inf.nNFSe)} / ${inf.chaveAcesso}` } }
+      : {}),
+  };
+}
+
+/** Subitens dos novos fatos geradores, impressos no DANFSe Especial (NT 008 v1.03, seção 3). */
+const SUBITENS_DO_ESPECIAL = new Set(['9902', '9903', '9904', '9905']);
+
+/**
+ * Modelo em que a nota é impressa: o especial para os códigos de tributação
+ * nacional 99.02 a 99.05 (cronograma da NT 009: "DANFSe Especial - Novos Fatos
+ * Geradores (99.02 a 99.05)"), o padrão para os demais. Não depende do layout.
+ */
+function tipoDoModelo(nfse: NFSe): TipoModeloDanfse {
+  const subitem = nfse.infNFSe.DPS.infDPS.serv.cServ.cTribNac.slice(0, 4);
+  return SUBITENS_DO_ESPECIAL.has(subitem) ? 'especial' : 'padrao';
+}
+
+function listaDanfse(registros: readonly (readonly string[])[], limite: number): ListaDanfse {
+  return { registros: registros.slice(0, limite), haMais: registros.length > limite };
+}
+
+/** Notas 5 e 6 do item 3.4.1: registros impressos antes do "(...)". */
+const LIMITE_LISTA = { unidades: 5, bensMoveis: 10, cobrancas: 5, descontos: 5 } as const;
+
+/** Unidade imobiliária: o CIB ou o endereço concatenado ("ccc, ccc, ccc, ccc, CEP nn.nnn-nnn"). */
+function identificacaoDaUnidade(
+  id: { readonly cCIB: string } | { readonly end: EnderObraEvento | EnderImovelNt009 },
+): string {
+  if ('cCIB' in id) return truncar(texto(id.cCIB), 80);
+  const { end } = id;
+  const postal = 'CEP' in end ? `CEP ${formatCep(end.CEP)}` : texto(end.endExt.cEndPost);
+  const partes = [end.xLgr, end.nro, end.xCpl, end.xBairro, postal]
+    .map((p) => p?.trim())
+    .filter(Boolean);
+  return truncar(partes.join(', '), 80);
+}
+
+function blocoImoveis(nfse: NFSe, opcoes: OpcoesModeloDanfse): DanfseModelo['imoveis'] {
+  const unidade = (u: {
+    readonly inscImobFisc?: string;
+    readonly identificacao: Parameters<typeof identificacaoDaUnidade>[0];
+  }) => [identificacaoDaUnidade(u.identificacao), truncar(texto(u.inscImobFisc), 40)];
+
+  if (nfse.layout === 'nt004') {
+    // O grupo `imovel` da versão 1.01 é uma única unidade, sem município nem locação.
+    const imovel = nfse.infNFSe.DPS.infDPS.IBSCBS?.imovel;
+    if (!imovel) return undefined;
+    return {
+      municipio: TRACO,
+      vencimentoOriginal: TRACO,
+      unidades: listaDanfse([unidade(imovel)], LIMITE_LISTA.unidades),
+    };
+  }
+  const imovel = nfse.infNFSe.DPS.infDPS.IBSCBS?.imovel;
+  if (!imovel) return undefined;
+  const { cMun, gLocacao, gUnidImob } = imovel;
+  return {
+    municipio: `${texto(cMun)} / ${nomeDoMunicipio(cMun, opcoes)} / ${ufDoCodigoIbge(cMun) ?? TRACO}`,
+    vencimentoOriginal: formatData(gLocacao?.dVencOrig),
+    // Nota 7: a linha some quando a nota não traz o grupo (caso do 99.05).
+    ...(gLocacao
+      ? {
+          locacao: {
+            copropriedade: formatPercentual(gLocacao.pCopropriedade),
+            valorOperacao: formatMoeda(gLocacao.vTotOper),
+            descontoIncondicionado: formatMoeda(gLocacao.vDescIncondTot),
+            descontoCondicionado: formatMoeda(gLocacao.vDescCondTot),
+          },
+        }
+      : {}),
+    ...(gUnidImob && gUnidImob.length > 0
+      ? { unidades: listaDanfse(gUnidImob.map(unidade), LIMITE_LISTA.unidades) }
+      : {}),
+  };
+}
+
+/**
+ * Blocos próprios do DANFSe Especial (itens 3.1.2 a 3.1.4). Bens móveis e
+ * condomínios só existem no XSD da versão 1.02.
+ */
+function blocosDoEspecial(
+  nfse: NFSe,
+  opcoes: OpcoesModeloDanfse,
+): Pick<DanfseModelo, 'imoveis' | 'bensMoveis' | 'condominios'> {
+  const imoveis = blocoImoveis(nfse, opcoes);
+  const grupo = nfse.layout === 'nt009' ? nfse.infNFSe.DPS.infDPS.IBSCBS : undefined;
+  const bens = grupo?.bensMoveis ?? [];
+  const condominios = grupo?.condominios;
+  const descontos = condominios?.gDesconto ?? [];
+  return {
+    ...(imoveis ? { imoveis } : {}),
+    ...(bens.length > 0
+      ? {
+          bensMoveis: {
+            itens: listaDanfse(
+              bens.map((b) => [
+                formatNcm(b.cNCMBemMovel),
+                truncar(texto(b.xNCMBemMovel), 80),
+                texto(b.qtdNCMBemMovel),
+              ]),
+              LIMITE_LISTA.bensMoveis,
+            ),
+          },
+        }
+      : {}),
+    ...(condominios
+      ? {
+          condominios: {
+            vencimentoOriginal: formatData(condominios.dVencOrig),
+            cobrancas: listaDanfse(
+              condominios.gCobranca.map((c) => [
+                truncar(descricao('tpCobranca', c.tpCobranca), 40),
+                truncar(texto(c.xTpCobranca), 80),
+                formatMoeda(c.vCobranca),
+              ]),
+              LIMITE_LISTA.cobrancas,
+            ),
+            ...(descontos.length > 0
+              ? {
+                  descontos: listaDanfse(
+                    descontos.map((d) => [
+                      truncar(descricao('tpDesconto', d.tpDesconto), 40),
+                      truncar(texto(d.xTpDesconto), 80),
+                      formatMoeda(d.vDesconto),
+                    ]),
+                    LIMITE_LISTA.descontos,
+                  ),
+                }
+              : {}),
+          },
+        }
+      : {}),
+  };
+}
+
+/** Campos do Simples Nacional que o DANFSe v2.1 imprime e que só chegam com o release 4 da NT 009. */
+interface CamposSimplesNacional {
+  /** Descrição de `prest/regTrib/regApIBSCBSSN`. */
+  readonly regimeApuracaoIbsCbs?: string;
+  /** Descrição de `serv/cServ/cAtvSN`. */
+  readonly atividade?: string;
+  /** `infNFSe/IBSCBS/valores/vReceitaBrutaSN`. */
+  readonly receitaBruta?: number;
+  /** `infNFSe/IBSCBS/totCIBS/gTribSN`. */
+  readonly aliquotas?: {
+    readonly pIBSSN?: number;
+    readonly vIBSSN?: number;
+    readonly pCBSSN?: number;
+    readonly vCBSSN?: number;
+  };
+}
+
+/**
+ * Nenhum desses campos existe nos XSDs publicados (bundle `20261208`): nada é
+ * lido da nota. Quando o bundle do release 4 for adotado, é aqui — e só aqui —
+ * que eles passam a ser lidos.
+ */
+function camposSimplesNacional(_nfse: NFSe): CamposSimplesNacional {
+  return {};
+}
+
+function blocoSimplesNacional(
+  nfse: NFSe,
+  simples: CamposSimplesNacional,
+): DanfseModelo['simplesNacional'] {
+  // Item 2.3.3 e nota 5: o bloco pode ser suprimido para o não optante.
+  if (nfse.infNFSe.DPS.infDPS.prest.regTrib.opSimpNac === OpcaoSimplesNacional.NaoOptante) {
+    return undefined;
+  }
+  const a = simples.aliquotas;
+  // Nota 6: a linha some quando nenhum dos seus campos tem dado.
+  const temAliquotas =
+    a !== undefined && [a.pIBSSN, a.vIBSSN, a.pCBSSN, a.vCBSSN].some((v) => v !== undefined);
+  return {
+    receitaBruta: formatMoeda(simples.receitaBruta),
+    ...(temAliquotas
+      ? {
+          linhaAliquotas: {
+            aliquotaIbs: formatPercentual(a.pIBSSN),
+            valorIbs: formatMoeda(a.vIBSSN),
+            aliquotaCbs: formatPercentual(a.pCBSSN),
+            valorCbs: formatMoeda(a.vCBSSN),
+          },
+        }
       : {}),
   };
 }
@@ -310,7 +628,12 @@ function nomeDoMunicipio(cMun: string, opcoes: OpcoesModeloDanfse): string {
  * Sefin os grava em `infNFSe/emit`. Por isso, o que faltar no grupo é lido de
  * `emit` quando o CNPJ/CPF da parte é o do emitente.
  */
-function blocoPessoa(fonte: FontePessoa, nfse: NFSe, opcoes: OpcoesModeloDanfse): BlocoPessoa {
+function blocoPessoa(
+  fonte: FontePessoa,
+  nfse: NFSe,
+  opcoes: OpcoesModeloDanfse,
+  tipo: TipoModeloDanfse,
+): BlocoPessoa {
   const inf = nfse.infNFSe;
   const doc = cnpjOuCpf(fonte.identificador);
   const emit: Emitente | undefined =
@@ -343,7 +666,8 @@ function blocoPessoa(fonte: FontePessoa, nfse: NFSe, opcoes: OpcoesModeloDanfse)
 
   return {
     documento: documento(fonte.identificador),
-    inscricaoMunicipal: texto(fonte.IM ?? emit?.IM),
+    // Item 3.1: o DANFSe Especial não exibe o Indicador Municipal de nenhum participante.
+    ...(tipo === 'padrao' ? { inscricaoMunicipal: texto(fonte.IM ?? emit?.IM) } : {}),
     telefone: formatTelefone(fonte.fone ?? emit?.fone),
     nome: truncar(texto(fonte.xNome ?? emit?.xNome), 80),
     municipioUf,
@@ -353,7 +677,11 @@ function blocoPessoa(fonte: FontePessoa, nfse: NFSe, opcoes: OpcoesModeloDanfse)
   };
 }
 
-function blocoServico(nfse: NFSe): DanfseModelo['servico'] {
+function blocoServico(
+  nfse: NFSe,
+  simples: CamposSimplesNacional,
+  tipo: TipoModeloDanfse,
+): DanfseModelo['servico'] {
   const inf = nfse.infNFSe;
   const { locPrest, cServ } = inf.DPS.infDPS.serv;
   // UF pela tabela do IBGE e país pelo código ISO de 2 letras ("Ex.: BR").
@@ -361,21 +689,76 @@ function blocoServico(nfse: NFSe): DanfseModelo['servico'] {
     'cLocPrestacao' in locPrest
       ? [ufDoCodigoIbge(locPrest.cLocPrestacao) ?? TRACO, 'BR']
       : [TRACO, texto(locPrest.cPaisPrestacao)];
+  const localPrestacao = `${texto(inf.xLocPrestacao)} / ${uf} / ${pais}`;
+  const atividadeSN =
+    simples.atividade === undefined ? {} : { atividadeSN: truncar(simples.atividade, 170) };
+  const descricaoServico = truncar(texto(cServ.xDescServ), 1300);
+  if (tipo === 'especial') {
+    // Item 3.1.1 e Anexo II: só o código nacional; descrições nacional e da NBS
+    // lado a lado, sem rótulo, com 80 caracteres cada.
+    return {
+      titulo: 'OPERAÇÃO / FORNECIMENTO',
+      rotuloCodigos: 'Código de Tributação Nacional',
+      codigos: formatCodTribNac(cServ.cTribNac),
+      nbs: formatNbs(cServ.cNBS),
+      rotuloLocal: 'Local da Operação / Sigla UF / País',
+      localPrestacao,
+      descricaoTributacao: truncar(texto(inf.xTribNac), 80),
+      descricaoNbs: truncar(texto(inf.xNBS), 80),
+      ...atividadeSN,
+      rotuloDescricao: 'Descrição da Operação',
+      descricaoServico,
+    };
+  }
   return {
+    titulo: 'SERVIÇO PRESTADO',
+    rotuloCodigos: 'Código de Tributação Nacional / Municipal',
     codigos: `${formatCodTribNac(cServ.cTribNac)} / ${texto(cServ.cTribMun)}`,
     nbs: formatNbs(cServ.cNBS),
-    localPrestacao: `${texto(inf.xLocPrestacao)} / ${uf} / ${pais}`,
+    rotuloLocal: 'Local da Prestação / Sigla UF / País',
+    localPrestacao,
     // "SE xTribMun <> '' ENTAO Descrição Municipal SENAO Descrição Nacional."
     descricaoTributacao: truncar(texto(inf.xTribMun?.trim() ? inf.xTribMun : inf.xTribNac), 170),
-    descricaoServico: truncar(texto(cServ.xDescServ), 1300),
+    ...atividadeSN,
+    rotuloDescricao: 'Descrição do Serviço',
+    descricaoServico,
   };
 }
 
-/** Soma dos ajustes da base de cálculo calculados pela Sefin no grupo IBSCBS da NFS-e. */
-function ajustesBcIbsCbs(nfse: NFSe): number | undefined {
-  if (nfse.layout === 'nt004') return nfse.infNFSe.IBSCBS?.valores.vCalcReeRepRes;
+/**
+ * "Ajustes da Base de Cálculo" do IBS/CBS (itens 2.4.5 e 3.4.1): somatório que
+ * a NT manda imprimir sem sinal — `vAjusteBCIBSCBSComExt` pode torná-lo negativo.
+ * No modelo padrão entra o `vISSQN`; no especial, sem ISSQN, entra o ajuste da
+ * locação de imóveis. No nt004 vale o somatório da NT 008 v1.02.
+ */
+function ajustesBcIbsCbs(nfse: NFSe, tipo: TipoModeloDanfse): number | undefined {
+  const dps = nfse.infNFSe.DPS.infDPS;
+  const pisCofins = dps.valores.trib?.tribFed?.piscofins;
+  const comuns = [
+    dps.valores.vDescCondIncond?.vDescIncond,
+    tipo === 'padrao' ? nfse.infNFSe.valores.vISSQN : undefined,
+    pisCofins?.vPis,
+    pisCofins?.vCofins,
+  ];
+  if (nfse.layout === 'nt004') {
+    return somar(...comuns, nfse.infNFSe.IBSCBS?.valores.vCalcReeRepRes);
+  }
   const valores = nfse.infNFSe.IBSCBS?.valores;
-  return somar(valores?.vCalcAjusteBCIBSCBS, valores?.vCalcAjusteBCLocImoveis);
+  return somar(
+    ...comuns,
+    valores?.vCalcAjusteBCIBSCBS,
+    tipo === 'especial' ? valores?.vCalcAjusteBCLocImoveis : undefined,
+    nfse.infNFSe.DPS.infDPS.valores.vAjusteBC?.vAjusteBCIBSCBSComExt,
+  );
+}
+
+/** "Total de Ajustes (Deduções/Reduções)" do bloco do ISSQN. */
+function totalAjustesIssqn(nfse: NFSe): number | undefined {
+  const doIbsCbs =
+    nfse.layout === 'nt004'
+      ? nfse.infNFSe.IBSCBS?.valores.vCalcReeRepRes
+      : nfse.infNFSe.IBSCBS?.valores?.vCalcAjusteBCIBSCBS;
+  return somar(deducaoIssqn(nfse), doIbsCbs);
 }
 
 /** Dedução/redução da base do ISSQN: calculada pela Sefin ou, na falta, a informada na DPS. */
@@ -407,13 +790,13 @@ function blocoIssqn(nfse: NFSe): BlocoIssqn | BlocoSuprimido {
   const calculoBeneficio =
     inf.valores.vCalcBM ??
     (tribMun.BM && 'vRedBCBM' in tribMun.BM ? tribMun.BM.vRedBCBM : undefined);
-  const deducoes = somar(deducaoIssqn(nfse), ajustesBcIbsCbs(nfse));
+  const totalAjustes = totalAjustesIssqn(nfse);
   const descontoIncondicionado = dps.valores.vDescCondIncond?.vDescIncond;
-  // Nota 5: a linha pode ser suprimida quando nenhum dos seus campos existe.
+  // Nota 6: a linha pode ser suprimida quando nenhum dos seus campos existe.
   const temLinhaBeneficio = [
     tipoBeneficio,
     calculoBeneficio,
-    deducoes,
+    totalAjustes,
     descontoIncondicionado,
   ].some((v) => v !== undefined);
 
@@ -436,7 +819,7 @@ function blocoIssqn(nfse: NFSe): BlocoIssqn | BlocoSuprimido {
           beneficio: {
             tipo: truncar(descricao('tpBM', tipoBeneficio), 40),
             calculo: formatMoeda(calculoBeneficio),
-            deducoesReducoes: formatMoeda(deducoes),
+            totalAjustes: formatMoeda(totalAjustes),
             descontoIncondicionado: formatMoeda(descontoIncondicionado),
           },
         }
@@ -456,7 +839,7 @@ function blocoFederal(nfse: NFSe): DanfseModelo['federal'] {
   // entram nas contribuições sociais retidas e saem zerados do débito próprio.
   // A NT não trata os códigos 3 a 9 da NT 007.
   const pisCofinsRetidos = pisCofins?.tpRetPisCofins === '1';
-  // Nota 6: a linha de PIS/COFINS só existe para competência até 2026.
+  // Nota 7: a linha de PIS/COFINS só existe para competência até 2026.
   const anoCompetencia = Number(formatData(dps.dCompet).slice(-4));
   const imprimeLinhaPisCofins = !(anoCompetencia > 2026);
 
@@ -487,7 +870,7 @@ function concatenar(...partes: (string | undefined)[]): string {
     : partes.map((p) => p ?? TRACO).join(' / ');
 }
 
-function blocoIbsCbs(nfse: NFSe): DanfseModelo['ibsCbs'] {
+function blocoIbsCbs(nfse: NFSe, tipo: TipoModeloDanfse): DanfseModelo['ibsCbs'] {
   const inf = nfse.infNFSe;
   const dps = inf.DPS.infDPS;
   const calculado = inf.IBSCBS;
@@ -496,10 +879,11 @@ function blocoIbsCbs(nfse: NFSe): DanfseModelo['ibsCbs'] {
     nfse.layout === 'nt004'
       ? nfse.infNFSe.DPS.infDPS.IBSCBS?.valores.trib.gIBSCBS
       : nfse.infNFSe.DPS.infDPS.IBSCBS?.valores.trib;
-  const pisCofins = dps.valores.trib?.tribFed?.piscofins;
   const valores = calculado?.valores;
   const totais = calculado?.totCIBS;
   const semGrupo = calculado === undefined && dps.IBSCBS === undefined;
+  // "Somatório de todos estes campos" — só faz sentido numa nota com IBS/CBS.
+  const ajustes = semGrupo ? undefined : ajustesBcIbsCbs(nfse, tipo);
 
   return {
     cstClassTrib: concatenar(classificacao?.CST, classificacao?.cClassTrib),
@@ -509,18 +893,8 @@ function blocoIbsCbs(nfse: NFSe): DanfseModelo['ibsCbs'] {
       calculado?.xLocalidadeIncid,
       ufDoCodigoIbge(calculado?.cLocalidadeIncid),
     ),
-    // "Somatório de todos estes campos" — só faz sentido numa nota com IBS/CBS.
-    exclusoesReducoes: formatMoeda(
-      semGrupo
-        ? undefined
-        : somar(
-            dps.valores.vDescCondIncond?.vDescIncond,
-            ajustesBcIbsCbs(nfse),
-            inf.valores.vISSQN,
-            pisCofins?.vPis,
-            pisCofins?.vCofins,
-          ),
-    ),
+    // "Deverá ser apresentado no DANFSe sem a respectiva indicação do sinal algébrico."
+    ajustesBaseCalculo: formatMoeda(ajustes === undefined ? undefined : Math.abs(ajustes)),
     baseCalculo: formatMoeda(valores?.vBC),
     reducoesAliquota: concatenar(
       percentualOpcional(valores?.uf.pRedAliqUF),
@@ -556,47 +930,106 @@ function inscricoesImobiliarias(nfse: NFSe): (string | undefined)[] {
   return [daObra, ...unidades.map((u) => u.inscImobFisc)];
 }
 
+type ParteComplementar = readonly [rotulo: string, valor: string | undefined];
+
+/** CEP nacional ou código postal do exterior de uma obra ou imóvel (notas 9 e 10). */
+function parteDoEndereco(
+  prefixo: string,
+  end: EnderObraEvento | { CEP: string },
+): ParteComplementar {
+  return 'CEP' in end
+    ? [`${prefixo} - CEP`, formatCep(end.CEP)]
+    : [`${prefixo} - CEP Ext.`, end.endExt.cEndPost];
+}
+
+/** Nota 9: "Inf. Obra - " + a descrição do campo que identifica a obra. */
+function partesDaObra(nfse: NFSe): ParteComplementar[] {
+  const id = nfse.infNFSe.DPS.infDPS.serv.obra?.identificacao;
+  if (!id) return [];
+  if ('cObra' in id) return [['Inf. Obra - Cód. Obra', id.cObra]];
+  if ('cCIB' in id) return [['Inf. Obra - CIB', id.cCIB]];
+  return [parteDoEndereco('Inf. Obra', id.end)];
+}
+
+/** Nota 10: "Inf. Imóvel - " + CIB ou CEP, uma parte por unidade imobiliária. */
+function partesDoImovel(nfse: NFSe): ParteComplementar[] {
+  const identificacoes =
+    nfse.layout === 'nt004'
+      ? [nfse.infNFSe.DPS.infDPS.IBSCBS?.imovel?.identificacao]
+      : (nfse.infNFSe.DPS.infDPS.IBSCBS?.imovel?.gUnidImob ?? []).map((u) => u.identificacao);
+  return identificacoes
+    .filter((id) => id !== undefined)
+    .map((id) =>
+      'cCIB' in id ? ['Inf. Imóvel - CIB', id.cCIB] : parteDoEndereco('Inf. Imóvel', id.end),
+    );
+}
+
+const TETO_COMPLEMENTO = 2000;
+const SEPARADOR_COMPLEMENTO = ' | ';
+const ROTULO_INF_CONT = 'Inf. Cont.: ';
+
 /**
- * Informações complementares na ordem e com os rótulos da NT 008 (item 2.4.5
- * e notas 7 a 9), separadas por pipes. O campo é um texto corrido: quebras de
- * linha dentro dos valores viram espaço.
+ * Informações complementares na ordem e com os rótulos da NT 008 v1.03 (itens
+ * 2.4.5 e 3.4.1, notas 8 a 11), separadas por pipes. O campo é um texto corrido:
+ * quebras de linha dentro dos valores viram espaço. No teto de 2000 caracteres
+ * só o `Inf. Cont.` é abreviado (item 2.1.13); se o resto sozinho passa do
+ * teto, ele sai e o resto é cortado.
+ *
+ * O modelo especial só leva as partes do contribuinte: obra, imóvel, evento e
+ * `xOutInf` não constam do item 3.4.1 (o imóvel tem bloco próprio).
  */
-function textoComplementar(nfse: NFSe): string {
+function partesComplementares(
+  nfse: NFSe,
+  tipo: TipoModeloDanfse,
+): { infCont: string; demais: string } {
   const inf = nfse.infNFSe;
   const dps = inf.DPS.infDPS;
-  const { infoCompl, obra, atvEvento } = dps.serv;
+  const { infoCompl, atvEvento } = dps.serv;
+  const padrao = tipo === 'padrao';
   const lista = (valores: readonly (string | undefined)[] | undefined) =>
     valores
       ?.map((v) => v?.trim())
       .filter(Boolean)
       .join(', ');
 
-  const partes: [string, string | undefined][] = [
-    ['Inf. Cont.', infoCompl?.xInfComp],
+  const partes: ParteComplementar[] = [
     ['NFS-e Subst.', dps.subst?.chSubstda],
     ['Doc. Ref.', infoCompl?.docRef],
-    ['Cod. Obra', obra && 'cObra' in obra.identificacao ? obra.identificacao.cObra : undefined],
-    ['Insc. Imob.', lista(inscricoesImobiliarias(nfse))],
-    [
-      'Cod. Evt.',
-      atvEvento && 'idAtvEvt' in atvEvento.identificacao
-        ? atvEvento.identificacao.idAtvEvt
-        : undefined,
-    ],
+    ...(padrao
+      ? [
+          ...partesDaObra(nfse),
+          ...partesDoImovel(nfse),
+          ['Insc. Imob.', lista(inscricoesImobiliarias(nfse))] as const,
+          [
+            'Cod. Evt.',
+            atvEvento && 'idAtvEvt' in atvEvento.identificacao
+              ? atvEvento.identificacao.idAtvEvt
+              : undefined,
+          ] as const,
+        ]
+      : []),
     ['Doc. Tec.', infoCompl?.idDocTec],
     ['Núm. Ped.', infoCompl?.xPed],
     ['Item Ped.', lista(infoCompl?.gItemPed?.xItemPed)],
-    ['Inf. A. T. Mun.', inf.xOutInf],
+    ...(padrao ? [['Inf. A. T. Mun.', inf.xOutInf] as const] : []),
   ];
-  const unido = partes
+  const demais = partes
     .map(([rotulo, valor]) => [rotulo, valor === undefined ? '' : semQuebras(valor)] as const)
     .filter(([, valor]) => valor !== '')
     .map(([rotulo, valor]) => `${rotulo}: ${valor}`)
-    .join(' | ');
-  return truncar(unido, 2000);
+    .join(SEPARADOR_COMPLEMENTO);
+
+  const contribuinte = infoCompl?.xInfComp === undefined ? '' : semQuebras(infoCompl.xInfComp);
+  const reservado = demais === '' ? 0 : demais.length + SEPARADOR_COMPLEMENTO.length;
+  const disponivel = TETO_COMPLEMENTO - reservado - ROTULO_INF_CONT.length;
+  // Menos de 4 caracteres não comporta nem uma letra seguida de reticências.
+  if (contribuinte === '' || disponivel < 4) {
+    return { infCont: '', demais: truncar(demais, TETO_COMPLEMENTO) };
+  }
+  return { infCont: `${ROTULO_INF_CONT}${truncar(contribuinte, disponivel)}`, demais };
 }
 
-/** Linha fixa da nota 10 (Lei nº 12.741/2012). */
+/** Linha fixa da nota 12 (Lei nº 12.741/2012). */
 function totaisAproximados(nfse: NFSe): string {
   const prefixo = 'Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: ';
   const tres = (federais: string, estaduais: string, municipais: string) =>
@@ -615,10 +1048,10 @@ function totaisAproximados(nfse: NFSe): string {
       formatPercentual(p.pTotTribMun),
     );
   }
-  // A NT só prevê os três valores ou os três percentuais. O Simples Nacional
-  // informa uma alíquota única; quem opta por não informar fica com traços.
+  // Nota 12: `ou "Alíquota no Simples Nacional: %"`. Quem opta por não
+  // informar fica com traços.
   if (totTrib && 'pTotTribSN' in totTrib) {
-    return `${prefixo}Simples Nacional: ${formatPercentual(totTrib.pTotTribSN)}`;
+    return `${prefixo}Alíquota no Simples Nacional: ${formatPercentual(totTrib.pTotTribSN)}`;
   }
   return tres(TRACO, TRACO, TRACO);
 }

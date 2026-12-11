@@ -7,7 +7,9 @@ import {
   CST,
   FinalidadeNFSe,
   IndicadorDestinatario,
+  OpcaoSimplesNacional,
   SituacaoNfse,
+  TipoCobrancaCondominioNt009,
   TipoEmitenteDps,
   TipoExigSuspensa,
   TipoImunidadeISSQN,
@@ -44,7 +46,15 @@ describe('amostra real nt004 — cabeçalho, identificação e pessoas', () => {
   const m = montarModeloDanfse(SAMPLE);
 
   it('cabeçalho e identificação', () => {
+    expect(m.tipo).toBe('padrao');
+    expect(m.rotulos).toEqual({
+      prestador: 'PRESTADOR / FORNECEDOR',
+      tomador: 'TOMADOR / ADQUIRENTE',
+      valorServico: 'Valor da Operação / Serviço',
+      totalRetencoes: 'Total das Retenções (ISSQN / Federais)',
+    });
     expect(m.cabecalho).toEqual({
+      titulo: 'DANFSe v2.1',
       municipio: 'Município: São Luís / MA',
       ambienteGerador: 'Ambiente Gerador: 2 - Sistema Nacional da NFS-e',
       tipoAmbiente: 'Tipo de Ambiente: 1 - Produção',
@@ -77,6 +87,8 @@ describe('amostra real nt004 — cabeçalho, identificação e pessoas', () => {
       email: '-',
       simplesNacional: 'Optante - Microempresa ou Empresa de ...',
       regimeApuracaoSN: 'Regime de apuração dos tributos federais e municipal pelo SN',
+      // Campo do release 4 da NT 009: ainda não existe no XSD.
+      regimeApuracaoIbsCbsSN: '-',
     });
   });
 
@@ -133,6 +145,7 @@ describe('fixture máxima nt009 — cabeçalho, identificação e pessoas', () =
       email: 'prestador@example.com',
       simplesNacional: 'Não Optante',
       regimeApuracaoSN: '-',
+      regimeApuracaoIbsCbsSN: '-',
     });
   });
 
@@ -454,12 +467,14 @@ describe('amostra real nt004 — serviço, tributos e totais', () => {
       totalRetencoes: '-',
       valorLiquido: 'R$ 51,60',
       totalIbsCbs: '-',
-      valorLiquidoMaisIbsCbs: '-',
+      // Sem o grupo IBSCBS na DPS, o campo repete o vLiq (NT 008 v1.03, item 2.4.5).
+      valorLiquidoMaisIbsCbs: 'R$ 51,60',
     });
     expect(m.informacoesComplementares).toEqual({
-      texto: '',
+      infCont: '',
+      demais: '',
       totaisAproximados:
-        'Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Simples Nacional: 0,00 %',
+        'Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Alíquota no Simples Nacional: 0,00 %',
     });
   });
 });
@@ -469,10 +484,14 @@ describe('fixture máxima nt009 — serviço, tributos e totais', () => {
 
   it('serviço usa a descrição municipal', () => {
     expect(m.servico).toEqual({
+      titulo: 'SERVIÇO PRESTADO',
+      rotuloCodigos: 'Código de Tributação Nacional / Municipal',
       codigos: '25.01.01 / 001',
       nbs: '1.2345.67.89',
+      rotuloLocal: 'Local da Prestação / Sigla UF / País',
       localPrestacao: 'São Luís / MA / BR',
       descricaoTributacao: 'Locação',
+      rotuloDescricao: 'Descrição do Serviço',
       descricaoServico: 'Locação de imóvel',
     });
   });
@@ -488,7 +507,7 @@ describe('fixture máxima nt009 — serviço, tributos e totais', () => {
       beneficio: {
         tipo: 'Redução da BC em %',
         calculo: 'R$ 12,50',
-        deducoesReducoes: 'R$ 230,00',
+        totalAjustes: 'R$ 40,00',
         descontoIncondicionado: 'R$ 10,00',
       },
       baseCalculo: 'R$ 947,50',
@@ -502,7 +521,8 @@ describe('fixture máxima nt009 — serviço, tributos e totais', () => {
     expect(m.ibsCbs).toEqual({
       cstClassTrib: '000 / 000001',
       indicadorOperacao: '100301 / 2111300 / São Luís / MA',
-      exclusoesReducoes: 'R$ 228,95',
+      // 10 (vDescIncond) + 10 (vCalcAjusteBCIBSCBS) + 18,95 (vISSQN) - 12,50 (vAjusteBCIBSCBSComExt)
+      ajustesBaseCalculo: 'R$ 26,45',
       baseCalculo: 'R$ 800,00',
       reducoesAliquota: '0,05 % / 0,06 % / 0,07 %',
       aliquotaIbs: '0,10 % / 0,20 %',
@@ -528,8 +548,9 @@ describe('fixture máxima nt009 — serviço, tributos e totais', () => {
       valorLiquidoMaisIbsCbs: 'R$ 1.003,50',
     });
     expect(m.informacoesComplementares).toEqual({
-      texto:
-        'NFS-e Subst.: 21113002200574753000100000000000146726037032711026 | Insc. Imob.: IMOB-1 | Cod. Evt.: EVT-2026-001',
+      infCont: '',
+      demais:
+        'NFS-e Subst.: 21113002200574753000100000000000146726037032711026 | Inf. Imóvel - CIB: ABC12345 | Insc. Imob.: IMOB-1 | Cod. Evt.: EVT-2026-001',
       totaisAproximados:
         'Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Federais: - ; Estaduais: - ; Municipais: -',
     });
@@ -608,8 +629,8 @@ describe('casos dirigidos — tributos', () => {
     if (MAX.layout !== 'nt009') throw new Error('a fixture máxima é nt009');
     const { vCalcAjusteBCISSQN: _calc, ...valores } = MAX.infNFSe.valores;
     const m = montarModeloDanfse(comInf(MAX, { valores }));
-    // vAjusteBCISSQN da DPS (30) + ajustes do IBS/CBS (10 + 190).
-    expect((m.issqn as BlocoIssqn).beneficio?.deducoesReducoes).toBe('R$ 230,00');
+    // vAjusteBCISSQN da DPS (30) + vCalcAjusteBCIBSCBS (10); o ajuste de locação de imóveis não entra.
+    expect((m.issqn as BlocoIssqn).beneficio?.totalAjustes).toBe('R$ 40,00');
   });
 
   it('suspensão da exigibilidade e benefício informado só na DPS', () => {
@@ -630,7 +651,7 @@ describe('casos dirigidos — tributos', () => {
       beneficio: {
         tipo: '-',
         calculo: 'R$ 7,50',
-        deducoesReducoes: '-',
+        totalAjustes: '-',
         descontoIncondicionado: '-',
       },
     });
@@ -723,12 +744,74 @@ describe('casos dirigidos — tributos', () => {
     const m = montarModeloDanfse(
       comInf(comDps(SAMPLE, { serv }), { xOutInf: 'Uso da prefeitura' }),
     );
-    expect(m.informacoesComplementares.texto).toBe(
-      'Inf. Cont.: linha 1 linha 2 | Doc. Ref.: REF-9 | Cod. Obra: OBRA-1 | Insc. Imob.: IMOB-9 | Doc. Tec.: ART 123 | Núm. Ped.: PED-7 | Item Ped.: 1, 2 | Inf. A. T. Mun.: Uso da prefeitura',
+    expect(m.informacoesComplementares.infCont).toBe('Inf. Cont.: linha 1 linha 2');
+    expect(m.informacoesComplementares.demais).toBe(
+      'Doc. Ref.: REF-9 | Inf. Obra - Cód. Obra: OBRA-1 | Insc. Imob.: IMOB-9 | Doc. Tec.: ART 123 | Núm. Ped.: PED-7 | Item Ped.: 1, 2 | Inf. A. T. Mun.: Uso da prefeitura',
     );
-    const longo = montarModeloDanfse(comInf(SAMPLE, { xOutInf: 'x'.repeat(2500) }));
-    expect(longo.informacoesComplementares.texto).toHaveLength(2000);
-    expect(longo.informacoesComplementares.texto.endsWith('...')).toBe(true);
+  });
+
+  it('informações complementares: a obra sai pelo identificador que a nota traz (nota 9)', () => {
+    const demais = (identificacao: Record<string, unknown>) => {
+      const serv = { ...SAMPLE.infNFSe.DPS.infDPS.serv, obra: { identificacao } };
+      return montarModeloDanfse(comDps(SAMPLE, { serv })).informacoesComplementares.demais;
+    };
+    const logradouro = { xLgr: 'Rua A', nro: '1', xBairro: 'Centro' };
+    expect(demais({ cCIB: 'CIB00001' })).toBe('Inf. Obra - CIB: CIB00001');
+    expect(demais({ end: { CEP: '65000000', ...logradouro } })).toBe('Inf. Obra - CEP: 65.000-000');
+    expect(
+      demais({
+        end: {
+          endExt: { cEndPost: 'NY10001', xCidade: 'New York', xEstProvReg: 'NY' },
+          ...logradouro,
+        },
+      }),
+    ).toBe('Inf. Obra - CEP Ext.: NY10001');
+  });
+
+  it('informações complementares: um "Inf. Imóvel" por unidade, antes das inscrições (nota 10)', () => {
+    if (MAX.layout !== 'nt009') throw new Error('a fixture máxima é nt009');
+    const dps = MAX.infNFSe.DPS.infDPS;
+    const IBSCBS = {
+      ...dps.IBSCBS,
+      imovel: {
+        cMun: '2111300',
+        gUnidImob: [
+          { inscImobFisc: 'I-1', identificacao: { cCIB: 'CIB00001' } },
+          { identificacao: { end: { CEP: '65000000', xLgr: 'Rua A', nro: '1' } } },
+        ],
+      },
+    };
+    const { subst: _subst, ...semSubst } = dps;
+    const serv = { ...dps.serv, atvEvento: undefined };
+    const m = montarModeloDanfse(comDps(MAX, { ...semSubst, IBSCBS, serv, subst: undefined }));
+    expect(m.informacoesComplementares.demais).toBe(
+      'Inf. Imóvel - CIB: CIB00001 | Inf. Imóvel - CEP: 65.000-000 | Insc. Imob.: I-1',
+    );
+  });
+
+  it('informações complementares: só o Inf. Cont. é encurtado para caber em 2000 (item 2.1.13)', () => {
+    const serv = {
+      ...SAMPLE.infNFSe.DPS.infDPS.serv,
+      infoCompl: { xInfComp: 'c'.repeat(2500), docRef: 'REF-9' },
+    };
+    const info = montarModeloDanfse(comDps(SAMPLE, { serv })).informacoesComplementares;
+    expect(info.demais).toBe('Doc. Ref.: REF-9');
+    expect(info.infCont.startsWith('Inf. Cont.: ccc')).toBe(true);
+    expect(info.infCont.endsWith('c...')).toBe(true);
+    expect(info.infCont.length + ' | '.length + info.demais.length).toBe(2000);
+  });
+
+  it('informações complementares: se o resto sozinho passa de 2000, o Inf. Cont. sai e o resto é cortado', () => {
+    const serv = {
+      ...SAMPLE.infNFSe.DPS.infDPS.serv,
+      infoCompl: { xInfComp: 'contribuinte' },
+    };
+    const info = montarModeloDanfse(
+      comInf(comDps(SAMPLE, { serv }), { xOutInf: 'x'.repeat(2500) }),
+    ).informacoesComplementares;
+    expect(info.infCont).toBe('');
+    expect(info.demais).toHaveLength(2000);
+    expect(info.demais.endsWith('...')).toBe(true);
   });
 
   it('serviço prestado no exterior e descrição acima de 1300 caracteres', () => {
@@ -772,7 +855,7 @@ describe('casos dirigidos — tributos', () => {
     );
     expect(m.ibsCbs.cstClassTrib).toBe('000 / 000001');
     expect(m.ibsCbs.indicadorOperacao).toBe('100301 / 2111300 / São Luís / MA');
-    expect(m.ibsCbs.exclusoesReducoes).toBe('R$ 1,00');
+    expect(m.ibsCbs.ajustesBaseCalculo).toBe('R$ 1,00');
     expect(m.ibsCbs.reducoesAliquota).toBe('-');
     expect(m.ibsCbs.aliquotaIbs).toBe('0,10 % / 0,10 %');
     expect(m.identificacao.finalidade).toBe('NFS-e regular');
@@ -781,8 +864,246 @@ describe('casos dirigidos — tributos', () => {
     });
     expect(m.total.totalIbsCbs).toBe('R$ 0,40');
     expect(m.total.valorLiquidoMaisIbsCbs).toBe('R$ 52,00');
-    expect(m.informacoesComplementares.texto).toBe('Insc. Imob.: IMOB-4');
+    expect(m.informacoesComplementares.demais).toBe(
+      'Inf. Imóvel - CIB: ABC12345 | Insc. Imob.: IMOB-4',
+    );
     // nt004: deduções/reduções = vCalcDR (ausente) + vCalcReeRepRes.
-    expect((m.issqn as BlocoIssqn).beneficio?.deducoesReducoes).toBe('R$ 1,00');
+    expect((m.issqn as BlocoIssqn).beneficio?.totalAjustes).toBe('R$ 1,00');
+  });
+});
+
+describe('DANFSe v2.1 — campos do Simples Nacional e ajustes (NT 008 v1.03)', () => {
+  it('fixture máxima (não optante): modelo padrão v2.1, sem o bloco do Simples Nacional', () => {
+    const m = montarModeloDanfse(MAX);
+    expect(m.tipo).toBe('padrao');
+    expect(m.cabecalho.titulo).toBe('DANFSe v2.1');
+    expect(m.simplesNacional).toBeUndefined();
+    expect(m.servico.atividadeSN).toBeUndefined();
+  });
+
+  it('optante: bloco do Simples Nacional só com a receita bruta em traço, até o release 4', () => {
+    expect(montarModeloDanfse(SAMPLE).simplesNacional).toEqual({ receitaBruta: '-' });
+    const prest = {
+      ...MAX.infNFSe.DPS.infDPS.prest,
+      regTrib: { ...MAX.infNFSe.DPS.infDPS.prest.regTrib, opSimpNac: OpcaoSimplesNacional.Mei },
+    };
+    expect(montarModeloDanfse(comDps(MAX, { prest })).simplesNacional).toEqual({
+      receitaBruta: '-',
+    });
+  });
+
+  it('ajustes da base de cálculo do IBS/CBS saem sem sinal quando a soma é negativa', () => {
+    if (MAX.layout !== 'nt009') throw new Error('a fixture máxima é nt009');
+    const valores = {
+      ...MAX.infNFSe.DPS.infDPS.valores,
+      vAjusteBC: { ...MAX.infNFSe.DPS.infDPS.valores.vAjusteBC, vAjusteBCIBSCBSComExt: -5000 },
+    };
+    // 10 + 10 + 18,95 - 5000 = -4961,05
+    expect(montarModeloDanfse(comDps(MAX, { valores })).ibsCbs.ajustesBaseCalculo).toBe(
+      'R$ 4.961,05',
+    );
+  });
+
+  it('nt009 sem o grupo IBSCBS: ajustes em traço e total repetindo o vLiq', () => {
+    const { IBSCBS: _dps, ...infDPS } = MAX.infNFSe.DPS.infDPS;
+    const { IBSCBS: _nfse, ...infNFSe } = MAX.infNFSe;
+    const m = montarModeloDanfse({
+      ...MAX,
+      infNFSe: { ...infNFSe, DPS: { ...MAX.infNFSe.DPS, infDPS } },
+    } as NFSe);
+    expect(m.ibsCbs.ajustesBaseCalculo).toBe('-');
+    expect(m.total.valorLiquidoMaisIbsCbs).toBe('R$ 973,80');
+  });
+});
+
+describe('DANFSe Especial v1.0 — novos fatos geradores 99.02 a 99.05 (NT 008 v1.03, seção 3)', () => {
+  /** Copia a NFS-e trocando o código de tributação nacional. */
+  function comCodigo(base: NFSe, cTribNac: string): NFSe {
+    const serv = base.infNFSe.DPS.infDPS.serv;
+    return comDps(base, { serv: { ...serv, cServ: { ...serv.cServ, cTribNac } } });
+  }
+  /** Fixture máxima como nota 99.xx, trocando campos do grupo IBSCBS da DPS. */
+  function especial(cTribNac: string, ibsCbs: Record<string, unknown> = {}): NFSe {
+    const base = comCodigo(MAX, cTribNac);
+    return comDps(base, { IBSCBS: { ...base.infNFSe.DPS.infDPS.IBSCBS, ...ibsCbs } });
+  }
+  const UNIDADE_MAX = { inscImobFisc: 'IMOB-1', identificacao: { cCIB: 'ABC12345' } };
+
+  it('o modelo é escolhido pelo código de tributação nacional', () => {
+    for (const codigo of ['990201', '990301', '990401', '990501']) {
+      expect(montarModeloDanfse(comCodigo(MAX, codigo)).tipo).toBe('especial');
+    }
+    for (const codigo of ['990101', '250101', '990601']) {
+      expect(montarModeloDanfse(comCodigo(MAX, codigo)).tipo).toBe('padrao');
+    }
+  });
+
+  it('modelo padrão não leva os blocos do especial', () => {
+    const m = montarModeloDanfse(MAX);
+    expect(m.imoveis).toBeUndefined();
+    expect(m.bensMoveis).toBeUndefined();
+    expect(m.condominios).toBeUndefined();
+  });
+
+  it('cabeçalho, rótulos e pessoas do modelo especial', () => {
+    const m = montarModeloDanfse(especial('990301'));
+    expect(m.cabecalho).toEqual({
+      titulo: 'DANFSe Especial v1.0',
+      naoSujeitaIssqn: 'Operação Não Sujeita ao ISSQN',
+      tipoAmbiente: 'Tipo de Ambiente: 2 - Homologação',
+      semValidadeJuridica: true,
+    });
+    expect(m.rotulos).toEqual({
+      prestador: 'FORNECEDOR',
+      tomador: 'ADQUIRENTE',
+      valorServico: 'Valor da Oper. / Fornecimento',
+      totalRetencoes: 'Total das Retenções Federais',
+    });
+    expect(m.issqn).toBeUndefined();
+    for (const bloco of [m.prestador, m.tomador, m.intermediario]) {
+      expect('suprimido' in bloco).toBe(false);
+      expect('inscricaoMunicipal' in bloco).toBe(false);
+    }
+  });
+
+  it('operação / fornecimento: só o código nacional, com as descrições nacional e da NBS', () => {
+    expect(montarModeloDanfse(especial('990301')).servico).toEqual({
+      titulo: 'OPERAÇÃO / FORNECIMENTO',
+      rotuloCodigos: 'Código de Tributação Nacional',
+      codigos: '99.03.01',
+      nbs: '1.2345.67.89',
+      rotuloLocal: 'Local da Operação / Sigla UF / País',
+      localPrestacao: 'São Luís / MA / BR',
+      descricaoTributacao: 'Locação de imóvel (fixture sintética máxima)',
+      descricaoNbs: 'Locação de bens imóveis',
+      rotuloDescricao: 'Descrição da Operação',
+      descricaoServico: 'Locação de imóvel',
+    });
+  });
+
+  it('imóveis objeto da operação: município, locação e unidades', () => {
+    expect(montarModeloDanfse(especial('990301')).imoveis).toEqual({
+      municipio: '2111300 / - / MA',
+      vencimentoOriginal: '10/12/2026',
+      locacao: {
+        copropriedade: '50,00 %',
+        valorOperacao: 'R$ 1.000,00',
+        descontoIncondicionado: 'R$ 10,00',
+        descontoCondicionado: 'R$ 5,00',
+      },
+      unidades: { registros: [['ABC12345', 'IMOB-1']], haMais: false },
+    });
+    const comNome = montarModeloDanfse(especial('990301'), {
+      nomeMunicipio: (c) => (c === '2111300' ? 'São Luís' : undefined),
+    });
+    expect(comNome.imoveis?.municipio).toBe('2111300 / São Luís / MA');
+  });
+
+  it('imóveis: unidade por endereço, sem inscrição, sem locação e acima de 5 registros (nota 5)', () => {
+    const porEndereco = {
+      identificacao: {
+        end: { CEP: '65000000', xLgr: 'Rua X', nro: '10', xCpl: 'Sala 2', xBairro: 'Centro' },
+      },
+    };
+    const m = montarModeloDanfse(
+      especial('990501', {
+        imovel: { cMun: '2111300', gUnidImob: [porEndereco, ...Array(6).fill(UNIDADE_MAX)] },
+      }),
+    );
+    expect(m.imoveis?.locacao).toBeUndefined();
+    expect(m.imoveis?.vencimentoOriginal).toBe('-');
+    expect(m.imoveis?.unidades?.registros).toHaveLength(5);
+    expect(m.imoveis?.unidades?.registros[0]).toEqual([
+      'Rua X, 10, Sala 2, Centro, CEP 65.000-000',
+      '-',
+    ]);
+    expect(m.imoveis?.unidades?.haMais).toBe(true);
+
+    const semUnidades = montarModeloDanfse(especial('990501', { imovel: { cMun: '2111300' } }));
+    expect(semUnidades.imoveis?.unidades).toBeUndefined();
+    const { imovel: _imovel, ...semImovel } = especial('990401').infNFSe.DPS.infDPS.IBSCBS ?? {};
+    expect(
+      montarModeloDanfse(comDps(comCodigo(MAX, '990401'), { IBSCBS: semImovel })).imoveis,
+    ).toBeUndefined();
+  });
+
+  it('bens móveis: NCM mascarado, descrição e quantidade; acima de 10 registros (nota 6)', () => {
+    expect(montarModeloDanfse(especial('990401')).bensMoveis).toEqual({
+      itens: { registros: [['9403.60.00', 'Móveis de madeira', '3']], haMais: false },
+    });
+    const item = { cNCMBemMovel: '94036000', xNCMBemMovel: 'x'.repeat(90), qtdNCMBemMovel: '1' };
+    const muitos = montarModeloDanfse(especial('990401', { bensMoveis: Array(12).fill(item) }));
+    expect(muitos.bensMoveis?.itens.registros).toHaveLength(10);
+    expect(muitos.bensMoveis?.itens.haMais).toBe(true);
+    expect(muitos.bensMoveis?.itens.registros[0]?.[1]).toBe(`${'x'.repeat(77)}...`);
+  });
+
+  it('operações de condomínios: cobranças e descontos com a descrição do tipo', () => {
+    expect(montarModeloDanfse(especial('990501')).condominios).toEqual({
+      vencimentoOriginal: '15/12/2026',
+      cobrancas: {
+        registros: [
+          ['Condomínio Ordinário', '-', 'R$ 700,00'],
+          ['Outra Cobrança', 'Taxa de mudança', 'R$ 300,00'],
+        ],
+        haMais: false,
+      },
+      descontos: {
+        registros: [['Desconto Incondicionado', 'Pontualidade', 'R$ 10,00']],
+        haMais: false,
+      },
+    });
+    const cobranca = { tpCobranca: TipoCobrancaCondominioNt009.FundoReserva, vCobranca: 1 };
+    const m = montarModeloDanfse(
+      especial('990501', {
+        condominios: {
+          dVencOrig: new Date('2026-12-15T03:00:00Z'),
+          gCobranca: Array(20).fill(cobranca),
+        },
+      }),
+    );
+    expect(m.condominios?.cobrancas.registros).toHaveLength(5);
+    expect(m.condominios?.cobrancas.haMais).toBe(true);
+    expect(m.condominios?.descontos).toBeUndefined();
+  });
+
+  it('ajustes da BC do IBS/CBS: sem o vISSQN e com o ajuste da locação de imóveis', () => {
+    // 10 (vDescIncond) + 10 (vCalcAjusteBCIBSCBS) + 190 (vCalcAjusteBCLocImoveis) - 12,50 (ComExt)
+    expect(montarModeloDanfse(especial('990301')).ibsCbs.ajustesBaseCalculo).toBe('R$ 197,50');
+  });
+
+  it('informações complementares: só as partes do contribuinte (item 3.4.1)', () => {
+    const base = especial('990301');
+    const serv = {
+      ...base.infNFSe.DPS.infDPS.serv,
+      infoCompl: { xInfComp: 'obs', docRef: 'REF-9', idDocTec: 'ART 1', xPed: 'P-1' },
+      obra: { inscImobFisc: 'IMOB-9', identificacao: { cObra: 'OBRA-1' } },
+    };
+    const info = montarModeloDanfse(
+      comInf(comDps(base, { serv }), { xOutInf: 'Uso da prefeitura' }),
+    ).informacoesComplementares;
+    expect(info.infCont).toBe('Inf. Cont.: obs');
+    expect(info.demais).toBe(
+      'NFS-e Subst.: 21113002200574753000100000000000146726037032711026 | Doc. Ref.: REF-9 | Doc. Tec.: ART 1 | Núm. Ped.: P-1',
+    );
+  });
+
+  it('nota nt004 com código 99.03: especial reduzido ao que o XSD dela tem', () => {
+    const IBSCBS = {
+      finNFSe: FinalidadeNFSe.Regular,
+      cIndOp: '100301',
+      indDest: IndicadorDestinatario.TomadorEhDestinatario,
+      imovel: { inscImobFisc: 'I-1', identificacao: { cCIB: 'C1' } },
+      valores: { trib: { gIBSCBS: { CST: '000', cClassTrib: '000001' } } },
+    };
+    const m = montarModeloDanfse(comDps(comCodigo(SAMPLE, '990301'), { IBSCBS }));
+    expect(m.tipo).toBe('especial');
+    expect(m.imoveis).toEqual({
+      municipio: '-',
+      vencimentoOriginal: '-',
+      unidades: { registros: [['C1', 'I-1']], haMais: false },
+    });
+    expect(m.bensMoveis).toBeUndefined();
+    expect(m.condominios).toBeUndefined();
   });
 });

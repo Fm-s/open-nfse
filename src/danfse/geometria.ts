@@ -1,7 +1,7 @@
-// Medidas do DANFSe v2.0 — NT 008 v1.02, itens 2.2 (formulário), 2.4 (fontes)
+// Medidas do DANFSe — NT 008 v1.03, itens 2.2 (formulário), 2.4 (fontes)
 // e 2.4.5 (tamanho e posição dos campos). Tudo em centímetros, como na NT;
 // `cm()` converte para pontos do PDF. A disposição dos campos segue o desenho
-// do Anexo I, que é o modelo obrigatório (item 2.2.4).
+// dos Anexos I e II, que são os modelos obrigatórios (itens 2.2.4 e 3.2).
 
 /** Centímetros → pontos (1 pol = 2,54 cm = 72 pt). */
 export function cm(valor: number): number {

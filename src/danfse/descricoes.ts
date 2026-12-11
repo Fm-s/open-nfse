@@ -1,7 +1,8 @@
-// Descrições dos códigos impressos no DANFSe (NT 008 v1.02: "utilizar a
+// Descrições dos códigos impressos no DANFSe (NT 008 v1.03: "utilizar a
 // descrição destas opções"). Os textos são os das anotações dos XSDs oficiais
-// (`tiposSimples`, iguais nos bundles `schemas/1.01/` e `schemas/1.02-nt009/`),
-// salvo onde a NT 008 dita a redação.
+// (`tiposSimples`, iguais nos bundles `schemas/1.01/` e `schemas/1.02-nt009/`;
+// `tpCobranca` e `tpDesconto` só existem no segundo), salvo onde a NT 008 dita
+// a redação.
 
 import { TRACO } from './formato.js';
 
@@ -20,7 +21,9 @@ export type ConjuntoDescricao =
   | 'tpBM'
   | 'tpRetISSQN'
   | 'tpRetPisCofins'
-  | 'cNaoNIF';
+  | 'cNaoNIF'
+  | 'tpCobranca'
+  | 'tpDesconto';
 
 const DESCRICOES: Readonly<Record<ConjuntoDescricao, Readonly<Record<string, string>>>> = {
   // TSEmitenteDPS
@@ -111,6 +114,17 @@ const DESCRICOES: Readonly<Record<ConjuntoDescricao, Readonly<Record<string, str
     '1': 'Dispensado do NIF',
     '2': 'Não exigência do NIF',
   },
+  // TSRTCTpCobranca (só no bundle `schemas/1.02-nt009/`)
+  tpCobranca: {
+    '01': 'Condomínio Ordinário',
+    '02': 'Condomínio Privativo',
+    '03': 'Fundo De Promoção E Propaganda (FPP)',
+    '04': 'Impostos e Taxas',
+    '05': 'Fundo de Reserva',
+    '99': 'Outra Cobrança',
+  },
+  // TSRTCTpDesconto (só no bundle `schemas/1.02-nt009/`)
+  tpDesconto: { '1': 'Desconto Incondicionado', '2': 'Desconto Condicionado' },
 };
 
 /** Descrição oficial do código; traço quando ausente; o próprio código quando desconhecido. */

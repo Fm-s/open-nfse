@@ -1,4 +1,4 @@
-// Formatadores do DANFSe (NT 008 v1.02, item 2.4.5). Funções puras: recebem o
+// Formatadores do DANFSe (NT 008 v1.03, itens 2.4.5 e 3.4.1). Funções puras: recebem o
 // valor do DTO e devolvem o texto impresso. Campo sem informação vira traço
 // (nota 12 da NT).
 
@@ -120,6 +120,14 @@ export function formatNbs(codigo: string | undefined): string {
   if (codigo === undefined) return TRACO;
   return /^[0-9]{9}$/.test(codigo)
     ? `${codigo.slice(0, 1)}.${codigo.slice(1, 5)}.${codigo.slice(5, 7)}.${codigo.slice(7)}`
+    : codigo;
+}
+
+/** NCM na máscara da NT 008 (`nnnn.nn.nn`, item 3.4.1); outros tamanhos voltam como vieram. */
+export function formatNcm(codigo: string | undefined): string {
+  if (codigo === undefined) return TRACO;
+  return /^[0-9]{8}$/.test(codigo)
+    ? `${codigo.slice(0, 4)}.${codigo.slice(4, 6)}.${codigo.slice(6)}`
     : codigo;
 }
 

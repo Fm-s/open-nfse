@@ -18,6 +18,8 @@ const COBERTURA: [ConjuntoDescricao, Record<string, string>][] = [
   ['tpRetISSQN', E.TipoRetISSQN],
   ['tpRetPisCofins', E.TipoRetPisCofins],
   ['cNaoNIF', E.CodigoNaoNif],
+  ['tpCobranca', E.TipoCobrancaCondominioNt009],
+  ['tpDesconto', E.TipoDescontoCondominioNt009],
 ];
 
 describe('descricao', () => {
@@ -53,5 +55,13 @@ describe('descricao', () => {
     for (const codigo of ['constructor', 'toString', 'valueOf', '__proto__', 'hasOwnProperty']) {
       expect(descricao('tpEmit', codigo)).toBe(codigo);
     }
+  });
+});
+
+describe('descrições do DANFSe Especial (TSRTCTpCobranca e TSRTCTpDesconto)', () => {
+  it('usa a redação do XSD', () => {
+    expect(descricao('tpCobranca', '03')).toBe('Fundo De Promoção E Propaganda (FPP)');
+    expect(descricao('tpCobranca', '99')).toBe('Outra Cobrança');
+    expect(descricao('tpDesconto', '2')).toBe('Desconto Condicionado');
   });
 });

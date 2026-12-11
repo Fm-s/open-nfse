@@ -24,10 +24,19 @@ export class InvalidDanfseFontError extends ValidationError {
 /**
  * Gera o DANFSe (Documento Auxiliar da NFS-e) em PDF a partir de uma `NFSe`
  * tipada — geralmente a resposta de `cliente.emitir()` ou `fetchByChave()` —,
- * no modelo nacional único **"DANFSe v2.0" da NT 008 v1.02** (Anexo I): uma
- * página A4, com cabeçalho, identificação e QR Code, prestador, tomador,
- * destinatário, intermediário, serviço, tributação municipal, federal e
- * IBS/CBS, valor total e informações complementares.
+ * num dos dois modelos da **NT 008 v1.03**, sempre em uma página A4:
+ *
+ * - **"DANFSe v2.1"** (Anexo I), o modelo padrão: cabeçalho, identificação e
+ *   QR Code, prestador, tomador, destinatário, intermediário, serviço,
+ *   tributação municipal, federal e IBS/CBS, Simples Nacional, valor total e
+ *   informações complementares;
+ * - **"DANFSe Especial v1.0"** (Anexo II), para as notas dos novos fatos
+ *   geradores (`cTribNac` 99.02 a 99.05): sem o bloco do ISSQN, com os blocos
+ *   de imóveis, bens móveis e operações de condomínios.
+ *
+ * O modelo é escolhido pela própria nota; não há opção. Os campos do Simples
+ * Nacional que a NT 008 v1.03 imprime e que ainda não existem no XSD (release
+ * 4 da NT 009) saem como traço ou têm a linha suprimida.
  *
  * Aceita notas dos dois layouts (`nt004` e `nt009`). Offline: não toca a rede
  * nem o certificado. A marcação de homologação vem do `tpAmb` da própria

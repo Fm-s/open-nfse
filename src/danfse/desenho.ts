@@ -1,6 +1,15 @@
-// Desenho do DANFSe v2.0 com pdfkit, a partir do modelo de impressão já
+// Desenho dos dois modelos da NT 008 v1.03 — "DANFSe v2.1" (Anexo I) e "DANFSe
+// Especial v1.0" (Anexo II) — com pdfkit, a partir do modelo de impressão já
 // montado. Aqui não há regra fiscal: só posição, fonte e ajuste do texto ao
-// espaço. As posições horizontais são fixas (as quatro colunas da NT 008); a
+// espaço; títulos e rótulos que mudam entre os modelos vêm do próprio modelo.
+//
+// Uma página, sempre (item 2.2). Quando o conteúdo não cabe, o que cede, nesta
+// ordem: o "Inf. Cont." das informações complementares (o único campo delas
+// que a NT deixa abreviar, item 2.1.13); a descrição do serviço, até uma
+// linha; as linhas de Endereço/E-mail das pessoas (nota 1: "poderá ser
+// suprimida, ainda que existam dados"); as listas do modelo especial, abaixo
+// do limite da NT e sempre terminadas em "(...)"; por fim, o resto das
+// informações complementares. `planejar` decide antes de desenhar. As posições horizontais são fixas (as quatro colunas da NT 008); a
 // vertical é um cursor, para que os blocos suprimidos (item 2.3) encolham e a
 // "Descrição do Serviço" e as "Informações Complementares" dividam a altura
 // que sobra. Nenhum texto é desenhado com quebra automática do pdfkit, então
@@ -27,7 +36,7 @@ import {
   PASSO_LINHA_ALTA,
   RECUO,
 } from './geometria.js';
-import type { BlocoPessoa, BlocoSuprimido, DanfseModelo } from './modelo.js';
+import type { BlocoPessoa, BlocoSuprimido, DanfseModelo, ListaDanfse } from './modelo.js';
 
 type Doc = InstanceType<typeof PDFDocument>;
 
@@ -44,10 +53,22 @@ export interface RecursosDesenho {
   readonly preparar: (texto: string, face: FaceDanfse) => string;
 }
 
+/** Blocos de pessoa, na ordem em que perdem a linha de Endereço/E-mail. */
+export type PessoaDoDanfse = 'intermediario' | 'destinatario' | 'tomador' | 'prestador';
+/** Listas do modelo especial, na ordem em que são cortadas abaixo do limite da NT. */
+export type ListaDoEspecial = 'descontos' | 'cobrancas' | 'bensMoveis' | 'imoveis';
+
 /** O que precisou ser encurtado para o documento caber em uma página. */
 export interface RelatorioDesenho {
+  /** Títulos dos blocos desenhados, na ordem; um bloco suprimido entra pelo seu texto fixo. */
+  readonly blocos: readonly string[];
   readonly descricaoServicoReduzida: boolean;
+  /** O "Inf. Cont." perdeu linhas, ou — em último caso — as demais partes foram cortadas. */
   readonly informacoesComplementaresReduzidas: boolean;
+  /** Blocos que ficaram sem a linha de Endereço/E-mail (nota 1). */
+  readonly enderecosSuprimidos: readonly PessoaDoDanfse[];
+  /** Listas do modelo especial cortadas abaixo do limite da NT. */
+  readonly listasReduzidas: readonly ListaDoEspecial[];
   /** Textos de uma linha que não couberam na largura do campo e receberam reticências. */
   readonly encurtados: readonly string[];
   /** Ponto mais baixo (em pontos, a partir do topo) ocupado pelo corpo, sem o canhoto. */
@@ -61,6 +82,13 @@ interface Campo {
   readonly valor: string;
   readonly sombreado?: boolean;
   readonly valorNegrito?: boolean;
+}
+
+/** Coluna de uma lista de registros do DANFSe Especial. */
+interface ColunaDeLista {
+  readonly col: 0 | 1 | 2 | 3;
+  readonly span?: 1 | 2 | 3;
+  readonly rotulo: string;
 }
 
 const LEGENDA_QR =
@@ -85,7 +113,19 @@ export function desenharDanfse(
   // A fase `medida` não desenha nada: serve para medir a altura dos blocos.
   let fase: 'medida' | 'fundo' | 'frente' = 'fundo';
   const encurtados: string[] = [];
+  const blocos: string[] = [];
   let maisBaixo = 0;
+  /** Reduções decididas por `planejar`; vazio = nada foi reduzido. */
+  const plano = {
+    semEndereco: new Set<PessoaDoDanfse>(),
+    limite: {
+      descontos: Number.POSITIVE_INFINITY,
+      cobrancas: Number.POSITIVE_INFINITY,
+      bensMoveis: Number.POSITIVE_INFINITY,
+      imoveis: Number.POSITIVE_INFINITY,
+    } satisfies Record<ListaDoEspecial, number> as Record<ListaDoEspecial, number>,
+    cortarDemais: false,
+  };
 
   // ---------------------------------------------------------------- primitivas
   const xDaColuna = (col: number): number => X[col] ?? X_FIM;
@@ -198,6 +238,7 @@ export function desenharDanfse(
 
   /** Título do bloco: primeira célula da primeira linha, sombreada (itens 2.2.3 e 2.4.1). */
   const tituloDoBloco = (titulo: string, y: number, altura: number): void => {
+    if (fase === 'frente') blocos.push(titulo);
     sombrear(xDaColuna(0), y, cm(LARGURA_COLUNA), altura);
     escrever(titulo, xDaColuna(0) + RECUO_PT, y + 2, 'tituloNegrito', FONTE.tituloBloco, {
       largura: cm(LARGURA_COLUNA) - 2 * RECUO_PT,
@@ -227,8 +268,42 @@ export function desenharDanfse(
     return y + cm(passo);
   };
 
+  /**
+   * Linha cujas células trazem uma lista (notas 5 e 6 do item 3.4.1): o rótulo
+   * de cada coluna e, abaixo, um registro por linha de texto. A lista cortada —
+   * pelo limite da NT ou pelo `limite` daqui — termina com "(...)" em todas as
+   * colunas, como nos exemplos do item 3.4.1.1.
+   */
+  const linhaDeLista = (
+    colunas: readonly ColunaDeLista[],
+    lista: ListaDanfse,
+    y: number,
+    limite: number,
+  ): number => {
+    const registros = lista.registros.slice(0, Math.max(1, limite));
+    const cortada = lista.haMais || registros.length < lista.registros.length;
+    const linhas = cortada ? [...registros, colunas.map(() => '(...)')] : registros;
+    colunas.forEach((c, i) => {
+      const x = xDaColuna(c.col) + RECUO_PT;
+      const util = larguraDaCelula(c.col, c.span ?? 1) - 2 * RECUO_PT;
+      escrever(c.rotulo, x, y + 2, 'tituloNegrito', FONTE.rotuloCampo, { largura: util });
+      linhas.forEach((registro, n) => {
+        escrever(
+          registro[i] ?? '',
+          x,
+          y + 3.5 + FONTE.rotuloCampo + n * ENTRELINHA_PT,
+          'conteudo',
+          FONTE.conteudo,
+          { largura: util },
+        );
+      });
+    });
+    return y + cm(PASSO_LINHA) + (linhas.length - 1) * ENTRELINHA_PT;
+  };
+
   /** Bloco reduzido ao texto fixo das notas 2, 3 e 4. */
   const blocoSuprimido = (texto: string, y: number): number => {
+    if (fase === 'frente') blocos.push(texto);
     divisoria(y);
     const altura = cm(ALTURA_BLOCO_SUPRIMIDO);
     sombrear(xDaColuna(0), y, X_FIM - xDaColuna(0), altura);
@@ -252,7 +327,7 @@ export function desenharDanfse(
     const larguraTitulo = cm(CABECALHO.titulo.largura);
     const centro = { largura: larguraTitulo, centralizar: true };
     const t = FONTE.tituloCabecalho;
-    escrever('DANFSe v2.0', xTitulo, topo + 1.5, 'tituloNegrito', t, centro);
+    escrever(c.titulo, xTitulo, topo + 1.5, 'tituloNegrito', t, centro);
     escrever('Documento Auxiliar da NFS-e', xTitulo, topo + 11.5, 'tituloNegrito', t, centro);
     if (c.semValidadeJuridica) {
       // Item 2.4.3: negrito, 9 pontos, vermelho sólido, abaixo do título.
@@ -279,9 +354,17 @@ export function desenharDanfse(
           .text(texto, xDireita, cm(d.yMunicipio) + 0.5 + i * 8.8, { lineBreak: false });
       });
     }
-    escrever(c.ambienteGerador, xDireita, cm(d.yAmbienteGerador), 'conteudo', FONTE.ambiente, {
-      largura: larguraDireita,
-    });
+    if (c.naoSujeitaIssqn !== undefined) {
+      // Item 3.4: no canto direito, em formato normal, 8 pontos.
+      escrever(c.naoSujeitaIssqn, xDireita, cm(d.yMunicipio) + 0.5, 'conteudo', FONTE.municipio, {
+        largura: larguraDireita,
+      });
+    }
+    if (c.ambienteGerador !== undefined) {
+      escrever(c.ambienteGerador, xDireita, cm(d.yAmbienteGerador), 'conteudo', FONTE.ambiente, {
+        largura: larguraDireita,
+      });
+    }
     escrever(c.tipoAmbiente, xDireita, cm(d.yTipoAmbiente), 'conteudo', FONTE.ambiente, {
       largura: larguraDireita,
     });
@@ -356,7 +439,11 @@ export function desenharDanfse(
     titulo: string,
     bloco: BlocoPessoa | BlocoSuprimido,
     y: number,
-    extras: { comInscricao: boolean; prestador?: DanfseModelo['prestador'] },
+    extras: {
+      quem: PessoaDoDanfse;
+      comInscricao: boolean;
+      prestador?: DanfseModelo['prestador'];
+    },
   ): number => {
     if ('suprimido' in bloco) return blocoSuprimido(bloco.suprimido, y);
     divisoria(y);
@@ -364,7 +451,8 @@ export function desenharDanfse(
     let cursor = linha(
       [
         { col: 1, rotulo: 'CNPJ / CPF / NIF', valor: bloco.documento },
-        ...(extras.comInscricao
+        // O destinatário não tem o campo; no modelo especial ninguém tem (item 3.1).
+        ...(extras.comInscricao && bloco.inscricaoMunicipal !== undefined
           ? [
               {
                 col: 2,
@@ -385,13 +473,16 @@ export function desenharDanfse(
       ],
       cursor,
     );
-    cursor = linha(
-      [
-        { col: 0, span: 2, rotulo: 'Endereço', valor: bloco.endereco },
-        { col: 2, span: 2, rotulo: 'E-mail', valor: bloco.email },
-      ],
-      cursor,
-    );
+    // Nota 1: a linha pode ser suprimida, ainda que a nota traga os dados.
+    if (!plano.semEndereco.has(extras.quem)) {
+      cursor = linha(
+        [
+          { col: 0, span: 2, rotulo: 'Endereço', valor: bloco.endereco },
+          { col: 2, span: 2, rotulo: 'E-mail', valor: bloco.email },
+        ],
+        cursor,
+      );
+    }
     if (extras.prestador) {
       cursor = linha(
         [
@@ -406,6 +497,11 @@ export function desenharDanfse(
             rotulo: 'Regime de Apuração Tributária pelo SN',
             valor: extras.prestador.regimeApuracaoSN,
           },
+          {
+            col: 3,
+            rotulo: 'Reg. Apur. Tributária pelo SN para IBS/CBS',
+            valor: extras.prestador.regimeApuracaoIbsCbsSN,
+          },
         ],
         cursor,
       );
@@ -418,38 +514,100 @@ export function desenharDanfse(
    * com as próprias funções de desenho (fase `medida`), para que uma linha a
    * mais num bloco nunca fique fora da conta.
    */
-  const alturaAbaixoDaDescricao = (): number => {
+  const alturaAbaixoDaDescricao = (): number =>
+    medir(() => aposADescricao(0) + cm(ALTURA_LINHA_SIMPLES));
+
+  /** Roda as funções de desenho sem desenhar, só para saber onde o cursor vai parar. */
+  const medir = (medida: () => number): number => {
     const anterior = fase;
     fase = 'medida';
-    const altura = total(ibsCbs(federal(issqn(0)))) + cm(ALTURA_LINHA_SIMPLES);
-    fase = anterior;
-    return altura;
+    try {
+      return medida();
+    } finally {
+      fase = anterior;
+    }
   };
 
-  const servico = (y: number, fim: number): { y: number; reduzida: boolean } => {
+  let linhasFixasDoComplemento: { demais: string[]; totais: string[] } | undefined;
+  /** Linhas das partes do complemento que não se abreviam (item 2.1.13) e da linha de totais. */
+  const linhasDoComplemento = (): { demais: string[]; totais: string[] } => {
+    if (linhasFixasDoComplemento === undefined) {
+      const info = modelo.informacoesComplementares;
+      usar('conteudo', FONTE.conteudo);
+      linhasFixasDoComplemento = {
+        demais: info.demais
+          ? quebrar(recursos.preparar(info.demais, 'conteudo'), LARGURA_TOTAL_TEXTO)
+          : [],
+        totais: quebrar(recursos.preparar(info.totaisAproximados, 'conteudo'), LARGURA_TOTAL_TEXTO),
+      };
+    }
+    return linhasFixasDoComplemento;
+  };
+  /** Linhas que as informações complementares não cedem à descrição do serviço. */
+  const pisoDoComplemento = (): number => {
+    const { demais, totais } = linhasDoComplemento();
+    return totais.length + (plano.cortarDemais ? 0 : demais.length);
+  };
+
+  /** `minimo`: só mede o bloco com a descrição em uma linha (para `planejar`). */
+  const servico = (y: number, fim: number, minimo = false): { y: number; reduzida: boolean } => {
     const s = modelo.servico;
     divisoria(y);
-    tituloDoBloco('SERVIÇO PRESTADO', y, cm(PASSO_LINHA));
+    tituloDoBloco(s.titulo, y, cm(PASSO_LINHA));
     let cursor = linha(
       [
-        { col: 1, rotulo: 'Código de Tributação Nacional / Municipal', valor: s.codigos },
+        { col: 1, rotulo: s.rotuloCodigos, valor: s.codigos },
         { col: 2, rotulo: 'Código da NBS', valor: s.nbs },
-        { col: 3, rotulo: 'Local da Prestação / Sigla UF / País', valor: s.localPrestacao },
+        { col: 3, rotulo: s.rotuloLocal, valor: s.localPrestacao },
       ],
       y,
     );
 
-    // Descrição do código de tributação: sem rótulo, até duas linhas.
-    usar('conteudo', FONTE.conteudo);
-    const tributacao = quebrar(
-      recursos.preparar(s.descricaoTributacao, 'conteudo').replace(/\n/g, ' '),
-      LARGURA_TOTAL_TEXTO,
-    );
-    escreverLinhas(tributacao, cursor + 1, 2);
-    cursor += Math.min(tributacao.length, 2) * ENTRELINHA_PT + FOLGA_PT;
+    if (s.descricaoNbs === undefined) {
+      // Descrição do código de tributação: sem rótulo, até duas linhas.
+      usar('conteudo', FONTE.conteudo);
+      const tributacao = quebrar(
+        recursos.preparar(s.descricaoTributacao, 'conteudo').replace(/\n/g, ' '),
+        LARGURA_TOTAL_TEXTO,
+      );
+      escreverLinhas(tributacao, cursor + 1, 2);
+      cursor += Math.min(tributacao.length, 2) * ENTRELINHA_PT + FOLGA_PT;
+    } else {
+      // Anexo II: descrição do código nacional à esquerda e da NBS à direita,
+      // sem rótulo, uma linha cada.
+      const metade = larguraDaCelula(0, 2) - 2 * RECUO_PT;
+      escrever(
+        s.descricaoTributacao,
+        xDaColuna(0) + RECUO_PT,
+        cursor + 1,
+        'conteudo',
+        FONTE.conteudo,
+        {
+          largura: metade,
+        },
+      );
+      escrever(s.descricaoNbs, xDaColuna(2) + RECUO_PT, cursor + 1, 'conteudo', FONTE.conteudo, {
+        largura: metade,
+      });
+      cursor += ENTRELINHA_PT + FOLGA_PT;
+    }
+
+    if (s.atividadeSN !== undefined) {
+      cursor = linha(
+        [
+          {
+            col: 0,
+            span: 4,
+            rotulo: 'Código da Atividade do Simples Nacional',
+            valor: s.atividadeSN,
+          },
+        ],
+        cursor,
+      );
+    }
 
     escrever(
-      'Descrição do Serviço',
+      s.rotuloDescricao,
       xDaColuna(0) + RECUO_PT,
       cursor,
       'tituloNegrito',
@@ -457,16 +615,21 @@ export function desenharDanfse(
     );
     cursor += FONTE.rotuloCampo + 2.5;
 
-    // Item 2.3 / design §8.3: a descrição leva o que precisa, desde que sobre a
-    // reserva das Informações Complementares (linha de totais + duas linhas).
+    if (minimo) return { y: cursor + ENTRELINHA_PT + FOLGA_PT, reduzida: false };
+
+    // A descrição leva o que precisa, desde que sobre o piso das Informações
+    // Complementares: a linha de totais e as partes que não se abreviam.
     usar('conteudo', FONTE.conteudo);
     const linhas = quebrar(
       recursos.preparar(s.descricaoServico, 'conteudo').trim(),
       LARGURA_TOTAL_TEXTO,
     );
-    const livre = fim - cursor - alturaAbaixoDaDescricao() - 2 * FOLGA_PT;
-    const reserva = 3 * ENTRELINHA_PT;
-    const maximo = Math.max(1, Math.floor((livre - reserva) / ENTRELINHA_PT));
+    const livre = fim - cursor - alturaAbaixoDaDescricao() - 2 * FOLGA_PT - 1;
+    // No último recurso de `planejar` (`cortarDemais`) nem o mínimo coube: a
+    // descrição fica em uma linha e toda a sobra vai para o complemento.
+    const maximo = plano.cortarDemais
+      ? 1
+      : Math.max(1, Math.floor(livre / ENTRELINHA_PT) - pisoDoComplemento());
     const reduzida = escreverLinhas(linhas, cursor, maximo);
     cursor += Math.min(linhas.length, maximo) * ENTRELINHA_PT + FOLGA_PT;
     return { y: cursor, reduzida };
@@ -474,6 +637,8 @@ export function desenharDanfse(
 
   const issqn = (y: number): number => {
     const b = modelo.issqn;
+    // O modelo especial não tem o bloco (item 3.1).
+    if (b === undefined) return y;
     if ('suprimido' in b) return blocoSuprimido(b.suprimido, y);
     divisoria(y);
     tituloDoBloco('TRIBUTAÇÃO MUNICIPAL (ISSQN)', y, cm(PASSO_LINHA));
@@ -503,7 +668,11 @@ export function desenharDanfse(
         [
           { col: 0, rotulo: 'Benefício Municipal', valor: b.beneficio.tipo },
           { col: 1, rotulo: 'Cálculo do BM', valor: b.beneficio.calculo },
-          { col: 2, rotulo: 'Total Deduções/Reduções', valor: b.beneficio.deducoesReducoes },
+          {
+            col: 2,
+            rotulo: 'Total de Ajustes (Deduções/Reduções)',
+            valor: b.beneficio.totalAjustes,
+          },
           {
             col: 3,
             rotulo: 'Desconto Incondicionado',
@@ -571,8 +740,8 @@ export function desenharDanfse(
     );
     cursor = linha(
       [
-        { col: 0, rotulo: 'Exclusões e Reduções da Base de Cálculo', valor: i.exclusoesReducoes },
-        { col: 1, rotulo: 'Base de Cálculo Após Exclusões e Reduções', valor: i.baseCalculo },
+        { col: 0, rotulo: 'Ajustes da Base de Cálculo', valor: i.ajustesBaseCalculo },
+        { col: 1, rotulo: 'Base de Cálculo Após Ajustes', valor: i.baseCalculo },
         { col: 2, rotulo: 'Red. Alíquota IBS / Red. Alíquota CBS', valor: i.reducoesAliquota },
         { col: 3, rotulo: 'Alíquota - IBS UF / IBS Mun', valor: i.aliquotaIbs },
       ],
@@ -598,13 +767,146 @@ export function desenharDanfse(
     );
   };
 
+  const colunasDeTresCampos = (tipo: string, descricao: string, valor: string): ColunaDeLista[] => [
+    { col: 0, rotulo: tipo },
+    { col: 1, span: 2, rotulo: descricao },
+    { col: 3, rotulo: valor },
+  ];
+
+  /** Item 3.1.2 — só no modelo especial. */
+  const imoveis = (y: number): number => {
+    const b = modelo.imoveis;
+    if (b === undefined) return y;
+    divisoria(y);
+    tituloDoBloco('IMÓVEIS OBJETO DA OPERAÇÃO', y, cm(PASSO_LINHA));
+    let cursor = linha(
+      [
+        { col: 1, span: 2, rotulo: 'Código IBGE / Município / Sigla UF', valor: b.municipio },
+        { col: 3, rotulo: 'Data de Vencimento Original', valor: b.vencimentoOriginal },
+      ],
+      y,
+    );
+    if (b.locacao) {
+      cursor = linha(
+        [
+          { col: 0, rotulo: 'Percentual de Copropriedade', valor: b.locacao.copropriedade },
+          {
+            col: 1,
+            rotulo: 'Valor Total da Operação com Bem Imóvel',
+            valor: b.locacao.valorOperacao,
+          },
+          {
+            col: 2,
+            rotulo: 'Valor Total do Desconto Incondicionado',
+            valor: b.locacao.descontoIncondicionado,
+          },
+          {
+            col: 3,
+            rotulo: 'Valor Total do Desconto Condicionado',
+            valor: b.locacao.descontoCondicionado,
+          },
+        ],
+        cursor,
+      );
+    }
+    if (b.unidades) {
+      cursor = linhaDeLista(
+        [
+          { col: 0, span: 3, rotulo: 'CIB(s) / Endereço(s)' },
+          { col: 3, rotulo: 'Inscrição(ões) Imobiliária(s)' },
+        ],
+        b.unidades,
+        cursor,
+        plano.limite.imoveis,
+      );
+    }
+    return cursor;
+  };
+
+  /** Item 3.1.3 — só no modelo especial. */
+  const bensMoveis = (y: number): number => {
+    const b = modelo.bensMoveis;
+    if (b === undefined) return y;
+    divisoria(y);
+    // No Anexo II o título ocupa uma linha só dele.
+    tituloDoBloco('BENS MÓVEIS OBJETO DA OPERAÇÃO', y, cm(ALTURA_LINHA_SIMPLES));
+    return linhaDeLista(
+      colunasDeTresCampos(
+        'Código NCM do(s) Bem(ns) Móvel(is)',
+        'Descrição do(s) Bem(ns) Móvel(is)',
+        'Quantidade do(s) Bem(ns) Móvel(is)',
+      ),
+      b.itens,
+      y + cm(ALTURA_LINHA_SIMPLES),
+      plano.limite.bensMoveis,
+    );
+  };
+
+  /** Item 3.1.4 — só no modelo especial. */
+  const condominios = (y: number): number => {
+    const b = modelo.condominios;
+    if (b === undefined) return y;
+    divisoria(y);
+    tituloDoBloco('OPERAÇÕES DE CONDOMÍNIOS', y, cm(PASSO_LINHA));
+    let cursor = linha(
+      [{ col: 3, rotulo: 'Data de Vencimento Original', valor: b.vencimentoOriginal }],
+      y,
+    );
+    cursor = linhaDeLista(
+      colunasDeTresCampos(
+        'Tipo(s) de Cobrança',
+        'Descrição do(s) Tipo(s) de Cobrança',
+        'Valor da(s) Cobrança(s)',
+      ),
+      b.cobrancas,
+      cursor,
+      plano.limite.cobrancas,
+    );
+    if (b.descontos) {
+      cursor = linhaDeLista(
+        colunasDeTresCampos(
+          'Tipo(s) de Desconto',
+          'Descrição do(s) Tipo(s) de Desconto',
+          'Valor do(s) Desconto(s)',
+        ),
+        b.descontos,
+        cursor,
+        plano.limite.descontos,
+      );
+    }
+    return cursor;
+  };
+
+  /** Item 2.1.11; ausente para o não optante (item 2.3.3). */
+  const simplesNacional = (y: number): number => {
+    const sn = modelo.simplesNacional;
+    if (sn === undefined) return y;
+    divisoria(y);
+    tituloDoBloco('SIMPLES NACIONAL', y, cm(PASSO_LINHA));
+    const cursor = linha(
+      [{ col: 1, rotulo: 'Receita Bruta no Simples Nacional', valor: sn.receitaBruta }],
+      y,
+    );
+    const a = sn.linhaAliquotas;
+    if (a === undefined) return cursor;
+    return linha(
+      [
+        { col: 0, rotulo: 'Alíq. Total do IBS no Simples Nacional', valor: a.aliquotaIbs },
+        { col: 1, rotulo: 'Valor Apurado do IBS no Simples Nacional', valor: a.valorIbs },
+        { col: 2, rotulo: 'Alíq. da CBS no Simples Nacional', valor: a.aliquotaCbs },
+        { col: 3, rotulo: 'Valor Apurado da CBS no Simples Nacional', valor: a.valorCbs },
+      ],
+      cursor,
+    );
+  };
+
   const total = (y: number): number => {
     const t = modelo.total;
     divisoria(y);
     tituloDoBloco('VALOR TOTAL DA NFS-E', y, cm(PASSO_LINHA_ALTA));
     const cursor = linha(
       [
-        { col: 1, rotulo: 'Valor da Operação / Serviço', valor: t.valorServico },
+        { col: 1, rotulo: modelo.rotulos.valorServico, valor: t.valorServico },
         { col: 2, rotulo: 'Desconto Incondicionado', valor: t.descontoIncondicionado },
         { col: 3, rotulo: 'Desconto Condicionado', valor: t.descontoCondicionado },
       ],
@@ -613,7 +915,7 @@ export function desenharDanfse(
     );
     return linha(
       [
-        { col: 0, rotulo: 'Total das Retenções (ISSQN / Federais)', valor: t.totalRetencoes },
+        { col: 0, rotulo: modelo.rotulos.totalRetencoes, valor: t.totalRetencoes },
         { col: 1, rotulo: 'Valor Líquido da NFS-e', valor: t.valorLiquido },
         { col: 2, rotulo: 'Total do IBS/CBS', valor: t.totalIbsCbs },
         {
@@ -630,30 +932,61 @@ export function desenharDanfse(
     );
   };
 
-  /** Ocupa o que sobrar até `fim`; a linha de totais (nota 10) sempre é impressa. */
+  /** Blocos entre a descrição do serviço e as informações complementares. */
+  const aposADescricao = (y: number): number =>
+    total(simplesNacional(ibsCbs(federal(condominios(bensMoveis(imoveis(issqn(y))))))));
+
+  /**
+   * Texto do complemento para `maximo` linhas. Se não couber inteiro, só o
+   * "Inf. Cont." é abreviado (item 2.1.13): fica o maior trecho dele que deixa
+   * as demais partes inteiras; sem espaço nem para isso, ele sai.
+   */
+  const textoDoComplemento = (maximo: number): { linhas: string[]; reduzido: boolean } => {
+    const { infCont, demais } = modelo.informacoesComplementares;
+    usar('conteudo', FONTE.conteudo);
+    const quebrarPartes = (cont: string): string[] => {
+      const unido = [cont, demais].filter(Boolean).join(' | ');
+      return unido ? quebrar(recursos.preparar(unido, 'conteudo'), LARGURA_TOTAL_TEXTO) : [];
+    };
+    const inteiro = quebrarPartes(infCont);
+    if (inteiro.length <= maximo || infCont === '') return { linhas: inteiro, reduzido: false };
+
+    // Busca binária pelo maior corte do "Inf. Cont." que cabe; abaixo do rótulo
+    // mais um caractere não há o que imprimir.
+    let menor = infCont.indexOf(': ') + 3;
+    let maior = infCont.length - 1;
+    let melhor = quebrarPartes('');
+    while (menor <= maior) {
+      const meio = Math.floor((menor + maior) / 2);
+      const tentativa = quebrarPartes(`${infCont.slice(0, meio).trimEnd()}...`);
+      if (tentativa.length <= maximo) {
+        melhor = tentativa;
+        menor = meio + 1;
+      } else {
+        maior = meio - 1;
+      }
+    }
+    return { linhas: melhor, reduzido: true };
+  };
+
+  /** Ocupa o que sobrar até `fim`; a linha de totais (nota 12) sempre é impressa. */
   const informacoesComplementares = (y: number, fim: number): boolean => {
-    const info = modelo.informacoesComplementares;
     divisoria(y);
     tituloDoBloco('INFORMAÇÕES COMPLEMENTARES', y, cm(ALTURA_LINHA_SIMPLES));
     const topo = y + cm(ALTURA_LINHA_SIMPLES) + 1;
 
-    usar('conteudo', FONTE.conteudo);
-    const totais = quebrar(
-      recursos.preparar(info.totaisAproximados, 'conteudo'),
-      LARGURA_TOTAL_TEXTO,
-    );
-    const texto = info.texto
-      ? quebrar(recursos.preparar(info.texto, 'conteudo'), LARGURA_TOTAL_TEXTO)
-      : [];
+    const { totais } = linhasDoComplemento();
     const cabem = Math.floor((fim - topo - FOLGA_PT) / ENTRELINHA_PT);
     const maximoTexto = Math.max(0, cabem - totais.length);
-    const reduzidas = escreverLinhas(texto, topo, maximoTexto);
+    const { linhas, reduzido } = textoDoComplemento(maximoTexto);
+    // Só corta aqui quando `planejar` chegou ao último recurso (`cortarDemais`).
+    const cortado = escreverLinhas(linhas, topo, maximoTexto);
     escreverLinhas(
       totais,
-      topo + Math.min(texto.length, maximoTexto) * ENTRELINHA_PT,
+      topo + Math.min(linhas.length, maximoTexto) * ENTRELINHA_PT,
       totais.length,
     );
-    return reduzidas;
+    return reduzido || cortado;
   };
 
   const canhoto = (numeroEChave: string): void => {
@@ -695,32 +1028,93 @@ export function desenharDanfse(
   // ----------------------------------------------------------------- montagem
   const fimDoCorpo = modelo.canhoto ? cm(CANHOTO.y) - 2 * FOLGA_PT : cm(CORPO.fim);
 
-  const montar = (): RelatorioDesenho => {
-    cabecalho();
-    let y = identificacao();
-    y = pessoa('PRESTADOR / FORNECEDOR', modelo.prestador, y, {
+  const pessoas = (inicio: number): number => {
+    let y = pessoa(modelo.rotulos.prestador, modelo.prestador, inicio, {
+      quem: 'prestador',
       comInscricao: true,
       prestador: modelo.prestador,
     });
-    y = pessoa('TOMADOR / ADQUIRENTE', modelo.tomador, y, { comInscricao: true });
-    y = pessoa('DESTINATÁRIO DA OPERAÇÃO', modelo.destinatario, y, { comInscricao: false });
-    y = pessoa('INTERMEDIÁRIO DA OPERAÇÃO', modelo.intermediario, y, { comInscricao: true });
-    const descricao = servico(y, fimDoCorpo);
-    y = issqn(descricao.y);
-    y = federal(y);
-    y = ibsCbs(y);
-    y = total(y);
+    y = pessoa(modelo.rotulos.tomador, modelo.tomador, y, { quem: 'tomador', comInscricao: true });
+    y = pessoa('DESTINATÁRIO DA OPERAÇÃO', modelo.destinatario, y, {
+      quem: 'destinatario',
+      comInscricao: false,
+    });
+    return pessoa('INTERMEDIÁRIO DA OPERAÇÃO', modelo.intermediario, y, {
+      quem: 'intermediario',
+      comInscricao: true,
+    });
+  };
+
+  /** Quanto o conteúdo mínimo (descrição em uma linha, complemento no piso) passa do fim do corpo. */
+  const excesso = (): number =>
+    medir(() => {
+      const y = aposADescricao(servico(pessoas(cm(IDENTIFICACAO.fim)), fimDoCorpo, true).y);
+      const complemento =
+        cm(ALTURA_LINHA_SIMPLES) + 1 + pisoDoComplemento() * ENTRELINHA_PT + FOLGA_PT;
+      return y + complemento - fimDoCorpo;
+    });
+
+  /** Linhas de texto de uma lista impressa com até `limite` registros, contado o "(...)". */
+  const linhasDaLista = (lista: ListaDanfse, limite: number): number =>
+    limite + (lista.haMais || limite < lista.registros.length ? 1 : 0);
+
+  /**
+   * Decide, antes de desenhar, o que é reduzido para o documento caber — na
+   * ordem do comentário do topo do arquivo. O "Inf. Cont." e a descrição cedem
+   * no próprio desenho; aqui ficam as reduções que mudam a altura dos blocos.
+   */
+  const planejar = (): void => {
+    const blocosDePessoa: [PessoaDoDanfse, BlocoPessoa | BlocoSuprimido][] = [
+      ['intermediario', modelo.intermediario],
+      ['destinatario', modelo.destinatario],
+      ['tomador', modelo.tomador],
+      ['prestador', modelo.prestador],
+    ];
+    for (const [quem, bloco] of blocosDePessoa) {
+      if (excesso() <= 0) return;
+      if (!('suprimido' in bloco)) plano.semEndereco.add(quem);
+    }
+    const listas: [ListaDoEspecial, ListaDanfse | undefined][] = [
+      ['descontos', modelo.condominios?.descontos],
+      ['cobrancas', modelo.condominios?.cobrancas],
+      ['bensMoveis', modelo.bensMoveis?.itens],
+      ['imoveis', modelo.imoveis?.unidades],
+    ];
+    for (const [qual, lista] of listas) {
+      if (!lista) continue;
+      let atual = lista.registros.length;
+      for (let n = atual - 1; n >= 1 && excesso() > 0; n--) {
+        // Cortar um registro só vale se a lista, com o "(...)", ficar mais curta.
+        if (linhasDaLista(lista, n) < linhasDaLista(lista, atual)) {
+          atual = n;
+          plano.limite[qual] = n;
+        }
+      }
+    }
+    if (excesso() > 0) plano.cortarDemais = true;
+  };
+
+  const montar = (): RelatorioDesenho => {
+    cabecalho();
+    const descricao = servico(pessoas(identificacao()), fimDoCorpo);
+    const y = aposADescricao(descricao.y);
     const complementoReduzido = informacoesComplementares(y, fimDoCorpo);
     const fimDoConteudoPt = maisBaixo;
     if (modelo.canhoto) canhoto(modelo.canhoto.numeroEChave);
     return {
+      blocos,
       descricaoServicoReduzida: descricao.reduzida,
       informacoesComplementaresReduzidas: complementoReduzido,
+      enderecosSuprimidos: [...plano.semEndereco],
+      listasReduzidas: (['descontos', 'cobrancas', 'bensMoveis', 'imoveis'] as const).filter(
+        (qual) => Number.isFinite(plano.limite[qual]),
+      ),
       encurtados,
       fimDoConteudoPt,
     };
   };
 
+  planejar();
   montar();
   if (modelo.marcaDagua) marcaDagua(modelo.marcaDagua);
   fase = 'frente';

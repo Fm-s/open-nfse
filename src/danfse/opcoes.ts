@@ -1,7 +1,7 @@
 /**
  * Opções de `gerarDanfse`. Todas opcionais: sem nenhuma, o DANFSe sai no modelo
- * "DANFSe v2.0" da NT 008 com a Helvetica embutida, sem canhoto e sem marca
- * d'água.
+ * da NT 008 v1.03 que cabe à nota ("DANFSe v2.1" ou "DANFSe Especial v1.0"),
+ * com a Helvetica embutida, sem canhoto e sem marca d'água.
  */
 export interface GerarDanfseOptions {
   /**

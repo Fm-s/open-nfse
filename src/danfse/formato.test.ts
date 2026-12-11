@@ -7,6 +7,7 @@ import {
   formatDataHora,
   formatMoeda,
   formatNbs,
+  formatNcm,
   formatPercentual,
   formatTelefone,
   paraWinAnsi,
@@ -172,5 +173,13 @@ describe('paraWinAnsi', () => {
 describe('semQuebras', () => {
   it('junta linhas e espaços repetidos em um espaço', () => {
     expect(semQuebras('  a\r\n\n b \t c ')).toBe('a b c');
+  });
+});
+
+describe('formatNcm', () => {
+  it('mascara os 8 dígitos (nnnn.nn.nn); o resto volta como veio; ausente vira traço', () => {
+    expect(formatNcm('94036000')).toBe('9403.60.00');
+    expect(formatNcm('9403')).toBe('9403');
+    expect(formatNcm(undefined)).toBe('-');
   });
 });
