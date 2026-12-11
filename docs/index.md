@@ -89,7 +89,7 @@ No `nt009` o cliente é criado com `layout: 'nt009'` e a emissão aceita também
 | Cancelamento (101101) e substituição     | [Substituir e cancelar](./guide/substituir-cancelar.md)   |
 | Validações XSD + Anexo I + CPF/CNPJ + CEP| [Validações](./guide/validacoes.md)                       |
 | Parâmetros municipais com cache          | [Parâmetros municipais](./guide/parametros.md)            |
-| DANFSe em PDF (modelo v2.0 da NT 008)    | [DANFSe](./guide/danfse.md)                               |
+| DANFSe em PDF (modelos da NT 008 v1.03)  | [DANFSe](./guide/danfse.md)                               |
 | Dublê em memória para testes             | [Testing](./guide/testing.md)                             |
 
 **Operação:** [Integração em serviços](./guide/integracao.md) (schema SQL), [Erros tipados](./guide/erros.md), [Ambientes e endpoints](./guide/ambientes.md).
@@ -98,4 +98,4 @@ No `nt009` o cliente é criado com `layout: 'nt009'` e a emissão aceita também
 
 ## Status
 
-**v0.12.1** — dois leiautes simultâneos, `nt004` e `nt009` (NT 009/2026 releases 1 a 3, versão 1.02 dos leiautes, bundle de Produção Restrita `20261208`). O `nt009` serializa `versao="1.02"` e, em Produção, emite na Sefin Nacional da versão 1.02 (veja [Leiautes](./guide/layouts.md)). O DANFSe é gerado no modelo nacional "DANFSe v2.0" da NT 008. Os tipos `*Nt009` e os inputs `destinatario`/`ajusteBC`/`ibsCbs` ainda podem mudar a cada bundle novo da NT 009, sempre em versão MINOR. Ciclo fiscal inteiro coberto nos dois leiautes. Foco até 1.0 é estabilização; a API pública ainda pode receber ajustes, sempre anunciados no CHANGELOG. Não afiliado à Receita Federal.
+**v0.12.1** — dois leiautes simultâneos, `nt004` e `nt009` (NT 009/2026 releases 1 a 3, versão 1.02 dos leiautes, bundle de Produção Restrita `20261208`). O `nt009` serializa `versao="1.02"` e, em Produção, emite na Sefin Nacional da versão 1.02 (veja [Leiautes](./guide/layouts.md)). O DANFSe é gerado no modelo nacional "DANFSe v2.0" da NT 008 v1.02; a partir da 0.12.2, nos modelos da NT 008 v1.03 — "DANFSe v2.1" e, para as notas 99.02 a 99.05, "DANFSe Especial v1.0". A 0.12.2 também corrige o mTLS no Bun e exige o Bun 1.4 ou superior. Os tipos `*Nt009` e os inputs `destinatario`/`ajusteBC`/`ibsCbs` ainda podem mudar a cada bundle novo da NT 009, sempre em versão MINOR. Ciclo fiscal inteiro coberto nos dois leiautes. Foco até 1.0 é estabilização; a API pública ainda pode receber ajustes, sempre anunciados no CHANGELOG. Não afiliado à Receita Federal.

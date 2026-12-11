@@ -7,10 +7,10 @@ Para seguir emitindo como na 0.11, use `layout: 'nt004'`: é o mesmo XML, na mes
 :::
 
 ::: warning A 0.12.1 muda o DANFSe
-Apesar do número de patch, a 0.12.1 traz mudanças incompatíveis no DANFSe: `gerarDanfse` gera o modelo nacional "DANFSe v2.0" da NT 008 e perdeu as opções `strategy`, `observacoes`, `urlConsultaPublica` e `ambiente`; `consultarDanfse` e `endpoints.danfse` saíram. Veja o [guia do DANFSe](./danfse.md).
+Apesar do número de patch, a 0.12.1 traz mudanças incompatíveis no DANFSe: `gerarDanfse` gera o modelo nacional "DANFSe v2.0" da NT 008 e perdeu as opções `strategy`, `observacoes`, `urlConsultaPublica` e `ambiente`; `consultarDanfse` e `endpoints.danfse` saíram. A partir da 0.12.2 o modelo passa a ser o "DANFSe v2.1" da NT 008 v1.03, com o "DANFSe Especial v1.0" para as notas 99.02 a 99.05 — sem mudança de código ([seção 9](#de-0-12-1)). Veja o [guia do DANFSe](./danfse.md).
 :::
 
-Já está na 0.12.0? Vá direto para a [seção 8](#de-0-12-0).
+Já está na 0.12.0? Vá direto para a [seção 8](#de-0-12-0). Na 0.12.1? [Seção 9](#de-0-12-1).
 
 ## Checklist
 
@@ -26,6 +26,7 @@ Já está na 0.12.0? Vá direto para a [seção 8](#de-0-12-0).
 10. Revise os pré-checks novos de `cancelar`/`substituir`, os status novos (`success_unreadable`, `success_emission_unreadable`), o tratamento de `UnreadableAuthorizedNfseError` e as mudanças do `NfseClientFake` ([seção 6](#outras-mudancas)) — valem também no `nt004`.
 11. Se você decodificava referências de caractere (`&#231;`) nos DTOs por conta própria, remova esse passo: o parser agora decodifica.
 12. Ajuste o uso do DANFSe e confira os demais pontos da 0.12.1 ([seção 8](#de-0-12-0)) — vale para quem vem da 0.11 e para quem já está na 0.12.0.
+13. Se você compara ou guarda os PDFs do DANFSe, confira o que muda no conteúdo a partir da 0.12.2 ([seção 9](#de-0-12-1)); o código não muda.
 
 Para quem continua em produção no leiaute atual, escolha `'nt004'` em tudo: os XMLs enviados e o fluxo de emissão são os da 0.11, **com** os pré-checks locais, os resultados novos e as mudanças do fake listados na [seção 6](#outras-mudancas).
 
@@ -313,3 +314,32 @@ O PDF mudou de aparência: é o modelo do Anexo I da NT 008, em uma página. As 
 ### Produção Restrita
 
 Desde 07/12/2026 a Produção Restrita só aceita a versão 1.02: uma DPS `nt004` é rejeitada lá com `E1235`. Testes de emissão em Produção Restrita precisam de `layout: 'nt009'`, com série entre 1 e 49999.
+
+## 9. Da 0.12.1 para a 0.12.2 {#de-0-12-1}
+
+**Nenhuma mudança de código.** `gerarDanfse(nfse, options?)`, as opções (`situacao`, `canhoto`, `nomeMunicipio`, `fontes`) e o `InvalidDanfseFontError` são os mesmos. O que muda é o **conteúdo do PDF**: a lib passa a seguir a NT 008 v1.03 (de 02/12/2026), que trocou o "DANFSe v2.0" pelo "DANFSe v2.1" e criou o "DANFSe Especial v1.0".
+
+### O que muda no PDF
+
+- **Título** do cabeçalho: "DANFSe v2.1".
+- **Bloco novo "Simples Nacional"**, entre "Tributação IBS / CBS" e "Valor Total da NFS-e" — só quando o prestador é optante.
+- **Prestador:** campo novo "Reg. Apur. Tributária pelo SN para IBS/CBS".
+- **Serviço:** linha nova "Código da Atividade do Simples Nacional".
+- **Rótulos:** "Total de Ajustes (Deduções/Reduções)" no ISSQN; "Ajustes da Base de Cálculo" e "Base de Cálculo Após Ajustes" no IBS/CBS.
+- **Valores:** a soma dos ajustes do IBS/CBS sai sem sinal; em notas `nt009` ela passa a incluir o `vAjusteBCIBSCBSComExt`, e o `vCalcAjusteBCLocImoveis` deixa as duas somas de ajustes do modelo padrão. "Valor Líquido da NFS-e + IBS/CBS" repete o valor líquido quando a nota não tem o grupo IBS/CBS (antes, traço).
+- **Informações Complementares:** ordem e rótulos novos (`Inf. Obra - …`, `Inf. Imóvel - …`); só o `Inf. Cont.` (o `xInfComp`) é abreviado. Para o Simples Nacional, a linha de Totais Aproximados passa a trazer `Alíquota no Simples Nacional: x,xx %`.
+- **Notas com `cTribNac` 99.02 a 99.05** saem no **DANFSe Especial v1.0**, outro modelo: sem bloco do ISSQN e sem Indicador Municipal, com os blocos "Fornecedor", "Adquirente", "Operação / Fornecimento", "Imóveis Objeto da Operação", "Bens Móveis Objeto da Operação" e "Operações de Condomínios". A lib escolhe o modelo pela nota; não há opção.
+- **Quando a página enche**, a linha de Endereço/E-mail dos blocos de pessoa pode ser suprimida e, no Especial, as listas podem ser encurtadas (com `(...)`). O DANFSe continua com uma página.
+
+Os campos do Simples Nacional que o v2.1 imprime ainda não estão em nenhum XSD publicado (são do release 4 da NT 009): por ora, o campo do prestador sai com traço, a linha do código da atividade é suprimida e o bloco "Simples Nacional" de um optante traz só `Receita Bruta no Simples Nacional: -`. Os detalhes estão no [guia do DANFSe](./danfse.md#conformidade-com-a-nt-008).
+
+### O que conferir
+
+- **Testes que comparam PDFs** (snapshot, hash, extração de texto) vão acusar diferença em todas as notas: regenere as referências depois de revisar um PDF de cada tipo de nota que você emite.
+- **PDFs guardados:** um DANFSe regerado a partir do XML sai no modelo novo, diferente do arquivo que a 0.12.1 gerou para a mesma nota.
+- **Notas 99.02 a 99.05:** confira o DANFSe Especial — é outra disposição de blocos, e o que você lia em posição fixa (por exemplo, o bloco do ISSQN) não existe nele.
+- **Código que lê o texto do PDF** por rótulo: os rótulos listados acima mudaram.
+
+### Bun
+
+A 0.12.2 corrige o mTLS no Bun: até a 0.12.1 a lib não apresentava o certificado A1 e toda chamada à Sefin e ao ADN falhava com `NetworkError`. Com a correção, a lib passa a exigir o **Bun 1.4 ou superior** — no Bun anterior ao 1.4 o import da lib falha (no 1.3.9, com `TypeError: webidl.util.markAsUncloneable is not a function`). Quem passa o próprio `dispatcher` no Bun deve criá-lo a partir de `undici/index.js`, não de `undici`. No Node.js nada muda.

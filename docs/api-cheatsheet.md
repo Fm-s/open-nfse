@@ -58,7 +58,7 @@ Os TTLs estão em `DEFAULT_TTL_MS`.
 |-----------------------|----------------------------------------------------------------------------------------------------|
 | `gerarDanfse`         | `(nfse: NFSe, options?: GerarDanfseOptions) → Buffer`                                              |
 
-Renderer local no modelo "DANFSe v2.0" da NT 008 v1.02, offline (não toca a rede nem carrega o certificado), para notas `nt004` e `nt009`. `GerarDanfseOptions` (tudo opcional): `situacao?: 'cancelada' | 'substituida'` (marca d'água), `canhoto?: boolean`, `nomeMunicipio?: (codigoIbge) => string | undefined`, `fontes?: { titulo?, tituloNegrito?, conteudo? }` (`Uint8Array` de arquivos TrueType/OpenType; arquivo inválido lança `InvalidDanfseFontError`). Para uma nota que você só tem pela chave: `fetchByChave(chave)` e depois `gerarDanfse(resultado.nfse)`. Detalhes em [DANFSe](./guide/danfse.md).
+Renderer local nos modelos da NT 008 v1.03 a partir da 0.12.2 — "DANFSe v2.1" e, para notas com `cTribNac` 99.02 a 99.05, "DANFSe Especial v1.0", escolhido pela própria nota —, offline (não toca a rede nem carrega o certificado), para notas `nt004` e `nt009`. `GerarDanfseOptions` (tudo opcional): `situacao?: 'cancelada' | 'substituida'` (marca d'água), `canhoto?: boolean`, `nomeMunicipio?: (codigoIbge) => string | undefined`, `fontes?: { titulo?, tituloNegrito?, conteudo? }` (`Uint8Array` de arquivos TrueType/OpenType; arquivo inválido lança `InvalidDanfseFontError`). Para uma nota que você só tem pela chave: `fetchByChave(chave)` e depois `gerarDanfse(resultado.nfse)`. Detalhes em [DANFSe](./guide/danfse.md).
 
 #### Lifecycle
 | Método                | Assinatura                                           |
@@ -105,7 +105,7 @@ Reexportados do pacote raiz. As funções que recebem `httpClient` (`postEvento`
 | `createInMemoryDpsCounter` | `(initial?: number) → DpsCounter`                                                   | Counter em memória (testes/demos)                        |
 | `createInMemoryRetryStore` | `() → RetryStore`                                                                   | Store em memória (testes/demos)                          |
 | `createInMemoryParametrosCache` | `() → ParametrosCache`                                                         | Cache em memória (default do client)                     |
-| `gerarDanfse`              | `(nfse: NFSe, options?: GerarDanfseOptions) → Buffer`                               | PDF local no modelo DANFSe v2.0 da NT 008 (pdfkit + QR code) |
+| `gerarDanfse`              | `(nfse: NFSe, options?: GerarDanfseOptions) → Buffer`                               | PDF local nos modelos DANFSe v2.1 / Especial v1.0 da NT 008 v1.03 (pdfkit + QR code) |
 | `buildCancelamentoXml`     | `(params: BuildCancelamentoXmlParams, options: BuildEventoXmlOptions /* { layout, includeXmlDeclaration? } */) → string` | XML do pedRegEvento 101101; `layout` obrigatório — define a `versao` (`1.01`/`1.02`) e o pattern da chave no `Id` |
 | `buildSubstituicaoXml`     | `(params: BuildSubstituicaoXmlParams, options: BuildEventoXmlOptions) → string`     | **Deprecated**: XML do pedRegEvento 105102, só para inspeção/testes de XSD — o 105102 é gerado pelo Sistema Nacional; use `substituir` |
 | `buildEventoPedidoId`      | `(params: BuildEventoPedidoIdParams /* { layout, chaveAcesso, tipoEvento } */) → string` | `infPedReg.Id` canônico; a chave é checada contra o `TSIdPedRegEvt` do `layout` (obrigatório) |

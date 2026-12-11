@@ -5,11 +5,57 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.12.2] — 2026-12-11
+
+O DANFSe local passa a seguir a **NT 008 v1.03** (datada de 02/12/2026, publicada no Portal da NFS-e em 11/12/2026; [PDF](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-008-se-cgnfse-danfse-v1-03.pdf)): o modelo padrão vira o **"DANFSe v2.1"** (Anexo I) e as notas dos novos fatos geradores (`cTribNac` 99.02 a 99.05) passam a sair no **"DANFSe Especial v1.0"** (Anexo II). A NT não traz prazo de adequação.
+
+**A API não muda**: `gerarDanfse(nfse, options?)`, `GerarDanfseOptions` (`situacao`, `canhoto`, `nomeMunicipio`, `fontes`) e `InvalidDanfseFontError` são os mesmos da 0.12.1. **O conteúdo do PDF muda** — quem compara o DANFSe gerado com um arquivo de referência vai ver as diferenças listadas abaixo. No Node.js, emissão, eventos e leitura não mudam.
+
+Fora do DANFSe, a versão corrige o **mTLS no Bun**: a lib passa a carregar o `undici` real e a apresentar o certificado A1. Isso exige o **Bun 1.4 ou superior** — no Bun anterior ao 1.4 o import da lib falha (veja [Problemas conhecidos](#problemas-conhecidos)).
+
+### Added
+
+- **"DANFSe Especial v1.0"** (NT 008 v1.03, seção 3 e Anexo II) para as notas com `cTribNac` 99.02 a 99.05. O modelo é escolhido pela própria nota — não há opção; o 99.01 segue no modelo padrão. Em relação ao padrão:
+  - cabeçalho com o título "DANFSe Especial v1.0" e a expressão "Operação Não Sujeita ao ISSQN";
+  - sem o bloco "Tributação Municipal (ISSQN)" e sem o campo "Indicador Municipal (Inscrição)" em nenhum participante;
+  - blocos "Fornecedor" e "Adquirente", e "Operação / Fornecimento" no lugar de "Serviço Prestado";
+  - blocos "Imóveis Objeto da Operação" (`IBSCBS/imovel`), "Bens Móveis Objeto da Operação" (`IBSCBS/bensMoveis`) e "Operações de Condomínios" (`IBSCBS/condominios`), impressos quando a DPS traz o grupo. As listas saem com um registro por linha, até 5 (unidades do imóvel, cobranças, descontos) ou 10 (bens móveis); havendo mais, a linha seguinte traz `(...)` (notas 5 e 6 do item 3.4.1);
+  - Tributação Federal, IBS/CBS, Simples Nacional, canhoto e marcas d'água como no padrão.
+
+  Uma nota `nt004` com esses códigos sai no mesmo modelo, com o que o XSD dela consegue preencher (sem os blocos de bens móveis e de condomínios).
+
+### Changed
+
+- **`gerarDanfse` gera o "DANFSe v2.1"** (NT 008 v1.03, seção 2 e Anexo I) no lugar do "DANFSe v2.0", para notas `nt004` e `nt009`. O que muda no PDF:
+  - Cabeçalho: título "DANFSe v2.1".
+  - Prestador: campo novo "Reg. Apur. Tributária pelo SN para IBS/CBS".
+  - Serviço prestado: linha nova "Código da Atividade do Simples Nacional", suprimida quando não há dado (nota 6).
+  - Bloco novo "Simples Nacional", entre "Tributação IBS / CBS" e "Valor Total da NFS-e"; não é impresso quando o prestador é não optante (`opSimpNac = 1`, item 2.3.3).
+  - Tributação municipal: "Total de Ajustes (Deduções/Reduções)" (era "Total Deduções/Reduções"); no `nt009`, o valor soma o ajuste da base do ISSQN e o `vCalcAjusteBCIBSCBS`.
+  - IBS/CBS: "Ajustes da Base de Cálculo" e "Base de Cálculo Após Ajustes" (eram "Exclusões e Reduções da Base de Cálculo" e "Base de Cálculo Após Exclusões e Reduções"). No `nt009`, os ajustes são `vDescIncond + vCalcAjusteBCIBSCBS + vISSQN + vPis + vCofins + vAjusteBCIBSCBSComExt`; o `vCalcAjusteBCLocImoveis` só entra na soma do DANFSe Especial (que não tem o `vISSQN`). Nos dois layouts o valor sai **sem sinal**, mesmo quando a soma é negativa.
+  - Valor total: quando a DPS não tem o grupo `IBSCBS`, "Valor Líquido da NFS-e + IBS/CBS" repete o `vLiq` (antes, um traço).
+  - Informações complementares: ordem e rótulos da v1.03 — `Inf. Obra - Cód. Obra` / `Inf. Obra - CIB` / `Inf. Obra - CEP` / `Inf. Obra - CEP Ext.` (no lugar de `Cod. Obra`) e, novos, `Inf. Imóvel - CIB` / `Inf. Imóvel - CEP`. As partes saem por completo e só o `Inf. Cont.` (`xInfComp`) é abreviado para caber (item 2.1.13); antes, o texto inteiro era cortado pelo fim.
+  - "Totais Aproximados dos Tributos" de quem informa a alíquota única do Simples Nacional: `Alíquota no Simples Nacional: x,xx %` (era `Simples Nacional: x,xx %`).
+
+  O [guia](https://fm-s.github.io/open-nfse/guide/danfse#conformidade-com-a-nt-008) lista o que segue a NT ao pé da letra e o que é interpretação da lib.
+- **Continua sendo sempre uma página** (item 2.2), agora com mais conteúdo. Quando não cabe, a lib reduz nesta ordem: o `Inf. Cont.` perde linhas; depois a descrição do serviço (ou da operação); depois as linhas de Endereço/E-mail dos blocos de intermediário, destinatário, tomador e prestador, que a nota 1 da NT permite suprimir; por fim as listas do DANFSe Especial, sempre terminadas em `(...)`.
+- `specs/ruleset/nt009/` regenerado do Anexo I `v1-02-20261210` (publicado em 10/12/2026), que só corrige textos de descrição do `20261208` ("destdor" no lugar de "tomador"); as regras são as mesmas. Não vai no pacote npm.
 
 ### Fixed
 
-- **mTLS no Bun (1.4 ou superior).** O Bun troca o especificador `undici` por uma implementação interna em que o `Agent` não tem `dispatch` nem `close` e o `request` ignora o `dispatcher`. A lib nunca apresentava o certificado A1: toda chamada à Sefin e ao ADN falhava com `NetworkError` (handshake recusado) e `NfseClient.close()` lançava `TypeError: state.dispatcher.close is not a function`. A lib passa a importar `undici/index.js`, que carrega o pacote real no Node e no Bun; a regra `noRestrictedImports` do Biome impede a volta do especificador `undici` em `src/`. Nada muda no Node. **Requer Bun 1.4 ou superior** (verificado no 1.4.0 e no 1.4.4): no Bun 1.3.9 o undici 8 não carrega (`webidl.util.markAsUncloneable is not a function`) e o import da lib falha — antes, só as chamadas de rede falhavam. Quem passa o próprio `dispatcher` (`NfseClientConfig.dispatcher`, `createViaCepValidator`) no Bun deve criá-lo a partir de `undici/index.js`. Contribuição de [@Geraldojrcg](https://github.com/Geraldojrcg) ([#6](https://github.com/Fm-s/open-nfse/pull/6)).
+- **mTLS no Bun (1.4 ou superior).** O Bun troca o especificador `undici` por uma implementação interna em que o `Agent` não tem `dispatch` nem `close` e o `request` ignora o `dispatcher`. A lib nunca apresentava o certificado A1: toda chamada à Sefin e ao ADN falhava com `NetworkError` (handshake recusado) e `NfseClient.close()` lançava `TypeError: state.dispatcher.close is not a function`. A lib passa a importar `undici/index.js`, que carrega o pacote real no Node e no Bun; a regra `noRestrictedImports` do Biome impede a volta do especificador `undici` em `src/`. Nada muda no Node. Verificado no Bun 1.4.0 e no 1.4.4. Quem passa o próprio `dispatcher` (`NfseClientConfig.dispatcher`, `createViaCepValidator`) no Bun deve criá-lo a partir de `undici/index.js`. Contribuição de [@Geraldojrcg](https://github.com/Geraldojrcg) ([#6](https://github.com/Fm-s/open-nfse/pull/6)).
+
+### Problemas conhecidos
+
+- **Bun anterior ao 1.4: o import da lib falha.** A correção do mTLS faz a lib carregar o `undici` 8 real, e ele não carrega no Bun 1.3.9 (`TypeError: webidl.util.markAsUncloneable is not a function`). Nenhuma função fica disponível, nem as que não usam a rede (`gerarDanfse`, parser, `buildDps`). Até a 0.12.1, nesse Bun, a lib carregava e só as chamadas de rede falhavam. Use o Bun 1.4 ou superior, ou o Node.js 22.19+. As versões entre a 1.3.9 e a 1.4.0 não foram testadas.
+
+### Pendente (release 4 da NT 009)
+
+Os campos do Simples Nacional que o "DANFSe v2.1" imprime — `regApIBSCBSSN`, `cAtvSN`, `vReceitaBrutaSN` e o grupo `gTribSN` — não estão em nenhum XSD publicado: são do release 4 da NT 009, previsto para 24/12/2026. Até a lib adotar esse bundle, nos dois modelos:
+
+- "Reg. Apur. Tributária pelo SN para IBS/CBS" sai com um traço;
+- a linha "Código da Atividade do Simples Nacional" não é impressa;
+- o bloco "Simples Nacional" de um optante traz só "Receita Bruta no Simples Nacional: -" (a linha de alíquotas e valores do IBS e da CBS fica suprimida).
 
 ## [0.12.1] — 2026-12-10
 

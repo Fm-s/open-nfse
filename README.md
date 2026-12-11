@@ -13,12 +13,15 @@ Cliente TypeScript/Node.js para o **Padrão Nacional de NFS-e** (nfse.gov.br) �
 
 | Versão | dist-tag | Leiautes | Situação |
 |--------|----------|----------|----------|
-| **0.12.1** | `latest` | `nt004` + `nt009` (NT 009 releases 1 a 3, versão 1.02) | Estável — este README e a documentação descrevem esta versão |
+| 0.12.2 | — (ainda não publicada) | `nt004` + `nt009` (NT 009 releases 1 a 3, versão 1.02) | No repositório, aguardando publicação — em relação à 0.12.1, muda o conteúdo do PDF do DANFSe (NT 008 v1.03) e o mTLS passa a funcionar no Bun 1.4+; a API é a mesma |
+| **0.12.1** | `latest` | `nt004` + `nt009` (NT 009 releases 1 a 3, versão 1.02) | Estável — é a versão que o `npm install open-nfse` instala; este README a descreve e indica o que muda na 0.12.2 |
 | 0.11.x e anteriores | — | só o leiaute vigente (sem opção `layout`) | Deprecated no npm — atualize para a 0.12 ([migração](https://fm-s.github.io/open-nfse/guide/migracao-0.12)) |
 
 > **Os dois leiautes emitem em Produção.** A partir da 0.12.1, o `'nt009'` emite na Sefin Nacional da versão 1.02 (`sefin.nfse.gov.br/v2`), que só aceita a versão 1.02; o `'nt004'` segue na atual (`sefin.nfse.gov.br/SefinNacional`), que só aceita a 1.01 e continua no ar durante a transição (desligamento a ser divulgado em nova Nota Técnica). Na 0.12.0 um cliente `'nt009'` em Produção caía na Sefin 1.01 e era rejeitado — atualize antes de usá-lo. As leituras leem notas dos dois formatos, qualquer que seja o `layout` do cliente.
 >
 > **A 0.12.1 traz mudanças incompatíveis no DANFSe**, apesar do número de patch: `gerarDanfse` passou a gerar o modelo nacional da NT 008 e perdeu opções, e o caminho online (`consultarDanfse`) saiu. Veja o [CHANGELOG](./CHANGELOG.md) e o [guia do DANFSe](https://fm-s.github.io/open-nfse/guide/danfse).
+>
+> **A 0.12.2, ainda não publicada, atualiza o DANFSe para a NT 008 v1.03**: `gerarDanfse` passa a gerar o "DANFSe v2.1" e, para as notas dos novos fatos geradores (`cTribNac` 99.02 a 99.05), o "DANFSe Especial v1.0". A API não muda — só o conteúdo do PDF. Até a publicação, o pacote do npm (0.12.1) gera o "DANFSe v2.0" da NT 008 v1.02. A 0.12.2 também corrige o mTLS no Bun e passa a exigir o Bun 1.4 ou superior — veja [Problemas conhecidos](#problemas-conhecidos).
 
 A **0.12** suporta **dois leiautes ao mesmo tempo**, escolhidos explicitamente pela opção **`layout`, obrigatória** em `new NfseClient`, `new NfseClientFake`, `buildDps` e nos validadores de XSD — sem default e sem seleção automática por data:
 
@@ -37,7 +40,7 @@ Histórico por versão (auditorias de conformidade, breaking renames pré-1.0, d
 - **CNPJ alfanumérico** em produção desde 10/08/2026 (bundle `20260727`, adotado na v0.11.0): validação XSD, builders de Id e consultas por chave aceitam `[0-9A-Z]` na inscrição, nos dois leiautes.
 - **IBS/CBS**: grupos obrigatórios desde 03/08/2026 no leiaute vigente; pelas orientações do CGNFS-e (07/08 e 29/10/2026), a omissão do grupo ainda não rejeita a nota (destaque escalonado: 01/10/2026 para serviços da LC 116 em geral; o Ato Conjunto RFB/CGIBS nº 7, de 11/11/2026, adiou o lote de 01/12/2026 para 01/01/2027 e 01/03/2027, inclusive para o Simples Nacional). Se o grupo for preenchido, todos os campos obrigatórios dele passam a ser exigidos.
 - **Simples Nacional** obrigado ao Emissor Nacional desde **01/11/2026** (Resolução CGSN nº 191; critério: data de competência).
-- **NT 008/2026** (v1.02): a API oficial de geração do DANFSe foi **suspensa em 03/08/2026** — `gerarDanfse` gera o PDF localmente no modelo nacional único **"DANFSe v2.0"** (Anexo I da NT 008), para notas `nt004` e `nt009`. Por padrão usa Helvetica no lugar das fontes proprietárias da NT; o [guia](https://fm-s.github.io/open-nfse/guide/danfse) lista o que segue a NT ao pé da letra e o que é interpretação da lib.
+- **NT 008/2026**: a API oficial de geração do DANFSe foi **suspensa em 03/08/2026** — `gerarDanfse` gera o PDF localmente, para notas `nt004` e `nt009`. A **NT 008 v1.03** (de 02/12/2026, publicada em 11/12) trocou o modelo padrão pelo **"DANFSe v2.1"** (Anexo I: bloco do Simples Nacional e ajustes de rótulos e somatórios) e criou o **"DANFSe Especial v1.0"** (Anexo II) para as notas dos novos fatos geradores (`cTribNac` 99.02 a 99.05). A 0.12.2 gera os dois e escolhe o modelo pela própria nota; a 0.12.1, a versão publicada no npm, gera o "DANFSe v2.0" da NT 008 v1.02. Os campos do Simples Nacional que o v2.1 imprime ainda não estão em nenhum XSD publicado (são do release 4 da NT 009) e saem sem valor até lá. Por padrão usa Helvetica no lugar das fontes proprietárias da NT; o [guia](https://fm-s.github.io/open-nfse/guide/danfse) lista o que segue a NT ao pé da letra e o que é interpretação da lib.
 
 Acompanhamento e roteiro de verificação em [`specs/standards-watch.md`](./specs/standards-watch.md).
 
@@ -47,7 +50,7 @@ Acompanhamento e roteiro de verificação em [`specs/standards-watch.md`](./spec
 npm install open-nfse
 ```
 
-Requer Node.js 22.19+ e certificado digital A1 (ICP-Brasil) em `.pfx` ou `.p12` do CNPJ emitente habilitado no Emissor Nacional.
+Requer Node.js 22.19+ (ou, a partir da 0.12.2, Bun 1.4+ — veja [Problemas conhecidos](#problemas-conhecidos)) e certificado digital A1 (ICP-Brasil) em `.pfx` ou `.p12` do CNPJ emitente habilitado no Emissor Nacional.
 
 ## Migrando da 0.11
 
@@ -59,7 +62,7 @@ A 0.12 tem **breaking changes**. Para seguir emitindo como na 0.11, use o `'nt00
 4. DTOs de `DPS` persistidos na 0.11 precisam de `layout: 'nt004'` antes de voltar à lib.
 5. Trate os resultados novos de emissão: `UnreadableAuthorizedNfseError` e os status `success_unreadable` / `success_emission_unreadable` indicam nota **autorizada** com resposta ilegível — persista a chave e não reemita.
 6. Antes de trocar um cliente para `'nt009'`, drene o `RetryStore` com o cliente `nt004`.
-7. **DANFSe (0.12.1):** `gerarDanfse` gera o modelo "DANFSe v2.0" da NT 008; as opções `strategy`, `observacoes`, `urlConsultaPublica` e `ambiente` saíram, assim como `consultarDanfse` e `endpoints.danfse`. As opções novas (`situacao`, `canhoto`, `nomeMunicipio`, `fontes`) estão no [guia do DANFSe](https://fm-s.github.io/open-nfse/guide/danfse).
+7. **DANFSe (0.12.1):** `gerarDanfse` gera o modelo nacional da NT 008 ("DANFSe v2.0" na 0.12.1; "DANFSe v2.1" e "DANFSe Especial v1.0" a partir da 0.12.2, sem mudança de API); as opções `strategy`, `observacoes`, `urlConsultaPublica` e `ambiente` saíram, assim como `consultarDanfse` e `endpoints.danfse`. As opções novas (`situacao`, `canhoto`, `nomeMunicipio`, `fontes`) estão no [guia do DANFSe](https://fm-s.github.io/open-nfse/guide/danfse).
 
 Lista completa, com antes/depois de cada item: [Migração 0.11 → 0.12](https://fm-s.github.io/open-nfse/guide/migracao-0.12).
 
@@ -190,7 +193,7 @@ Exemplos runnables em [`examples/emit-nfse/`](./examples/emit-nfse/). Padrão co
 | Cancelamento e substituição | [Substituir e cancelar](https://fm-s.github.io/open-nfse/guide/substituir-cancelar) |
 | Validações XSD + CPF/CNPJ + CEP         | [Validações](https://fm-s.github.io/open-nfse/guide/validacoes)     |
 | Parâmetros municipais com cache         | [Parâmetros](https://fm-s.github.io/open-nfse/guide/parametros)     |
-| DANFSe em PDF (modelo v2.0 da NT 008)   | [DANFSe](https://fm-s.github.io/open-nfse/guide/danfse)             |
+| DANFSe em PDF (NT 008: v2.1 e Especial) | [DANFSe](https://fm-s.github.io/open-nfse/guide/danfse)             |
 | Dublê em memória para testes            | [Testing](https://fm-s.github.io/open-nfse/guide/testing)           |
 | Erros tipados e classificação de retry  | [Erros](https://fm-s.github.io/open-nfse/guide/erros)               |
 | Schema SQL sugerido para integração     | [Integração em serviços](https://fm-s.github.io/open-nfse/guide/integracao) |
@@ -216,7 +219,7 @@ Exemplos runnables em [`examples/emit-nfse/`](./examples/emit-nfse/). Padrão co
 ├────────────────────────────────────────────────────────────┤
 │  Validações: CPF/CNPJ DV · CEP (ViaCEP)                    │
 │  Parâmetros municipais (6× consultar + cache)              │
-│  DANFSe: gerar (pdfkit local, modelo v2.0 da NT 008)       │
+│  DANFSe: gerar (pdfkit local, modelos da NT 008 v1.03)     │
 ├────────────────────────────────────────────────────────────┤
 │  HTTP client (undici + mTLS + HTTP/1.1, GZip/Base64)       │
 │  · TooManyRequestsError (429) + getRetryAfterMs()          │
@@ -259,6 +262,10 @@ Todo município é obrigado a aderir ao Padrão Nacional, mas a migração é gr
 **Backlog** (worth wrapping antes de 1.0):
 - `GET /nfse/{chave}/eventos/{tipoEvento}/{numSeqEvento}` (SEFIN) — fetch específico de evento
 - `GET /NFSe/{chave}/Eventos` (ADN Contribuintes) — event list por chave sem passar por NSU
+
+## Problemas conhecidos
+
+- **Bun anterior ao 1.4, a partir da 0.12.2: o import da lib falha.** A 0.12.2 passa a carregar o `undici` 8 real — é o que faz o mTLS funcionar no Bun — e ele não carrega no Bun 1.3.9 (`TypeError: webidl.util.markAsUncloneable is not a function`). Nenhuma função fica disponível, nem as que não usam a rede (`gerarDanfse`, parser, `buildDps`). Use o Bun 1.4 ou superior (verificado no 1.4.0 e no 1.4.4) ou o Node.js 22.19+; as versões entre a 1.3.9 e a 1.4.0 não foram testadas. Na 0.12.1, no Bun, a lib carrega, mas as chamadas à Sefin e ao ADN falham com `NetworkError`, porque o certificado A1 não é apresentado.
 
 ## Contribuindo
 
