@@ -1,5 +1,5 @@
+import { type Dispatcher, request } from 'undici/index.js';
 import { InvalidCepError } from '../errors/validation.js';
-import { type Dispatcher, request } from '../http/undici.js';
 import type { CepInfo, CepValidator } from './types.js';
 
 const CEP_REGEX = /^\d{8}$/;

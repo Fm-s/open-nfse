@@ -37,7 +37,7 @@
   },
   "overrides": [
     {
-      "includes": ["src/**", "!src/http/undici.ts", "!**/*.test.ts"],
+      "includes": ["src/**", "!**/*.test.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -45,14 +45,8 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "undici": "Importe de './http/undici.js': sob o Bun, 'undici' é uma implementação interna sem mTLS."
-                },
-                "patterns": [
-                  {
-                    "group": ["undici/*"],
-                    "message": "Importe de './http/undici.js': sob o Bun, 'undici' é uma implementação interna sem mTLS."
-                  }
-                ]
+                  "undici": "Use 'undici/index.js': no Bun, 'undici' é uma implementação interna sem mTLS."
+                }
               }
             }
           }
