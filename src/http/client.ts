@@ -1,4 +1,3 @@
-import type { Dispatcher } from 'undici';
 import type { A1Certificate } from '../certificate/types.js';
 import {
   ForbiddenError,
@@ -11,7 +10,7 @@ import {
   UnauthorizedError,
 } from '../errors/http.js';
 import { type Logger, noopLogger } from '../logging.js';
-import { Agent, request, errors as UndiciErrors } from './undici.js';
+import { Agent, type Dispatcher, request, errors as UndiciErrors } from './undici.js';
 
 /**
  * Cap defensivo no tamanho do response body antes de `JSON.parse` / buffer

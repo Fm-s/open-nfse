@@ -1,4 +1,3 @@
-import type { Dispatcher } from 'undici';
 import {
   type Ambiente,
   type AmbienteEndpoints,
@@ -27,7 +26,7 @@ import type { EventoResult } from './eventos/post-evento.js';
 import { postEvento } from './eventos/post-evento.js';
 import { signPedRegEventoXml } from './eventos/sign-event.js';
 import { HttpClient } from './http/client.js';
-import { Agent } from './http/undici.js';
+import { Agent, type Dispatcher } from './http/undici.js';
 import { type Logger, noopLogger } from './logging.js';
 import { type BuildDpsParams, buildDps } from './nfse/build-dps.js';
 import type { DpsFor, NFSe } from './nfse/domain.js';
@@ -221,7 +220,9 @@ export interface NfseClientConfig<L extends Layout = Layout> {
   /**
    * Advanced / testing hook. When set, used as the HTTP dispatcher instead of
    * building an mTLS Agent from `certificado` (e.g. pass undici's `MockAgent`).
-   * Normal consumers should never need this.
+   * Normal consumers should never need this. Under Bun, build it from
+   * `undici/index.js`: the bare `undici` specifier is Bun's built-in stub,
+   * which ignores the dispatcher.
    */
   readonly dispatcher?: Dispatcher;
   /**

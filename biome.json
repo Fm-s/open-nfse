@@ -34,5 +34,30 @@
       "!**/src/nfse/_rtc-schemas.generated.ts",
       "!**/src/danfse/_logo-nfse.generated.ts"
     ]
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/**", "!src/http/undici.ts", "!**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "undici": "Importe de './http/undici.js': sob o Bun, 'undici' é uma implementação interna sem mTLS."
+                },
+                "patterns": [
+                  {
+                    "group": ["undici/*"],
+                    "message": "Importe de './http/undici.js': sob o Bun, 'undici' é uma implementação interna sem mTLS."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

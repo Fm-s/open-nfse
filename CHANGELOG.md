@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **mTLS no Bun.** O Bun troca o especificador `undici` por uma implementação interna em que o `Agent` não tem `dispatch` nem `close` e o `request` ignora o `dispatcher`. A lib nunca apresentava o certificado A1: toda chamada à Sefin e ao ADN falhava com `NetworkError` (handshake recusado) e `NfseClient.close()` lançava `TypeError: state.dispatcher.close is not a function`. O undici passa a ser carregado por um ponto único, `src/http/undici.ts`, pelo subcaminho `undici/index.js`, que resolve o pacote real no Node e no Bun. Um teste impede novos imports de `'undici'` em tempo de execução fora desse módulo. Nada muda no Node.
+- **mTLS no Bun.** O Bun troca o especificador `undici` por uma implementação interna em que o `Agent` não tem `dispatch` nem `close` e o `request` ignora o `dispatcher`. A lib nunca apresentava o certificado A1: toda chamada à Sefin e ao ADN falhava com `NetworkError` (handshake recusado) e `NfseClient.close()` lançava `TypeError: state.dispatcher.close is not a function`. O undici passa a ser carregado por um ponto único, `src/http/undici.ts`, pelo subcaminho `undici/index.js`, que resolve o pacote real no Node e no Bun; se o que for carregado não tiver `Agent.dispatch`, o import da lib falha com uma mensagem clara. A regra `noRestrictedImports` do Biome impede outros imports de `undici` em `src/`. Nada muda no Node. Quem passa o próprio `dispatcher` (`NfseClientConfig.dispatcher`, `createViaCepValidator`) no Bun deve criá-lo a partir de `undici/index.js`.
 
 ## [0.12.1] — 2026-12-10
 
