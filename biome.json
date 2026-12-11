@@ -34,5 +34,24 @@
       "!**/src/nfse/_rtc-schemas.generated.ts",
       "!**/src/danfse/_logo-nfse.generated.ts"
     ]
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/**", "!**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "undici": "Use 'undici/index.js': no Bun, 'undici' é uma implementação interna sem mTLS."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

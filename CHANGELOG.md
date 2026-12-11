@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **mTLS no Bun (1.4 ou superior).** O Bun troca o especificador `undici` por uma implementação interna em que o `Agent` não tem `dispatch` nem `close` e o `request` ignora o `dispatcher`. A lib nunca apresentava o certificado A1: toda chamada à Sefin e ao ADN falhava com `NetworkError` (handshake recusado) e `NfseClient.close()` lançava `TypeError: state.dispatcher.close is not a function`. A lib passa a importar `undici/index.js`, que carrega o pacote real no Node e no Bun; a regra `noRestrictedImports` do Biome impede a volta do especificador `undici` em `src/`. Nada muda no Node. **Requer Bun 1.4 ou superior** (verificado no 1.4.0 e no 1.4.4): no Bun 1.3.9 o undici 8 não carrega (`webidl.util.markAsUncloneable is not a function`) e o import da lib falha — antes, só as chamadas de rede falhavam. Quem passa o próprio `dispatcher` (`NfseClientConfig.dispatcher`, `createViaCepValidator`) no Bun deve criá-lo a partir de `undici/index.js`. Contribuição de [@Geraldojrcg](https://github.com/Geraldojrcg) ([#6](https://github.com/Fm-s/open-nfse/pull/6)).
+
 ## [0.12.1] — 2026-12-10
 
 O `nt009` passa a emitir em **Produção**: a Sefin Nacional da versão 1.02 foi publicada em 08/12/2026 e está na lib. O DANFSe local passa a seguir o modelo nacional único **"DANFSe v2.0"** da NT 008 v1.02, e o caminho online — dependente da API oficial suspensa em 03/08/2026 — sai. A consulta de DF-e ganha a consulta por CPF e o tipo de consulta do manual do ADN v1.1. O requisito de Node.js declarado pelo pacote é corrigido.

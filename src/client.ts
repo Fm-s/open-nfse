@@ -1,4 +1,4 @@
-import { Agent, type Dispatcher } from 'undici';
+import { Agent, type Dispatcher } from 'undici/index.js';
 import {
   type Ambiente,
   type AmbienteEndpoints,
@@ -220,7 +220,9 @@ export interface NfseClientConfig<L extends Layout = Layout> {
   /**
    * Advanced / testing hook. When set, used as the HTTP dispatcher instead of
    * building an mTLS Agent from `certificado` (e.g. pass undici's `MockAgent`).
-   * Normal consumers should never need this.
+   * Normal consumers should never need this. Under Bun, build it from
+   * `undici/index.js`: the bare `undici` specifier is Bun's built-in stub,
+   * which ignores the dispatcher.
    */
   readonly dispatcher?: Dispatcher;
   /**

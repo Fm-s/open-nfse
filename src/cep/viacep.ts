@@ -1,4 +1,4 @@
-import { type Dispatcher, request } from 'undici';
+import { type Dispatcher, request } from 'undici/index.js';
 import { InvalidCepError } from '../errors/validation.js';
 import type { CepInfo, CepValidator } from './types.js';
 
@@ -11,7 +11,11 @@ export interface ViaCepOptions {
   readonly endpoint?: string;
   /** Timeout por lookup em ms. Default 5000. */
   readonly timeoutMs?: number;
-  /** Dispatcher undici opcional — útil para reuso de pool ou testes (MockAgent). */
+  /**
+   * Dispatcher undici opcional — útil para reuso de pool ou testes (MockAgent).
+   * No Bun, crie-o a partir de `undici/index.js`: o especificador `undici` é a
+   * implementação interna do Bun, que ignora o dispatcher.
+   */
   readonly dispatcher?: Dispatcher;
   /**
    * Cache em memória compartilhada para deduplicar lookups. Use o mesmo Map
