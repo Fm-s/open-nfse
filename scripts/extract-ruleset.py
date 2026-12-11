@@ -28,7 +28,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OFICIAL = os.path.join(ROOT, ".superpowers/oficial")
 
 # per-layout source/output table. nt004 = producao atual; nt009 = NT 009, leiaute
-# versao 1.02 (Producao Restrita, Anexos I e II 20261208).
+# versao 1.02 (Producao Restrita, Anexo I 20261210 e Anexo II 20261208).
 LAYOUTS = {
     "nt004": {
         "doc": os.path.join(OFICIAL, "documentacao-atual"),
@@ -59,7 +59,7 @@ LAYOUTS = {
     "nt009": {
         "doc": os.path.join(OFICIAL, "producao-restrita"),
         "out": os.path.join(ROOT, "specs/ruleset/nt009"),
-        "a1": "anexo_i-sefin_adn-dps_nfse-snnfse_prodrest-v1-02-20261208.xlsx",
+        "a1": "anexo_i-sefin_adn-dps_nfse-snnfse_prodrest-v1-02-20261210.xlsx",
         "a2": "anexo_ii-sefin_adn-pedregevt_evt-snnfse_prodrest-v1-02-20261208.xlsx",
         "ac": "anexo_c-indop_ibscbs-snnfse-prodrest-v1-01-20260122.xlsx",
         "sheets": {

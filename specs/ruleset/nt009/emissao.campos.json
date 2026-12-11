@@ -596,7 +596,7 @@
     "ocorrencia": "0-1",
     "tamanho": "2000",
     "descricao": "Uso da Administração Tributária Municipal.",
-    "notas": "O Sistema Nacional NFS-e deverá incluir estas mensagens quando:\n\n1) ocorrer os cenários 28 e 34, conforme a planilha \"COMEX - EXPORTAÇÃO DE SERVIÇO\" do AnexoI-LeiautesRN_DPS_NFSe-SNNFSe.\n\n\"Por não se tratar de um caso de Exportação de serviço ou Imunidade tributária, então, para este cenário em que foi informado que o destdor do serviço está no exterior e o serviço prestado é devido no local do estabelecimento do destdor, o sujeito passivo será o prestador do serviço e o local de incidência do ISSQN será o local da prestação do serviço, conforme os parágrafos 1º e 2º do Art. 127 do CTN.\"",
+    "notas": "O Sistema Nacional NFS-e deverá incluir estas mensagens quando:\n\n1) ocorrer os cenários 28 e 34, conforme a planilha \"COMEX - EXPORTAÇÃO DE SERVIÇO\" do AnexoI-LeiautesRN_DPS_NFSe-SNNFSe.\n\n\"Por não se tratar de um caso de Exportação de serviço ou Imunidade tributária, então, para este cenário em que foi informado que o tomador do serviço está no exterior e o serviço prestado é devido no local do estabelecimento do tomador, o sujeito passivo será o prestador do serviço e o local de incidência do ISSQN será o local da prestação do serviço, conforme os parágrafos 1º e 2º do Art. 127 do CTN.\"",
     "fonte": "AnexoI!LEIAUTE DPS_NFS-e 1.02:r51"
   },
   {
@@ -1375,8 +1375,8 @@
     "tipo": "N",
     "ocorrencia": "0-1",
     "tamanho": "1",
-    "descricao": "Motivo da Emissão da DPS pelo destdor/Intermediário:\n\n1 - Importação de Serviço;\n2 - destdor/Intermediário obrigado a emitir NFS-e por legislação municipal;\n3 - destdor/Intermediário emitindo NFS-e por recusa de emissão pelo prestador;\n4 - destdor/Intermediário emitindo por rejeitar a NFS-e emitida pelo prestador;",
-    "notas": "Se o município de incidência não for o do destdor, o sistema deve rejeitar eventuais retenções.",
+    "descricao": "Motivo da Emissão da DPS pelo tomador/Intermediário:\n\n1 - Importação de Serviço;\n2 - tomador/Intermediário obrigado a emitir NFS-e por legislação municipal;\n3 - tomador/Intermediário emitindo NFS-e por recusa de emissão pelo prestador;\n4 - tomador/Intermediário emitindo por rejeitar a NFS-e emitida pelo prestador;",
+    "notas": "Se o município de incidência não for o do tomador, o sistema deve rejeitar eventuais retenções.",
     "fonte": "AnexoI!LEIAUTE DPS_NFS-e 1.02:r116"
   },
   {
@@ -1399,8 +1399,8 @@
     "tipo": "C",
     "ocorrencia": "0-1",
     "tamanho": "50",
-    "descricao": "Chave de Acesso da NFS-e rejeitada pelo destdor/Intermediário.",
-    "notas": "O destdor deve referenciar neste campo a nota do prestador, utilizando-se da chave da NFS-e emitida pelo prestador e previamente rejeitada pelo destdor, ou seja, o destdor/Intermediário antes de emitir sua NFS-e pelo motivo 4 do campo cMotivoEmisTI deverá emitir um Evento de Manifestação de NFS-e de rejeição para a NFS-e emitida pelo prestador, cuja chave de acesso será informada neste campo chNFSeRej.",
+    "descricao": "Chave de Acesso da NFS-e rejeitada pelo tomador/Intermediário.",
+    "notas": "O tomador deve referenciar neste campo a nota do prestador, utilizando-se da chave da NFS-e emitida pelo prestador e previamente rejeitada pelo tomador, ou seja, o tomador/Intermediário antes de emitir sua NFS-e pelo motivo 4 do campo cMotivoEmisTI deverá emitir um Evento de Manifestação de NFS-e de rejeição para a NFS-e emitida pelo prestador, cuja chave de acesso será informada neste campo chNFSeRej.",
     "fonte": "AnexoI!LEIAUTE DPS_NFS-e 1.02:r118"
   },
   {
@@ -1436,7 +1436,7 @@
     "ocorrencia": "1-1",
     "tamanho": "50",
     "descricao": "Chave de Acesso da NFS-e a ser substituída.",
-    "notas": "O município conveniado ao Sistema Nacional NFS-e deverá parametrizar o prazo máximo permitido para que o emitente da NFS-e possa substituir uma NFS-e que o município tenha gerado.\n\nPrazo máximo parametrizável é 2 anos.\n\nO município conveniado ao Sistema Nacional NFS-e deverá parametrizar se impede ou não a substituição de nota caso a nota Substuída não tenha as informações do NI do destdor\n\nUm evento de bloqueio de ofício para qualquer outro tipo de evento é considerado vigente se não há um correspondente evento de desbloqueio de ofício que contemple o tipo de evento bloqueado.",
+    "notas": "O município conveniado ao Sistema Nacional NFS-e deverá parametrizar o prazo máximo permitido para que o emitente da NFS-e possa substituir uma NFS-e que o município tenha gerado.\n\nPrazo máximo parametrizável é 2 anos.\n\nO município conveniado ao Sistema Nacional NFS-e deverá parametrizar se impede ou não a substituição de nota caso a nota Substuída não tenha as informações do NI do tomador\n\nUm evento de bloqueio de ofício para qualquer outro tipo de evento é considerado vigente se não há um correspondente evento de desbloqueio de ofício que contemple o tipo de evento bloqueado.",
     "fonte": "AnexoI!LEIAUTE DPS_NFS-e 1.02:r121"
   },
   {
@@ -1447,8 +1447,8 @@
     "tipo": "N",
     "ocorrencia": "1-1",
     "tamanho": "2",
-    "descricao": "Código de justificativa para substituição de NFS-e:\n\n01 - Desenquadramento de NFS-e do Simples Nacional;\n02 - Enquadramento de NFS-e no Simples Nacional;\n03 - Inclusão Retroativa de Imunidade/Isenção para NFS-e;\n04 - Exclusão Retroativa de Imunidade/Isenção para NFS-e;\n05 - Rejeição de NFS-e pelo destdor ou pelo intermediário se responsável pelo recolhimento do tributo;\n99 - Outros;",
-    "notas": "Rejeição de NFS-e pelo destdor ou pelo intermediário se responsável pelo recolhimento do tributo.",
+    "descricao": "Código de justificativa para substituição de NFS-e:\n\n01 - Desenquadramento de NFS-e do Simples Nacional;\n02 - Enquadramento de NFS-e no Simples Nacional;\n03 - Inclusão Retroativa de Imunidade/Isenção para NFS-e;\n04 - Exclusão Retroativa de Imunidade/Isenção para NFS-e;\n05 - Rejeição de NFS-e pelo tomador ou pelo intermediário se responsável pelo recolhimento do tributo;\n99 - Outros;",
+    "notas": "Rejeição de NFS-e pelo tomador ou pelo intermediário se responsável pelo recolhimento do tributo.",
     "fonte": "AnexoI!LEIAUTE DPS_NFS-e 1.02:r122"
   },
   {
@@ -2071,7 +2071,7 @@
     "tipo": "N",
     "ocorrencia": "1-1",
     "tamanho": "1",
-    "descricao": "A respeito do Destinatário dos serviços:\n\n0 – O destinatário é o próprio destdor/adquirente identificado na NFS-e (destdor=adquirente=destinatário);\n1 – O destinatário não é o próprio adquirente, podendo ser outra pessoa, física ou jurídica (ou equiparada), ou um estabelecimento diferente do indicado como destdor (destdor=adquirente≠destinatário);",
+    "descricao": "A respeito do Destinatário dos serviços:\n\n0 – O destinatário é o próprio tomador/adquirente identificado na NFS-e (tomador=adquirente=destinatário);\n1 – O destinatário não é o próprio adquirente, podendo ser outra pessoa, física ou jurídica (ou equiparada), ou um estabelecimento diferente do indicado como tomador (tomador=adquirente≠destinatário);",
     "notas": "-",
     "fonte": "AnexoI!LEIAUTE DPS_NFS-e 1.02:r174"
   },
@@ -2816,7 +2816,7 @@
     "ocorrencia": "1-1",
     "tamanho": "2",
     "descricao": "Mecanismo de apoio/fomento ao Comércio Exterior utilizado pelo tomador do serviço:\n\n00 - Desconhecido (tipo não informado na nota de origem);\n01 - Nenhum;\n02 - Adm. Pública e Repr. Internacional;\n03 - Aluguéis e Arrend. Mercantil de maquinas, equip., embarc. e aeronaves;\n04 - Arrendamento Mercantil de aeronave para empresa de transporte aéreo público;\n05 - Comissão a agentes externos na exportação;\n06 - Despesas de armazenagem, mov. e transporte de carga no exterior;\n07 - Eventos FIFA (subsidiária);\n08 - Eventos FIFA;\n09 - Fretes, arrendamentos de embarcações ou aeronaves e outros;\n10 - Material Aeronáutico;\n11 - Promoção de Bens no Exterior;\n12 - Promoção de Dest. Turísticos Brasileiros;\n13 - Promoção do Brasil no Exterior;\n14 - Promoção Serviços no Exterior;\n15 - RECINE;\n16 - RECOPA;\n17 - Registro e Manutenção de marcas, patentes e cultivares;\n18 - REICOMP;\n19 - REIDI;\n20 - REPENEC;\n21 - REPES;\n22 - RETAERO;\n23 - RETID;\n24 - Royalties, Assistência Técnica, Científica e Assemelhados;\n25 - Serviços de avaliação da conformidade vinculados aos Acordos da OMC;\n26 - ZPE;",
-    "notas": "Campo disponível na nota do destdor.\n\nO valor 0 deve ser utilizado como opção de preenchimento do campo somente no compartilhamento de NFS-e pelo municipio com o ADN NFS-e.",
+    "notas": "Campo disponível na nota do tomador.\n\nO valor 0 deve ser utilizado como opção de preenchimento do campo somente no compartilhamento de NFS-e pelo municipio com o ADN NFS-e.",
     "fonte": "AnexoI!LEIAUTE DPS_NFS-e 1.02:r236"
   },
   {
@@ -3271,7 +3271,7 @@
     "tipo": "C",
     "ocorrencia": "0-1",
     "tamanho": "1-255",
-    "descricao": "Chave da nota, número identificador da nota, número do contrato ou outro identificador de documento emitido pelo prestador de serviços, que subsidia a emissão dessa nota pelo destdor do serviço ou intermediário (preenchimento obrigatório caso a nota esteja sendo emitida pelo destdor ou intermediário do serviço).",
+    "descricao": "Chave da nota, número identificador da nota, número do contrato ou outro identificador de documento emitido pelo prestador de serviços, que subsidia a emissão dessa nota pelo tomador do serviço ou intermediário (preenchimento obrigatório caso a nota esteja sendo emitida pelo tomador ou intermediário do serviço).",
     "notas": null,
     "fonte": "AnexoI!LEIAUTE DPS_NFS-e 1.02:r274"
   },
@@ -3283,7 +3283,7 @@
     "tipo": "C",
     "ocorrencia": "0-1",
     "tamanho": "1-60",
-    "descricao": "Número do pedido/ordem de compra/ordem de serviço/projeto que autorize a prestação do serviço em operações B2B - Informação de interesse do destdor do serviço para controle e gestão da Negociação.",
+    "descricao": "Número do pedido/ordem de compra/ordem de serviço/projeto que autorize a prestação do serviço em operações B2B - Informação de interesse do tomador do serviço para controle e gestão da Negociação.",
     "notas": null,
     "fonte": "AnexoI!LEIAUTE DPS_NFS-e 1.02:r275"
   },
@@ -3476,7 +3476,7 @@
     "ocorrencia": "1-1",
     "tamanho": "1-3",
     "descricao": "Tipo de Ajuste de Base de Cálculo:\n\n2 – Materiais;\n5 – Repasse consorciado;\n6 – Repasse plano de saúde;\n7 – Serviços;\n8 – Subempreitada de mão de obra;\n9 - Profissional parceiro;\n99 – Outras deduções exclusivas do ISSQN;\n101 – Repasse de remuneração por intermediação de imóveis a demais corretores envolvidos na operação;\n102 – Repasse de valores a fornecedor relativo a fornecimento intermediado por agência de turismo;\n103 – Reembolso ou ressarcimento recebido por agência de propaganda e publicidade por valores pagos relativos a serviços de produção externa por conta e ordem de terceiro;\n104 – Reembolso ou ressarcimento recebido por agência de propaganda e publicidade por valores pagos relativos a serviços de mídia por conta e ordem de terceiro;\n105 – Glosa de Serviços de Saúde;\n199 – Outros reembolsos ou ressarcimentos recebidos por valores pagos relativos a operações por conta e ordem de terceiro;",
-    "notas": "Verificar a planilha AJUSTE_BC_REPERCUSSÃO com os tipos de ajuste e as respectivas repercussões nas bases de cálculo do ISSQN, do IBS/CBS e da Receita Bruta do Simples Nacional.\n\nOs tipos de ajuste a seguir, presentes anteriormente foram descontinuados na unificação em “vAjusteBC”, pelas seguintes razões:\n\n1 – Alimentação e bebidas/frigobar: nos serviços de hotéis e motéis, quando esses valores não integram o valor do serviço da diária ou hospedagem (base de cálculo do ISSQN), alguns Municípios permitiam sua inclusão junto com o valor do serviço propriamente dito, com “vServ” representando o valor total da operação (valor total recebido) para entrega do documento ao destdor, com sua respectiva dedução da base de cálculo do tributo municipal (ainda assim, evidentemente, era necessária a emissão dos documentos de fornecimento de mercadorias). Ocorre que essa inclusão, por conta do IBS e da CBS, não pode se dar na NFS-e, pois, afetariam a operacionalização do cálculo desses tributos para esses fornecimentos (repita-se: de alimentos e bebidas), já registrados em outros documentos fiscais eletrônicos de emissão desse mesmo fornecedor;\n\n3 - Produção Externa: para ter reflexo também no IBS e na CBS, esse tipo de operação deve ser registrado pelo valor de ajuste “103”, que melhor o descreve, logo, foi suprimido por estar redundante;\n\n4 - Reembolso de despesas: os tipos que possuem reflexo também no IBS e na CBS estão refletidos nos tipos ajuste “103”, “104” ou “199”, logo, foram suprimidos por estarem redundantes e melhor representados nesses outros tipos. Caso algum outro reembolso seja admitido pelo Município e não compreendido nos tipos acima descritos, deve-se utilizar, com autorização municipal e apenas com reflexo na base de cálculo do ISSQN, o tipo de ajuste “99”;",
+    "notas": "Verificar a planilha AJUSTE_BC_REPERCUSSÃO com os tipos de ajuste e as respectivas repercussões nas bases de cálculo do ISSQN, do IBS/CBS e da Receita Bruta do Simples Nacional.\n\nOs tipos de ajuste a seguir, presentes anteriormente foram descontinuados na unificação em “vAjusteBC”, pelas seguintes razões:\n\n1 – Alimentação e bebidas/frigobar: nos serviços de hotéis e motéis, quando esses valores não integram o valor do serviço da diária ou hospedagem (base de cálculo do ISSQN), alguns Municípios permitiam sua inclusão junto com o valor do serviço propriamente dito, com “vServ” representando o valor total da operação (valor total recebido) para entrega do documento ao tomador, com sua respectiva dedução da base de cálculo do tributo municipal (ainda assim, evidentemente, era necessária a emissão dos documentos de fornecimento de mercadorias). Ocorre que essa inclusão, por conta do IBS e da CBS, não pode se dar na NFS-e, pois, afetariam a operacionalização do cálculo desses tributos para esses fornecimentos (repita-se: de alimentos e bebidas), já registrados em outros documentos fiscais eletrônicos de emissão desse mesmo fornecedor;\n\n3 - Produção Externa: para ter reflexo também no IBS e na CBS, esse tipo de operação deve ser registrado pelo valor de ajuste “103”, que melhor o descreve, logo, foi suprimido por estar redundante;\n\n4 - Reembolso de despesas: os tipos que possuem reflexo também no IBS e na CBS estão refletidos nos tipos ajuste “103”, “104” ou “199”, logo, foram suprimidos por estarem redundantes e melhor representados nesses outros tipos. Caso algum outro reembolso seja admitido pelo Município e não compreendido nos tipos acima descritos, deve-se utilizar, com autorização municipal e apenas com reflexo na base de cálculo do ISSQN, o tipo de ajuste “99”;",
     "fonte": "AnexoI!LEIAUTE DPS_NFS-e 1.02:r291"
   },
   {
@@ -4087,7 +4087,7 @@
     "tipo": "N",
     "ocorrencia": "1-1",
     "tamanho": "1",
-    "descricao": "Tipo de retencao do ISSQN:\n\n1 - Não Retido;\n2 - Retido pelo destdor;\n3 - Retido pelo Intermediario;",
+    "descricao": "Tipo de retencao do ISSQN:\n\n1 - Não Retido;\n2 - Retido pelo tomador;\n3 - Retido pelo Intermediario;",
     "notas": "-",
     "fonte": "AnexoI!LEIAUTE DPS_NFS-e 1.02:r342"
   },
