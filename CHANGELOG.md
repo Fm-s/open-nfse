@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **DANFSe — "Total de Ajustes (Deduções/Reduções)" do bloco do ISSQN pela NT 008 v1.03.01** (datada de 15/12/2026, publicada no Portal em 17/12/2026; [PDF](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-008-se-cgnfse-danfse-20261215-v-1-03-01.pdf)). A nova versão só corrige a fórmula desse campo: `vRedBCBM + vAjusteBCISSQN + vCalcAjusteBCISSQN`, **sem** o ajuste do IBS/CBS. A API não muda; o valor impresso muda em parte das notas:
+  - `nt009`: o `vCalcAjusteBCIBSCBS` sai da soma; o `vRedBCBM` entra; o ajuste informado na DPS (`vAjusteBCISSQN`) e o calculado pela Sefin (`vCalcAjusteBCISSQN`, do percentual ou dos documentos) passam a ser somados — antes a lib imprimia o calculado e só usava o informado na falta dele, embora o Anexo I (regra E1295) some os dois no `vBC`.
+  - `nt004`: o `vRedBCBM` entra; o resto não muda (`vCalcDR` ou `vDR`, mais o `vCalcReeRepRes`, como na fórmula do `vBC` do XSD 1.01). A NT só cita os campos da versão 1.02, então esse mapeamento é da lib.
+
+  Notas sem esses campos imprimem o mesmo valor de antes. O DANFSe continua sendo "DANFSe v2.1"; o resto da NT 008 v1.03.01 é igual à v1.03.
+
 ## [0.12.2] — 2026-12-11
 
 O DANFSe local passa a seguir a **NT 008 v1.03** (datada de 02/12/2026, publicada no Portal da NFS-e em 11/12/2026; [PDF](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-008-se-cgnfse-danfse-v1-03.pdf)): o modelo padrão vira o **"DANFSe v2.1"** (Anexo I) e as notas dos novos fatos geradores (`cTribNac` 99.02 a 99.05) passam a sair no **"DANFSe Especial v1.0"** (Anexo II). A NT não traz prazo de adequação.
