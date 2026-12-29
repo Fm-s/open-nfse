@@ -3,10 +3,11 @@ import QRCode from 'qrcode';
 import { ValidationError } from '../errors/validation.js';
 import type { NFSe } from '../nfse/domain.js';
 import { LOGO_NFSE_PNG_BASE64 } from './_logo-nfse.generated.js';
-import { desenharDanfse, type FaceDanfse, type RelatorioDesenho } from './desenho.js';
+import { desenharDanfse } from './desenho.js';
 import { paraWinAnsi } from './formato.js';
 import { type DanfseModelo, montarModeloDanfse } from './modelo.js';
 import type { GerarDanfseOptions } from './opcoes.js';
+import type { FaceDanfse, RelatorioDesenho } from './relatorio.js';
 
 export type { GerarDanfseOptions } from './opcoes.js';
 
