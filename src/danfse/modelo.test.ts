@@ -726,15 +726,16 @@ describe('casos dirigidos — tributos', () => {
     });
   });
 
-  it('linha de PIS/COFINS some para competência de 2027 em diante; o bloco fica', () => {
-    const m2027 = montarModeloDanfse(
-      comDps(SAMPLE, { dCompet: new Date('2027-01-01T00:00:00-03:00') }),
-    );
-    expect(m2027.federal).toEqual({ irrf: '-', cp: '-', contribSociais: '-' });
-    const dez2026 = montarModeloDanfse(
-      comDps(SAMPLE, { dCompet: new Date('2026-12-31T00:00:00-03:00') }),
-    );
-    expect(dez2026.federal.linhaPisCofins).toBeDefined();
+  it('linha de PIS/COFINS some para competência a partir de março de 2027; o bloco fica', () => {
+    const federal = (dCompet: string) =>
+      montarModeloDanfse(comDps(SAMPLE, { dCompet: new Date(dCompet) })).federal;
+    // STF, ADI 8053: PIS/COFINS em vigor até 28/02/2027 (a NT 008 ainda diz 2026).
+    for (const dia of ['2026-12-31', '2027-01-01', '2027-02-28']) {
+      expect(federal(`${dia}T00:00:00-03:00`).linhaPisCofins).toBeDefined();
+    }
+    for (const dia of ['2027-03-01', '2028-01-01']) {
+      expect(federal(`${dia}T00:00:00-03:00`)).toEqual({ irrf: '-', cp: '-', contribSociais: '-' });
+    }
   });
 
   it('totais aproximados em valor e em percentual', () => {

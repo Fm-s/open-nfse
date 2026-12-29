@@ -169,7 +169,7 @@ O PDF segue os modelos "DANFSe v2.1" (Anexo I) e "DANFSe Especial v1.0" (Anexo I
 - Marcação "NFS-e SEM VALIDADE JURÍDICA" só a partir do `tpAmb` da nota.
 - Sigla da UF tirada do código IBGE (os dois primeiros dígitos são a UF na tabela do IBGE).
 - Linha "Regime Especial de Tributação" sempre impressa; linha "Benefício Municipal" suprimida quando vazia (nota 6).
-- Linha de PIS/COFINS impressa só para competência até 2026 (nota 7); o bloco federal continua.
+- Linha de PIS/COFINS impressa só para competência até fevereiro de 2027; o bloco federal continua. A NT 008 (nota 7) ainda diz "até o final do ano-calendário de 2026", mas o STF manteve o PIS e a COFINS em vigor até 28/02/2027 (ADI 8053, decisão de 21/12/2026).
 - `tpRetPisCofins = 1`: PIS/COFINS somados às contribuições sociais retidas e zerados no débito próprio.
 - "Total de Ajustes (Deduções/Reduções)" do ISSQN: `vRedBCBM + vAjusteBCISSQN + vCalcAjusteBCISSQN`, sem o ajuste do IBS/CBS (v1.03.01). O ajuste informado na DPS e o calculado pela Sefin (do percentual ou dos documentos) se somam, como no `vBC` (regra E1295 do Anexo I).
 - "Ajustes da Base de Cálculo" do IBS/CBS: a soma inclui o `vAjusteBCIBSCBSComExt` e é impressa **sem sinal**, mesmo quando o resultado é negativo. No modelo padrão: `vDescIncond + vCalcAjusteBCIBSCBS + vISSQN + vPis + vCofins + vAjusteBCIBSCBSComExt`. No Especial sai o `vISSQN` e entra o `vCalcAjusteBCLocImoveis`.

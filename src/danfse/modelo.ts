@@ -160,7 +160,7 @@ export interface DanfseModelo {
     readonly irrf: string;
     readonly cp: string;
     readonly contribSociais: string;
-    /** Só para competência até 2026 (nota 7). */
+    /** Só para competência até fevereiro de 2027 (nota 7 da NT 008, estendida pela ADI 8053). */
     readonly linhaPisCofins?: {
       readonly pis: string;
       readonly cofins: string;
@@ -836,6 +836,9 @@ function blocoIssqn(nfse: NFSe): BlocoIssqn | BlocoSuprimido {
   };
 }
 
+/** Última competência (AAAAMM) em que PIS/COFINS estão em vigor. */
+const ULTIMA_COMPETENCIA_PIS_COFINS = 2027_02;
+
 function blocoFederal(nfse: NFSe): DanfseModelo['federal'] {
   const dps = nfse.infNFSe.DPS.infDPS;
   const tribFed = dps.valores.trib?.tribFed;
@@ -844,9 +847,11 @@ function blocoFederal(nfse: NFSe): DanfseModelo['federal'] {
   // entram nas contribuições sociais retidas e saem zerados do débito próprio.
   // A NT não trata os códigos 3 a 9 da NT 007.
   const pisCofinsRetidos = pisCofins?.tpRetPisCofins === '1';
-  // Nota 7: a linha de PIS/COFINS só existe para competência até 2026.
-  const anoCompetencia = Number(formatData(dps.dCompet).slice(-4));
-  const imprimeLinhaPisCofins = !(anoCompetencia > 2026);
+  // A nota 7 da NT 008 v1.03.01 corta a linha de PIS/COFINS no fim de 2026, mas
+  // o STF (ADI 8053, 21/12/2026) manteve os dois em vigor até 28/02/2027: vale o
+  // que está em vigor, e a linha sai até a competência de fevereiro de 2027.
+  const [, mes, ano] = formatData(dps.dCompet).split('/');
+  const imprimeLinhaPisCofins = !(Number(ano) * 100 + Number(mes) > ULTIMA_COMPETENCIA_PIS_COFINS);
 
   return {
     irrf: formatMoeda(tribFed?.vRetIRRF),
