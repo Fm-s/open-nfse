@@ -23,7 +23,7 @@ Na **0.12.0** a lib ainda não trazia essa URL: um cliente `nt009` em Produção
 :::
 
 ::: warning Preview
-O `nt009` acompanha o último bundle de **Produção Restrita** (hoje o `20261208`: versão 1.02, releases 1 a 3). Os tipos `*Nt009` e os inputs `destinatario`/`ajusteBC`/`ibsCbs` ainda podem mudar a cada bundle novo da NT 009 (o release 4, do Simples Nacional, está previsto para 24/12/2026 e ainda não tem XSD), sempre em versão MINOR anunciada no CHANGELOG.
+O `nt009` acompanha o último bundle de **Produção Restrita** (hoje o `20261208`: versão 1.02, releases 1 a 3). Os tipos `*Nt009` e os inputs `destinatario`/`ajusteBC`/`ibsCbs` ainda podem mudar a cada bundle novo da NT 009 (o release 4, do Simples Nacional, está previsto para 15/01/2027 e ainda não tem XSD), sempre em versão MINOR anunciada no CHANGELOG.
 :::
 
 ## Como escolher

@@ -5,7 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.12.3] — 2026-12-29
+
+Versão de correções; os tipos e as assinaturas da API não mudam. Mudam o valor impresso num campo do DANFSe, o replay de cancelamentos de outro layout e o `buildDps` com exportação de serviço, que passa a lançar erro — veja a [migração](https://fm-s.github.io/open-nfse/guide/migracao-0.12#de-0-12-2).
 
 ### Fixed
 

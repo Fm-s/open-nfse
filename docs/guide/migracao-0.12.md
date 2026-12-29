@@ -10,7 +10,7 @@ Para seguir emitindo como na 0.11, use `layout: 'nt004'`: é o mesmo XML, na mes
 Apesar do número de patch, a 0.12.1 traz mudanças incompatíveis no DANFSe: `gerarDanfse` gera o modelo nacional "DANFSe v2.0" da NT 008 e perdeu as opções `strategy`, `observacoes`, `urlConsultaPublica` e `ambiente`; `consultarDanfse` e `endpoints.danfse` saíram. A partir da 0.12.2 o modelo passa a ser o "DANFSe v2.1" da NT 008 v1.03, com o "DANFSe Especial v1.0" para as notas 99.02 a 99.05 — sem mudança de código ([seção 9](#de-0-12-1)). Veja o [guia do DANFSe](./danfse.md).
 :::
 
-Já está na 0.12.0? Vá direto para a [seção 8](#de-0-12-0). Na 0.12.1? [Seção 9](#de-0-12-1).
+Já está na 0.12.0? Vá direto para a [seção 8](#de-0-12-0). Na 0.12.1? [Seção 9](#de-0-12-1). Na 0.12.2? [Seção 10](#de-0-12-2).
 
 ## Checklist
 
@@ -27,6 +27,7 @@ Já está na 0.12.0? Vá direto para a [seção 8](#de-0-12-0). Na 0.12.1? [Seç
 11. Se você decodificava referências de caractere (`&#231;`) nos DTOs por conta própria, remova esse passo: o parser agora decodifica.
 12. Ajuste o uso do DANFSe e confira os demais pontos da 0.12.1 ([seção 8](#de-0-12-0)) — vale para quem vem da 0.11 e para quem já está na 0.12.0.
 13. Se você compara ou guarda os PDFs do DANFSe, confira o que muda no conteúdo a partir da 0.12.2 ([seção 9](#de-0-12-1)); o código não muda.
+14. Se você emite exportação de serviço ou tem cancelamentos pendentes no `RetryStore`, confira a [seção 10](#de-0-12-2).
 
 Para quem continua em produção no leiaute atual, escolha `'nt004'` em tudo: os XMLs enviados e o fluxo de emissão são os da 0.11, **com** os pré-checks locais, os resultados novos e as mudanças do fake listados na [seção 6](#outras-mudancas).
 
@@ -255,7 +256,7 @@ Não há mais um prazo de virada para o `nt004`: um cliente `nt004` segue emitin
    - falha transiente na consulta → `still_pending`; a entrada fica para a próxima passada.
    - outra falha na consulta (401/403/400) → também `still_pending` + `warn` `nfse.replay.reconcile_failed` (corpo malformado conta como transiente → `reconcile_pending`): a entrada fica até a consulta decidir. Investigue (permissão do certificado no `GET /dps`, proxy) em vez de reemitir.
 
-5. **Sobrou algum cancelamento `nt004`?** O cliente `nt009` não reenvia o pedido `versao="1.01"` (a Sefin 1.02 o recusaria por schema): o item volta como `still_pending`, com `LayoutMismatchError` e `warn` `nfse.replay.evento_outro_layout`, e a entrada fica no store. Drene-a com um cliente `nt004` enquanto os endpoints 1.01 estiverem no ar. Se não for mais possível, remova a entrada (`retryStore.delete(id)`), confira se a NFS-e já está cancelada (eventos pela distribuição por NSU) e, se não estiver, chame `cancelar` de novo com o cliente `nt009`. Até a versão anterior, o pedido era reenviado, recusado e a entrada removida como `failed_permanent`.
+5. **Sobrou algum cancelamento `nt004`?** O cliente `nt009` não reenvia o pedido `versao="1.01"` (a Sefin 1.02 o recusaria por schema): o item volta como `still_pending`, com `LayoutMismatchError` e `warn` `nfse.replay.evento_outro_layout`, e a entrada fica no store. Drene-a com um cliente `nt004` enquanto os endpoints 1.01 estiverem no ar. Se não for mais possível, remova a entrada (`retryStore.delete(id)`), confira se a NFS-e já está cancelada (eventos pela distribuição por NSU) e, se não estiver, chame `cancelar` de novo com o cliente `nt009`. Até a 0.12.2, o pedido era reenviado, recusado e a entrada removida como `failed_permanent`.
 
 A mesma reconciliação vale fora da virada: um re-POST rejeitado com E0014 (série/número já existe) de uma DPS que o SEFIN autorizou antes do timeout volta como `success_emission`, não como falha.
 
@@ -343,3 +344,11 @@ Os campos do Simples Nacional que o v2.1 imprime ainda não estão em nenhum XSD
 ### Bun
 
 A 0.12.2 corrige o mTLS no Bun: até a 0.12.1 a lib não apresentava o certificado A1 e toda chamada à Sefin e ao ADN falhava com `NetworkError`. Com a correção, a lib passa a exigir o **Bun 1.4 ou superior** — no Bun anterior ao 1.4 o import da lib falha (no 1.3.9, com `TypeError: webidl.util.markAsUncloneable is not a function`). Quem passa o próprio `dispatcher` no Bun deve criá-lo a partir de `undici/index.js`, não de `undici`. No Node.js nada muda.
+
+## 10. Da 0.12.2 para a 0.12.3 {#de-0-12-2}
+
+Os tipos e as assinaturas são os mesmos. Três comportamentos mudam:
+
+- **Exportação de serviço:** `buildDps` e `emitir` com `tribISSQN: '3'` lançam `RuleViolationError` `E0330`. A exportação exige o grupo `comExt`, que o input de alto nível não tem. Se você chamava `buildDps` e acrescentava o `comExt` ao resultado, monte a `InfDPS` à mão e envie com `emitirDpsPronta`.
+- **Cancelamento pendente de outro layout:** `replayPendingEvents` não o reenvia mais. O item volta como `still_pending`, com `LayoutMismatchError`, e fica no `RetryStore` até ser drenado por um cliente do layout dele ([seção 7](#virada-retrystore)).
+- **DANFSe:** o "Total de Ajustes (Deduções/Reduções)" do ISSQN segue a fórmula da NT 008 v1.03.01. O valor impresso muda só nas notas com redução da base por benefício municipal (`vRedBCBM`) ou, no `nt009`, com ajuste da base de cálculo.

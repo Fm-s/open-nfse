@@ -7,7 +7,7 @@ A geração do DANFSe passou a ser responsabilidade dos sistemas emissores. O ca
 :::
 
 ::: tip Modelos da NT 008 v1.03 — a partir da 0.12.2
-Até a 0.12.1 a lib gerava o "DANFSe v2.0" da NT 008 v1.02, inclusive para as notas 99.02 a 99.05. A assinatura de `gerarDanfse` e as opções são as mesmas: só o conteúdo do PDF muda. Veja a [migração](./migracao-0.12.md#de-0-12-1).
+Até a 0.12.1 a lib gerava o "DANFSe v2.0" da NT 008 v1.02, inclusive para as notas 99.02 a 99.05. A assinatura de `gerarDanfse` e as opções são as mesmas: só o conteúdo do PDF muda. Veja a [migração](./migracao-0.12.md#de-0-12-1). A 0.12.3 adota a v1.03.01, que só corrige a fórmula do "Total de Ajustes (Deduções/Reduções)" do ISSQN.
 :::
 
 ## `cliente.gerarDanfse(nfse)`
@@ -199,7 +199,7 @@ O PDF segue os modelos "DANFSe v2.1" (Anexo I) e "DANFSe Especial v1.0" (Anexo I
 
 **Aguarda o release 4 da NT 009**
 
-O "DANFSe v2.1" e o Especial imprimem quatro informações do Simples Nacional que ainda não estão em nenhum XSD publicado: são do release 4 da NT 009, previsto para 24/12/2026. A lib não imprime valor de campo que o XSD não tem. Até adotar esse bundle:
+O "DANFSe v2.1" e o Especial imprimem quatro informações do Simples Nacional que ainda não estão em nenhum XSD publicado: são do release 4 da NT 009, previsto para 15/01/2027. A lib não imprime valor de campo que o XSD não tem. Até adotar esse bundle:
 
 | No DANFSe | Campo da NFS-e | Como sai hoje |
 |---|---|---|
