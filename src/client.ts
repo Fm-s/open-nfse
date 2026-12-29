@@ -701,7 +701,9 @@ export class NfseClient<L extends Layout = Layout> {
       }
       // Pedido de evento de outro layout: a Sefin deste cliente o recusaria
       // por schema (E1235) e a entrada seria apagada com a operação ainda por
-      // fazer. Não reenvia — fica para um cliente do layout dela.
+      // fazer. Não reenvia — fica para um cliente do layout dela. A entrada
+      // não é regravada: nada foi tentado, e um `notBefore` novo adiaria o
+      // reenvio pelo cliente certo quando os dois compartilham o store.
       const layoutDoPedido = layoutDoPedidoPendente(entry.xmlAssinado);
       if (layoutDoPedido !== undefined && layoutDoPedido !== this.layout) {
         const error = new LayoutMismatchError(this.layout, layoutDoPedido);
@@ -713,7 +715,6 @@ export class NfseClient<L extends Layout = Layout> {
           versaoDoLayout: VERSAO_DO_LAYOUT[this.layout],
           layout: this.layout,
         });
-        await this.keepPending(store, entry, error);
         results.push({ id: entry.id, status: 'still_pending', error });
         continue;
       }

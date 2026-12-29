@@ -1694,7 +1694,7 @@ describe('NfseClient — NFS-e autorizada com resposta ilegível, logger e recon
     expect(item.error).toMatchObject({ expected: 'nt009', received: 'nt004' });
     const stored = await store.list();
     expect(stored).toHaveLength(1);
-    expect(stored[0]?.attempts).toBe(2);
+    expect(stored[0]?.attempts).toBe(1); // nada foi enviado: não conta como tentativa
     expect(warns).toContainEqual([
       'nfse.replay.evento_outro_layout',
       {
@@ -1708,6 +1708,37 @@ describe('NfseClient — NFS-e autorizada com resposta ilegível, logger e recon
     ]);
     expect(mockAgent.pendingInterceptors()).toHaveLength(1); // nenhum POST
     await c.close();
+  });
+
+  it('replay: cliente de outro layout não adia o evento para o cliente certo (store compartilhado, backoff próprio)', async () => {
+    mockAgent
+      .get(SEFIN)
+      .intercept({ path: `/SefinNacional/nfse/${CHAVE}/eventos`, method: 'POST' })
+      .reply(400, rejeicao('E0840'));
+    const store = await storeComCancelamento('1.01');
+    const antes = structuredClone(await store.list());
+    const save = vi.spyOn(store, 'save');
+    const computeNotBefore = vi.fn((_e: Error, now: Date) => new Date(now.getTime() + 3_600_000));
+    const cliente = <T extends 'nt004' | 'nt009'>(layout: T) =>
+      new NfseClient({
+        layout,
+        ambiente: Ambiente.ProducaoRestrita,
+        certificado: { pfx, password: senha },
+        dispatcher: mockAgent,
+        retryStore: store,
+        retryPolicy: { computeNotBefore },
+      });
+    const nt009 = cliente('nt009');
+    for (let i = 0; i < 3; i++) await nt009.replayPendingEvents();
+    expect(await store.list()).toEqual(antes);
+    expect(save).not.toHaveBeenCalled();
+    expect(computeNotBefore).not.toHaveBeenCalled();
+
+    const nt004 = cliente('nt004');
+    expect(await nt004.replayPendingEvents()).toHaveLength(1);
+    mockAgent.assertNoPendingInterceptors(); // o POST saiu
+    await nt009.close();
+    await nt004.close();
   });
 
   it('replay: evento na versao do layout do cliente segue sendo reenviado', async () => {
