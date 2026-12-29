@@ -146,11 +146,17 @@ export interface ValoresInput {
    * exigem `'4'` (Não Incidência) — senão `RuleViolationError` E0532: no
    * `nt004`, só o 99.01.01; no `nt009`, todo 99.XX.XX (inclui locação 99.03 e
    * bens móveis 99.04.01). `'3'` (exportação) exige o grupo `serv/comExt`, que
-   * não tem input aqui: acrescente-o à DPS devolvida pelo `buildDps` e envie com
-   * `emitirDpsPronta`. O `emitir` lança `RuleViolationError` E0330.
+   * não tem input aqui, e em geral também `tribMun.cPaisResult` (E0590):
+   * acrescente-os à DPS devolvida pelo `buildDps` e envie com `emitirDpsPronta`.
+   * O `emitir` lança `RuleViolationError` E0330. `'2'` (imunidade) exige
+   * `tribMun.tpImunidade` e segue o mesmo caminho (E0592 no `emitir`).
    */
   readonly tribISSQN?: TipoTribISSQN;
-  /** Default `'1'` (sem retenção). */
+  /**
+   * Default `'1'` (sem retenção). `'3'` (retido pelo intermediário) exige o
+   * grupo `interm`, que não tem input aqui: monte com `buildDps` e envie com
+   * `emitirDpsPronta`. O `emitir` lança `RuleViolationError` E0264.
+   */
   readonly tpRetISSQN?: TipoRetISSQN;
   /**
    * Indicador de "sem total de tributos" (`'0'`) do choice `totTrib`. **Válido
@@ -168,6 +174,9 @@ export interface ValoresInput {
    * Total aproximado de tributos em **valor** (Lei da Transparência / IBPT) —
    * choice `totTrib`. Válido para qualquer regime; é o membro a usar para **Não
    * Optante** (junto de `pTotTrib`), que não pode usar `indTotTrib`/`pTotTribSN`.
+   *
+   * Só um membro do choice vai para a DPS. Com mais de um informado, vale o
+   * primeiro nesta ordem: `vTotTrib`, `pTotTrib`, `pTotTribSN`, `indTotTrib`.
    */
   readonly vTotTrib?: {
     readonly vTotTribFed: number;
@@ -205,9 +214,12 @@ export interface BuildDpsParamsBase {
   /** Default `new Date()`. */
   readonly dhEmi?: Date;
   /**
-   * Competência (mês/ano) da prestação do serviço. Default `new Date()` (hoje).
-   * Para notas com competência retroativa (ex.: serviço prestado no mês anterior)
-   * informe explicitamente — o default não deduz nada de `dhEmi`.
+   * Data de competência da prestação do serviço (`dCompet`, dia completo).
+   * Default: o dia de `dhEmi`. Não pode ser posterior à emissão (E0015). Para
+   * competência retroativa (ex.: serviço prestado no mês anterior), informe.
+   *
+   * O dia serializado é o de Brasília: `new Date('2027-01-01')` é meia-noite UTC
+   * e sai como `2026-12-31`. Use `new Date('2027-01-01T00:00:00-03:00')`.
    */
   readonly dCompet?: Date;
   /** Versão do aplicativo emissor. Default `open-nfse/<VERSÃO_ATUAL>`. */
@@ -471,7 +483,8 @@ export function buildDps(params: BuildDpsParams): DPS {
   }
 
   const dhEmi = params.dhEmi ?? new Date();
-  const dCompet = params.dCompet ?? new Date();
+  // E0015 — competência ≤ emissão: "hoje" passaria de um `dhEmi` retroativo.
+  const dCompet = params.dCompet ?? dhEmi;
   const tpAmb = params.tpAmb ?? DEFAULT_TP_AMB;
 
   const Id = buildDpsId({
@@ -545,22 +558,87 @@ export function buildDps(params: BuildDpsParams): DPS {
  * `buildDps` do caminho `emitir` (cliente real e fake): a DPS segue direto para
  * o envio, então recusa também o que só dava para completar à mão no DTO.
  *
- * - E0330: exportação (`tribISSQN` 3) com `tpEmit=1` exige `serv/comExt`, que
- *   não tem input de alto nível. Não fica no `buildDps` porque quem o chama
- *   ainda pode acrescentar o `comExt` antes do `emitirDpsPronta`.
+ * Cada regra abaixo exige um grupo sem input de alto nível, então a Sefin
+ * recusaria a DPS sempre. Não ficam no `buildDps` porque quem o chama ainda pode
+ * acrescentar o grupo antes do `emitirDpsPronta`.
+ *
+ * - E0330: exportação (`tribISSQN` 3) → `serv/comExt`.
+ * - E0592: imunidade (`tribISSQN` 2) → `tribMun/tpImunidade`.
+ * - E0264: ISSQN retido pelo intermediário (`tpRetISSQN` 3) → `interm`.
+ * - E0370: serviços de obra → `serv/obra`.
+ * - E0390: item 12 (e, no `nt009`, subitem 17.10) → `serv/atvEvento`.
+ * - E0975: 99.05 no `nt009` → `IBSCBS/condominios`.
  *
  * @internal
  */
 export function buildDpsParaEmitir(params: BuildDpsParams): DPS {
   const dps = buildDps(params);
-  if (params.valores.tribISSQN === TipoTribISSQN.ExportacaoServico) {
+  const { valores, layout } = params;
+  // `String`: chamador JS sem o código (ou com número) cai na validação do XSD.
+  const cTribNac = String(params.servico.cTribNac);
+  const recusar = (rule: string, exigencia: string, campo: string): never => {
     throw new RuleViolationError(
-      'tribISSQN=3 (exportação de serviço) exige o grupo de comércio exterior (serv/comExt), que o emitir não recebe — monte a DPS com buildDps, acrescente infDPS.serv.comExt e envie com emitirDpsPronta — per E0330',
+      `${exigencia}, que o emitir não recebe — monte a DPS com buildDps, acrescente ${campo} e envie com emitirDpsPronta — per ${rule}`,
+      rule,
+    );
+  };
+  if (valores.tribISSQN === TipoTribISSQN.ExportacaoServico) {
+    recusar(
       'E0330',
+      'tribISSQN=3 (exportação de serviço) exige o grupo de comércio exterior (serv/comExt)',
+      'infDPS.serv.comExt (e, quando a E0590 exigir, infDPS.valores.trib.tribMun.cPaisResult)',
+    );
+  }
+  if (valores.tribISSQN === TipoTribISSQN.Imunidade) {
+    recusar(
+      'E0592',
+      'tribISSQN=2 (imunidade) exige o tipo de imunidade (tpImunidade)',
+      'infDPS.valores.trib.tribMun.tpImunidade',
+    );
+  }
+  if (valores.tpRetISSQN === TipoRetISSQN.RetidoPeloIntermediario) {
+    recusar(
+      'E0264',
+      'tpRetISSQN=3 (retido pelo intermediário) exige o intermediário identificado por CNPJ ou CPF (interm)',
+      'infDPS.interm',
+    );
+  }
+  if (CTRIBNAC_OBRA.has(cTribNac)) {
+    recusar('E0370', `cTribNac=${cTribNac} exige o grupo de obra (serv/obra)`, 'infDPS.serv.obra');
+  }
+  if (cTribNac.startsWith('12') || (layout === 'nt009' && cTribNac.startsWith('1710'))) {
+    recusar(
+      'E0390',
+      `cTribNac=${cTribNac} exige o grupo de atividade/evento (serv/atvEvento)`,
+      'infDPS.serv.atvEvento',
+    );
+  }
+  if (layout === 'nt009' && cTribNac.startsWith('9905')) {
+    recusar(
+      'E0975',
+      `cTribNac=${cTribNac} exige o grupo de operações de condomínios (IBSCBS/condominios)`,
+      'infDPS.IBSCBS.condominios',
     );
   }
   return dps;
 }
+
+/** E0370 — códigos de tributação nacional que exigem o grupo de obra (iguais nos dois layouts). */
+const CTRIBNAC_OBRA: ReadonlySet<string> = new Set([
+  '070201',
+  '070202',
+  '070401',
+  '070501',
+  '070502',
+  '070601',
+  '070602',
+  '070701',
+  '070801',
+  '071701',
+  '071901',
+  '141403',
+  '141404',
+]);
 
 // ---------------------------------------------------------------------------
 
@@ -812,7 +890,8 @@ function assertRegrasNt009(params: BuildDpsParamsNt009): void {
   // E0313 — MEI não informa código de tributação municipal.
   if (
     params.emitente.regime.opSimpNac === OpcaoSimplesNacional.Mei &&
-    params.servico.cTribMun !== undefined
+    // String vazia não é serializada (`buildServ`): equivale a omitir.
+    params.servico.cTribMun
   ) {
     throw new RuleViolationError(
       'cTribMun não pode ser informado quando o emitente é MEI (opSimpNac=2) — per E0313',

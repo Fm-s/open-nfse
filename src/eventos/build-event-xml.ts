@@ -2,6 +2,7 @@
 // `Builder` do .d.ts não existe em runtime).
 import XMLBuilder from 'fast-xml-builder';
 import { RuleViolationError } from '../errors/validation.js';
+import { formatDateTime } from '../nfse/build-xml.js';
 import type {
   AmbienteGeradorEvento,
   JustificativaCancelamento,
@@ -176,11 +177,4 @@ function renderPedRegEvento(
   return options.includeXmlDeclaration === false
     ? body
     : `<?xml version="1.0" encoding="UTF-8"?>${body}`;
-}
-
-function formatDateTime(d: Date): string {
-  // Same rule as DPS: YYYY-MM-DDTHH:MM:SS-03:00 (Brasília, no DST).
-  const BR_OFFSET_MIN = -180;
-  const shifted = new Date(d.getTime() + BR_OFFSET_MIN * 60_000);
-  return `${shifted.toISOString().slice(0, 19)}-03:00`;
 }

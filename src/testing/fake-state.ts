@@ -50,8 +50,10 @@ export class FakeState {
   /** Próxima falha para `cancelar()`. */
   nextCancelFailure: ProgrammedFailure | undefined;
 
-  /** Contador auto-incrementado para gerar chaves/idDps determinísticos. */
+  /** Contador das NFS-e registradas — compõe a chave de acesso. */
   nextSequential = 1;
+  /** Próximo `nDPS` do `emitir` sem `nDPS` explícito. */
+  nextNDps = 1;
 
   reset(): void {
     this.emitted.clear();
@@ -69,5 +71,6 @@ export class FakeState {
     this.nextEmitFailure = undefined;
     this.nextCancelFailure = undefined;
     this.nextSequential = 1;
+    this.nextNDps = 1;
   }
 }

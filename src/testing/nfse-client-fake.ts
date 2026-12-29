@@ -22,6 +22,7 @@ import {
   NotFoundError,
 } from '../index.js';
 import { buildDpsParaEmitir } from '../nfse/build-dps.js';
+import { buildDpsXml } from '../nfse/build-xml.js';
 import { REGEX_CHAVE_ACESSO } from '../nfse/chave-acesso.js';
 import type { DPS, DpsFor, NFSe, NfseFor } from '../nfse/domain.js';
 import type {
@@ -36,13 +37,7 @@ import type {
 } from '../nfse/emit.js';
 import { runIdentifierValidation } from '../nfse/emit.js';
 import { REGEX_DPS_ID } from '../nfse/fetch-dps-status.js';
-import {
-  assertLayout,
-  assertNoForeignLayoutFields,
-  assertParamsLayout,
-  assertSameLayout,
-  type Layout,
-} from '../nfse/layout.js';
+import { assertLayout, assertParamsLayout, assertSameLayout, type Layout } from '../nfse/layout.js';
 import { VERSAO_DO_LAYOUT } from '../nfse/layout-ids.js';
 import type { NfseQueryResult } from '../nfse/types.js';
 import type { ConsultaOptions } from '../parametros-municipais/fetch.js';
@@ -209,6 +204,8 @@ export class NfseClientFake<L extends Layout = Layout> {
     // então guard offline (ex.: LayoutMismatchError, regras de buildDps) e
     // dry-run não a consomem.
     const dpsValidada = this.montarDps(params, params.nDPS ?? '1');
+    // Paridade com o real: decimais e datas só são conferidos na serialização.
+    buildDpsXml(dpsValidada);
 
     if (params.dryRun) {
       return {
@@ -221,7 +218,7 @@ export class NfseClientFake<L extends Layout = Layout> {
     const failure = this.consumeFailure('emit');
     this.throwIfRejection(failure);
 
-    const nDPS = params.nDPS ?? String(this.state.nextSequential++);
+    const nDPS = params.nDPS ?? String(this.state.nextNDps++);
     const dps = this.montarDps(params, nDPS);
 
     if (failure?.kind === 'transient') {
@@ -457,10 +454,10 @@ export class NfseClientFake<L extends Layout = Layout> {
   /** Guards offline do real para uma DPS pronta, antes do dry-run e da falha programada. */
   private guardsDpsPronta(dps: DPS, skipCpfCnpjValidation: boolean | undefined): void {
     assertSameLayout(this.layout, dps);
-    // Paridade com o real (buildDpsXml): campo do outro layout → LayoutMismatchError.
-    assertNoForeignLayoutFields(dps);
-    // Paridade com o real: DV de CPF/CNPJ.
+    // Paridade com o real: DV de CPF/CNPJ e a serialização (campo do outro
+    // layout → LayoutMismatchError; decimal/data inválidos → RuleViolationError).
     if (!skipCpfCnpjValidation) runIdentifierValidation(dps);
+    buildDpsXml(dps);
   }
 
   private throwIfRejection(failure: ProgrammedFailure | undefined): void {

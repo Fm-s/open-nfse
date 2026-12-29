@@ -282,6 +282,20 @@ describe('buildDpsXml', () => {
   });
 });
 
+describe('buildDpsXml — datas inválidas', () => {
+  it.each([
+    ['dhEmi', new Date('x'), 'TSDateTimeUTC'],
+    ['dCompet', new Date('x'), 'TSData'],
+    ['dCompet', '2026-12-01', 'TSData'],
+  ])('%s = %s → RuleViolationError %s', (campo, valor, rule) => {
+    const dps = dpsNt009Completa();
+    const infDPS = { ...dps.infDPS, [campo]: valor } as never;
+    expect(() => buildDpsXml({ ...dps, infDPS })).toThrow(
+      expect.objectContaining({ name: 'RuleViolationError', rule }),
+    );
+  });
+});
+
 describe('buildDpsXml — layout nt009', () => {
   it('DPS nt009 completa serializa e valida no XSD nt009', async () => {
     const xml = buildDpsXml(dpsNt009Completa());

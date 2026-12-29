@@ -69,6 +69,30 @@ describe('NfseClientFake.emitir', () => {
     expect('status' in r && r.status).toBe('ok');
   });
 
+  it('emitir numera o nDPS em sequência, sem pular', async () => {
+    const fake = new NfseClientFake({ layout: 'nt004' });
+    const ids: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const r = await fake.emitir(baseEmitirParams());
+      if (r.status !== 'ok') throw new Error('status inesperado');
+      ids.push(r.nfse.nfse.infNFSe.DPS.infDPS.nDPS);
+    }
+    expect(ids).toEqual(['1', '2', '3']);
+    expect(new Set(fake.emittedChaves).size).toBe(3);
+  });
+
+  it.each([
+    ['vServ negativo', { valores: { ...baseEmitirParams().valores, vServ: -1 } }],
+    ['data inválida', { dCompet: new Date('x') }],
+  ])('emitir recusa %s como o real, sem consumir a falha programada', async (_n, extra) => {
+    const fake = new NfseClientFake({ layout: 'nt004' });
+    fake.failNextEmit({ kind: 'rejection', codigo: 'E401', descricao: 'x' });
+    await expect(fake.emitir({ ...baseEmitirParams(), ...extra })).rejects.toBeInstanceOf(
+      RuleViolationError,
+    );
+    await expect(fake.emitir(baseEmitirParams())).rejects.toMatchObject({ codigo: 'E401' });
+  });
+
   it('emitir recusa exportação (tribISSQN=3) com E0330 sem consumir a falha programada, como o real', async () => {
     const fake = new NfseClientFake({ layout: 'nt004' });
     fake.failNextEmit({ kind: 'rejection', codigo: 'E401', descricao: 'x' });

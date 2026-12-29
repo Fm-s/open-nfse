@@ -385,6 +385,78 @@ describe('buildDps', () => {
     },
   );
 
+  // Regras que só o `emitir` recusa: falta um grupo sem input de alto nível.
+  it.each([
+    ['E0592', 'nt004', {}, { tribISSQN: TipoTribISSQN.Imunidade }],
+    ['E0592', 'nt009', {}, { tribISSQN: TipoTribISSQN.Imunidade }],
+    ['E0264', 'nt004', {}, { tpRetISSQN: TipoRetISSQN.RetidoPeloIntermediario }],
+    ['E0264', 'nt009', {}, { tpRetISSQN: TipoRetISSQN.RetidoPeloIntermediario }],
+    ['E0370', 'nt004', { cTribNac: '070202' }, {}],
+    ['E0370', 'nt009', { cTribNac: '141404' }, {}],
+    ['E0390', 'nt004', { cTribNac: '120101' }, {}],
+    ['E0390', 'nt009', { cTribNac: '120101' }, {}],
+    ['E0390', 'nt009', { cTribNac: '171001' }, {}],
+    ['E0330', 'nt004', {}, { tribISSQN: TipoTribISSQN.ExportacaoServico }],
+    ['E0975', 'nt009', { cTribNac: '990501' }, { tribISSQN: TipoTribISSQN.NaoIncidencia }],
+  ] as const)(
+    '%s no %s: emitir recusa, buildDps aceita — %o %o',
+    (rule, layout, servico, valores) => {
+      const p = baseParams();
+      const params = {
+        ...p,
+        layout,
+        servico: { ...p.servico, ...servico },
+        valores: { ...p.valores, ...valores },
+      };
+      expect(() => buildDps(params)).not.toThrow();
+      expect(() => buildDpsParaEmitir(params)).toThrow(expect.objectContaining({ rule }));
+    },
+  );
+
+  it.each([
+    ['nt004', '171001'], // o 17.10 só entrou na E0390 do nt009
+    ['nt004', '070301'],
+    ['nt009', '070301'],
+    ['nt009', '171101'],
+  ] as const)('emitir segue aceitando %s com cTribNac %s', (layout, cTribNac) => {
+    const p = baseParams();
+    const params = { ...p, layout, servico: { ...p.servico, cTribNac } };
+    expect(() => buildDpsParaEmitir(params)).not.toThrow();
+  });
+
+  it.each([undefined, 10101])('cTribNac %s (chamador JS) não vira TypeError', (cTribNac) => {
+    const p = baseParams();
+    const params = { ...p, servico: { ...p.servico, cTribNac: cTribNac as never } };
+    expect(() => buildDpsParaEmitir(params)).not.toThrow();
+  });
+
+  it('dCompet omitido segue o dhEmi informado (E0015: competência ≤ emissão)', () => {
+    const dhEmi = new Date('2026-12-20T15:00:00Z');
+    expect(buildDps({ ...baseParams(), dhEmi }).infDPS.dCompet).toEqual(dhEmi);
+    const dCompet = new Date('2026-11-05T15:00:00Z');
+    expect(buildDps({ ...baseParams(), dhEmi, dCompet }).infDPS.dCompet).toEqual(dCompet);
+  });
+
+  it("MEI com cTribMun '' equivale a omitir (nt009) — E0313 só com valor", () => {
+    const p = baseParams();
+    const mei = {
+      ...p,
+      layout: 'nt009' as const,
+      emitente: {
+        ...p.emitente,
+        regime: {
+          opSimpNac: OpcaoSimplesNacional.Mei,
+          regEspTrib: RegimeEspecialTributacao.Nenhum,
+        },
+      },
+      valores: { vServ: 100 },
+    };
+    expect(() => buildDps({ ...mei, servico: { ...p.servico, cTribMun: '' } })).not.toThrow();
+    expect(() => buildDps({ ...mei, servico: { ...p.servico, cTribMun: '001' } })).toThrow(
+      expect.objectContaining({ rule: 'E0313' }),
+    );
+  });
+
   it('accepts a tributável line at the 5% ceiling without tripping the new guards', () => {
     expect(() =>
       buildDps({ ...baseParams(), valores: { ...baseParams().valores, aliqIss: 5 } }),

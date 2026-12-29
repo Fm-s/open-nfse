@@ -901,19 +901,27 @@ function buildSignature(s: Signature): object {
 
 const BR_OFFSET_MS = -180 * 60_000;
 
-function toBrt(d: Date): Date {
+/** Data inválida (chamador JS, `new Date('x')`) → erro tipado, não `RangeError`/`TypeError`. */
+function toBrt(d: Date, tipo: 'TSData' | 'TSDateTimeUTC'): Date {
+  if (typeof d?.getTime !== 'function' || Number.isNaN(d.getTime())) {
+    throw new RuleViolationError(
+      `data inválida: ${String(d)} — informe um Date válido — per ${tipo}`,
+      tipo,
+    );
+  }
   return new Date(d.getTime() + BR_OFFSET_MS);
 }
 
-function formatDateTime(d: Date): string {
-  return `${toBrt(d).toISOString().slice(0, 19)}-03:00`;
+/** `TSDateTimeUTC` no fuso de Brasília (-03:00, sem horário de verão) — DPS e eventos. */
+export function formatDateTime(d: Date): string {
+  return `${toBrt(d, 'TSDateTimeUTC').toISOString().slice(0, 19)}-03:00`;
 }
 
 export function formatDate(d: Date): string {
   // Campos date-only (TSData): a data no fuso de Brasília (-03:00), como o resto
   // da lib (datetimes saem com offset -03:00). O parser ancora date-only em
   // meia-noite BR (coerceDateOnly), então o round-trip é estável.
-  const iso = toBrt(d).toISOString();
+  const iso = toBrt(d, 'TSData').toISOString();
   return iso.slice(0, 10);
 }
 
