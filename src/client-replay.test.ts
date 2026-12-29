@@ -209,6 +209,30 @@ describe('replay e retry — nenhuma operação se perde', () => {
       },
     );
 
+    it.each(['', 'AAAA'])(
+      'rejeição com eventoXmlGZipB64 "%s" é rejeição, nunca evento registrado',
+      async (eventoXmlGZipB64) => {
+        const corpo = {
+          ...meta,
+          erro: [{ codigo: 'E0822', descricao: 'prazo expirado' }],
+          eventoXmlGZipB64,
+        };
+        responder('POST', EVENTOS, 400, corpo);
+        responder('POST', EVENTOS, 400, corpo);
+        const c = cliente({ retryStore: await storeCom(cancelamento()) });
+        await expect(c.cancelar(cancelarParams)).rejects.toMatchObject({ codigo: 'E0822' });
+        expect((await c.replayPendingEvents())[0]?.status).toBe('failed_permanent');
+        await c.close();
+      },
+    );
+
+    it('evento vazio sem mensagem de erro não é dado como registrado', async () => {
+      responder('POST', EVENTOS, 201, { ...meta, eventoXmlGZipB64: '' });
+      const c = cliente({ retryStore: createInMemoryRetryStore() });
+      await expect(c.cancelar(cancelarParams)).rejects.toBeInstanceOf(ReceitaRejectionError);
+      await c.close();
+    });
+
     it('replay: aceito mas ilegível → success_unreadable, entrada removida', async () => {
       responder('POST', EVENTOS, 201, { ...meta, eventoXmlGZipB64: 'AAAA' });
       const store = await storeCom(cancelamento());

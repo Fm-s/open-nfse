@@ -79,13 +79,17 @@ export async function postEvento(
   }
 
   if (isSuccessBody(body)) {
-    // Daqui em diante o evento existe: falha de leitura não é falha do pedido.
+    // A Sefin só devolve o <evento> registrado: falha de leitura não é falha do pedido.
     let xmlEvento: string | undefined;
     let evento: EventoProcessado;
     try {
       xmlEvento = gzipBase64DecodeToText(body.eventoXmlGZipB64);
       evento = parseEventoXml(xmlEvento);
     } catch (cause) {
+      // Com mensagem de erro no corpo, é rejeição: dizer que o evento foi
+      // registrado faria o chamador dar por cancelada uma nota ativa.
+      const rejection = receitaRejectionFromResponseErro(body, { cause });
+      if (rejection) throw rejection;
       throw new UnreadableRegisteredEventoError({
         chaveAcesso,
         ...(xmlEvento !== undefined ? { xmlEvento } : {}),
@@ -116,5 +120,6 @@ export async function postEvento(
 }
 
 function isSuccessBody(body: SefinEventoBody): body is SefinEventoSuccessBody {
-  return typeof (body as SefinEventoSuccessBody).eventoXmlGZipB64 === 'string';
+  const evento = (body as SefinEventoSuccessBody).eventoXmlGZipB64;
+  return typeof evento === 'string' && evento.length > 0;
 }
