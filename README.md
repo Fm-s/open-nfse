@@ -122,6 +122,7 @@ A biblioteca acompanha os XSDs e as Notas Técnicas publicados no Portal da NFS-
 - Banco de dados, fila e agendador. A biblioteca define as interfaces (`DpsCounter`, `RetryStore`, `ParametrosCache`) e a aplicação fornece o armazenamento.
 - Registro de eventos além do cancelamento. Os demais tipos, como manifestação e eventos de ofício, são lidos quando chegam pela distribuição por NSU, mas não são enviados.
 - Emissão por decisão administrativa ou judicial, que é o serviço do Emissor Público Web, e o Cadastro Nacional de Contribuintes (CNC).
+- NFS-e Digi (NT 011), o modelo para plataformas e serviços digitais, que envia grandes volumes de operações em lotes Protocol Buffers. O leiaute ainda é preliminar.
 - NF-e (nota de produto) e integrações com ERPs.
 
 Ainda não implementado: consulta de um evento específico na Sefin e lista de eventos de uma nota no ADN.

@@ -179,6 +179,7 @@ Explicitly out of scope — flag if a request pushes into these:
 - Web UI / dashboard — this is a library, not a product.
 - Persistence of emitted notes, retry queues, orchestration — consumer's responsibility.
 - Legacy municipal ABRASF emitters — obsolete in 2026.
+- NFS-e Digi (NT 011 v1.00, 2026-12-11) — high-volume batches for digital platforms (Protobuf/ReOps); a separate document model with a preliminary layout and no schedule or test environment yet. Not the same as `emitirEmLote`, which sends regular DPS one by one.
 - NF-e (produto) — different standard, different project.
 
 ## Tax-reform timeline
