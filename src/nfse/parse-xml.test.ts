@@ -641,9 +641,9 @@ describe('parseNfseXml — NFS-e nt009 máxima (todos os opcionais)', () => {
       vCalcAjusteBCISSQN: 30,
       tpBM: TipoBeneficioMunicipal.ReducaoPercentual,
       vCalcBM: 12.5,
-      vBC: 947.5,
+      vBC: 917.5,
       pAliqAplic: 2,
-      vISSQN: 18.95,
+      vISSQN: 18.35,
       vTotalRet: 7.25,
       vLiq: 973.8,
     });

@@ -155,12 +155,13 @@ export function dpsNt009Max(): DpsNt009 {
           documentos: {
             docAjusteBC: [
               {
-                tpAjusteBC: TipoAjusteBCNt009.OutrasDeducoesIssqn,
-                xTpAjusteBC: 'Outras deduções',
+                // 199 combina com o vAjusteBCISSQN (E0462); exige xTpAjusteBC (E0465).
+                tpAjusteBC: TipoAjusteBCNt009.OutrosReembolsos,
+                xTpAjusteBC: 'Outros reembolsos',
                 vTotDoc: 200,
                 vAjusteAplic: 30,
-                dtEmiDoc: new Date('2026-11-20T03:00:00Z'),
-                dtCompDoc: new Date('2026-11-21T03:00:00Z'),
+                dtEmiDoc: new Date('2026-11-21T03:00:00Z'),
+                dtCompDoc: new Date('2026-11-20T03:00:00Z'),
                 documento: {
                   dFeNacional: {
                     tipoChaveDFe: TipoChaveDFe.Nfse,
@@ -173,6 +174,13 @@ export function dpsNt009Max(): DpsNt009 {
                   CAEPF: '12345678901234',
                   IM: '112233',
                   xNome: 'Fornecedor de Teste',
+                  // Fornecedor com CNPJ exige o endereço nacional (E0492).
+                  end: {
+                    localidade: { endNac: { cMun: '2111300', CEP: '65030000' } },
+                    xLgr: 'Rua D',
+                    nro: '40',
+                    xBairro: 'Calhau',
+                  },
                   fone: '9837778888',
                   email: 'fornec@example.com',
                 },

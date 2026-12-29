@@ -752,27 +752,32 @@ function ajustesBcIbsCbs(nfse: NFSe, tipo: TipoModeloDanfse): number | undefined
   );
 }
 
-/** "Total de Ajustes (Deduções/Reduções)" do bloco do ISSQN. */
+/**
+ * "Total de Ajustes (Deduções/Reduções)" do bloco do ISSQN — NT 008 v1.03.01:
+ * `vRedBCBM + vAjusteBCISSQN + vCalcAjusteBCISSQN`, sem o ajuste do IBS/CBS.
+ * As duas parcelas de ajuste se somam: `vCalcAjusteBCISSQN` vem do percentual
+ * ou dos documentos, `vAjusteBCISSQN` é o valor informado (Anexo I, regra E1295).
+ *
+ * A NT só cita os campos do `nt009`. No `nt004`, as deduções são um `xs:choice`
+ * (`vCalcDR` ou `vDR`) e o `vCalcReeRepRes` também reduz a base do ISSQN, como
+ * na fórmula do `vBC` do XSD 1.01 e na NT 008 v1.02.
+ */
 function totalAjustesIssqn(nfse: NFSe): number | undefined {
-  const doIbsCbs =
-    nfse.layout === 'nt004'
-      ? nfse.infNFSe.IBSCBS?.valores.vCalcReeRepRes
-      : nfse.infNFSe.IBSCBS?.valores?.vCalcAjusteBCIBSCBS;
-  return somar(deducaoIssqn(nfse), doIbsCbs);
-}
-
-/** Dedução/redução da base do ISSQN: calculada pela Sefin ou, na falta, a informada na DPS. */
-function deducaoIssqn(nfse: NFSe): number | undefined {
+  const bm = nfse.infNFSe.DPS.infDPS.valores.trib?.tribMun?.BM;
+  const vRedBCBM = bm && 'vRedBCBM' in bm ? bm.vRedBCBM : undefined;
   if (nfse.layout === 'nt009') {
     const ajuste = nfse.infNFSe.DPS.infDPS.valores.vAjusteBC?.ajusteIssqn;
-    return (
-      nfse.infNFSe.valores.vCalcAjusteBCISSQN ??
-      (ajuste && 'vAjusteBCISSQN' in ajuste ? ajuste.vAjusteBCISSQN : undefined)
+    return somar(
+      vRedBCBM,
+      ajuste && 'vAjusteBCISSQN' in ajuste ? ajuste.vAjusteBCISSQN : undefined,
+      nfse.infNFSe.valores.vCalcAjusteBCISSQN,
     );
   }
   const informada = nfse.infNFSe.DPS.infDPS.valores.vDedRed;
-  return (
-    nfse.infNFSe.valores.vCalcDR ?? (informada && 'vDR' in informada ? informada.vDR : undefined)
+  return somar(
+    vRedBCBM,
+    nfse.infNFSe.valores.vCalcDR ?? (informada && 'vDR' in informada ? informada.vDR : undefined),
+    nfse.infNFSe.IBSCBS?.valores.vCalcReeRepRes,
   );
 }
 

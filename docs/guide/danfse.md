@@ -1,6 +1,6 @@
 # DANFSe — PDF da nota
 
-O DANFSe (Documento Auxiliar da NFS-e) é gerado **localmente** pela lib, nos dois modelos nacionais da **[NT 008 v1.03](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-008-se-cgnfse-danfse-v1-03.pdf)**: o **"DANFSe v2.1"** (Anexo I, o modelo padrão) e o **"DANFSe Especial v1.0"** (Anexo II), das notas dos novos fatos geradores (`cTribNac` 99.02 a 99.05). A lib escolhe o modelo pela própria nota. Os dois são uma página A4 com cabeçalho, identificação e QR Code, as partes da operação (prestador, tomador, destinatário, intermediário), o serviço ou a operação, a tributação, o Simples Nacional, o valor total e as informações complementares. Funciona com NFS-e dos dois leiautes (`nt004` e `nt009`), sem rede e sem certificado.
+O DANFSe (Documento Auxiliar da NFS-e) é gerado **localmente** pela lib, nos dois modelos nacionais da **[NT 008 v1.03.01](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-008-se-cgnfse-danfse-20261215-v-1-03-01.pdf)**: o **"DANFSe v2.1"** (Anexo I, o modelo padrão) e o **"DANFSe Especial v1.0"** (Anexo II), das notas dos novos fatos geradores (`cTribNac` 99.02 a 99.05). A lib escolhe o modelo pela própria nota. Os dois são uma página A4 com cabeçalho, identificação e QR Code, as partes da operação (prestador, tomador, destinatário, intermediário), o serviço ou a operação, a tributação, o Simples Nacional, o valor total e as informações complementares. Funciona com NFS-e dos dois leiautes (`nt004` e `nt009`), sem rede e sem certificado.
 
 ::: warning NT 008/2026 — API oficial de geração suspensa desde 03/08/2026
 A geração do DANFSe passou a ser responsabilidade dos sistemas emissores. O caminho online da lib — as estratégias `'online'`/`'auto'` do `gerarDanfse` e o `consultarDanfse` — dependia dessa API e foi **removido**: `gerarDanfse` sempre renderiza localmente. A emissão manual pelo Portal Nacional não muda.
@@ -162,7 +162,7 @@ As outras partes das Informações Complementares e a linha de "Totais Aproximad
 
 ## Conformidade com a NT 008
 
-O PDF segue os modelos "DANFSe v2.1" (Anexo I) e "DANFSe Especial v1.0" (Anexo II) da NT 008 v1.03, de 02/12/2026. Quatro grupos de pontos para você conhecer. Os números de nota são os do item 2.4.5 da NT (modelo padrão), salvo indicação.
+O PDF segue os modelos "DANFSe v2.1" (Anexo I) e "DANFSe Especial v1.0" (Anexo II) da NT 008 v1.03.01, de 15/12/2026 (a v1.03, de 02/12/2026, com a fórmula do "Total de Ajustes" corrigida). Quatro grupos de pontos para você conhecer. Os números de nota são os do item 2.4.5 da NT (modelo padrão), salvo indicação.
 
 **Segue o texto da NT**
 
@@ -171,7 +171,7 @@ O PDF segue os modelos "DANFSe v2.1" (Anexo I) e "DANFSe Especial v1.0" (Anexo I
 - Linha "Regime Especial de Tributação" sempre impressa; linha "Benefício Municipal" suprimida quando vazia (nota 6).
 - Linha de PIS/COFINS impressa só para competência até 2026 (nota 7); o bloco federal continua.
 - `tpRetPisCofins = 1`: PIS/COFINS somados às contribuições sociais retidas e zerados no débito próprio.
-- "Total de Ajustes (Deduções/Reduções)" do ISSQN: em notas `nt009`, o ajuste da base de cálculo do ISSQN somado ao `vCalcAjusteBCIBSCBS`.
+- "Total de Ajustes (Deduções/Reduções)" do ISSQN: `vRedBCBM + vAjusteBCISSQN + vCalcAjusteBCISSQN`, sem o ajuste do IBS/CBS (v1.03.01). O ajuste informado na DPS e o calculado pela Sefin (do percentual ou dos documentos) se somam, como no `vBC` (regra E1295 do Anexo I).
 - "Ajustes da Base de Cálculo" do IBS/CBS: a soma inclui o `vAjusteBCIBSCBSComExt` e é impressa **sem sinal**, mesmo quando o resultado é negativo. No modelo padrão: `vDescIncond + vCalcAjusteBCIBSCBS + vISSQN + vPis + vCofins + vAjusteBCIBSCBSComExt`. No Especial sai o `vISSQN` e entra o `vCalcAjusteBCLocImoveis`.
 - "Valor Líquido da NFS-e + IBS/CBS" repete o `vLiq` quando a DPS não tem o grupo `IBSCBS`.
 - Bloco "Simples Nacional" ausente quando o prestador não é optante (item 2.3.3 e nota 5); a segunda linha do bloco é suprimida quando nenhum dos seus campos tem dado (nota 6).
@@ -190,7 +190,7 @@ O PDF segue os modelos "DANFSe v2.1" (Anexo I) e "DANFSe Especial v1.0" (Anexo I
 - Título do Especial: `DANFSe Especial v1.0`, como o item 3.4 da NT o escreve; o desenho do Anexo II traz `DANFSe Especial – v1.0`. A regra de "vale o desenho" é para a posição dos campos, não para um texto que a NT cita literalmente.
 - "Totais Aproximados" do Simples Nacional: a alíquota única sai depois do prefixo da Lei nº 12.741/2012 — `Totais Aproximados dos Tributos cfe. Lei nº 12.741/2012: Alíquota no Simples Nacional: x,xx %`; o texto da nota 12 também pode ser lido como a forma curta, sem o prefixo. Quem optou por não informar sai com traços.
 - `vCalcAjusteBCLocImoveis` entra só na soma "Ajustes da Base de Cálculo" do DANFSe Especial. No modelo padrão fica fora dela e do "Total de Ajustes (Deduções/Reduções)" — leitura literal das tabelas da NT.
-- Notas `nt004` (versão 1.01): a NT 008 v1.03 descreve só os campos da versão 1.02. Para o `nt004` vale o mapeamento de campos que a lib já usava, sob os rótulos novos; as somas dos ajustes mantêm os componentes de antes, e a do IBS/CBS também sai sem sinal.
+- Notas `nt004` (versão 1.01): a NT 008 v1.03 descreve só os campos da versão 1.02. Para o `nt004` vale o mapeamento de campos que a lib já usava, sob os rótulos novos. O "Total de Ajustes" do ISSQN é `vRedBCBM + (vCalcDR ou vDR) + vCalcReeRepRes`, como na fórmula do `vBC` do XSD 1.01; a soma do IBS/CBS mantém os componentes de antes e também sai sem sinal.
 - Nota com mais de uma unidade imobiliária (`nt009`) no modelo padrão: uma parte `Inf. Imóvel` por unidade, e as inscrições imobiliárias (da obra e das unidades) em um `Insc. Imob.` só, separadas por vírgula. Os itens de pedido também vão separados por vírgula em um `Item Ped.`.
 - Tamanho das Informações Complementares: 2.000 caracteres. Se as outras partes sozinhas passarem disso, o `Inf. Cont.` é descartado e o texto restante é cortado em 2.000 caracteres, com `...`.
 - Ordem de ajuste quando a página não comporta o conteúdo ([acima](#uma-pagina)): o `Inf. Cont.` é o primeiro a ser reduzido; a descrição e as linhas de Endereço/E-mail cedem antes de qualquer outra parte das Informações Complementares, e antes de uma lista do Especial ficar abaixo do limite da NT.

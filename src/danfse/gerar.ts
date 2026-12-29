@@ -24,7 +24,7 @@ export class InvalidDanfseFontError extends ValidationError {
 /**
  * Gera o DANFSe (Documento Auxiliar da NFS-e) em PDF a partir de uma `NFSe`
  * tipada — geralmente a resposta de `cliente.emitir()` ou `fetchByChave()` —,
- * num dos dois modelos da **NT 008 v1.03**, sempre em uma página A4:
+ * num dos dois modelos da **NT 008 v1.03.01**, sempre em uma página A4:
  *
  * - **"DANFSe v2.1"** (Anexo I), o modelo padrão: cabeçalho, identificação e
  *   QR Code, prestador, tomador, destinatário, intermediário, serviço,

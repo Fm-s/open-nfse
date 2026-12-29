@@ -507,13 +507,14 @@ describe('fixture máxima nt009 — serviço, tributos e totais', () => {
       beneficio: {
         tipo: 'Redução da BC em %',
         calculo: 'R$ 12,50',
-        totalAjustes: 'R$ 40,00',
+        // NT 008 v1.03.01: vAjusteBCISSQN (30) + vCalcAjusteBCISSQN (30); o ajuste do IBS/CBS não entra.
+        totalAjustes: 'R$ 60,00',
         descontoIncondicionado: 'R$ 10,00',
       },
-      baseCalculo: 'R$ 947,50',
+      baseCalculo: 'R$ 917,50',
       aliquota: '2,00 %',
       retencao: 'Não Retido',
-      issqnApurado: 'R$ 18,95',
+      issqnApurado: 'R$ 18,35',
     });
   });
 
@@ -521,8 +522,8 @@ describe('fixture máxima nt009 — serviço, tributos e totais', () => {
     expect(m.ibsCbs).toEqual({
       cstClassTrib: '000 / 000001',
       indicadorOperacao: '100301 / 2111300 / São Luís / MA',
-      // 10 (vDescIncond) + 10 (vCalcAjusteBCIBSCBS) + 18,95 (vISSQN) - 12,50 (vAjusteBCIBSCBSComExt)
-      ajustesBaseCalculo: 'R$ 26,45',
+      // 10 (vDescIncond) + 10 (vCalcAjusteBCIBSCBS) + 18,35 (vISSQN) - 12,50 (vAjusteBCIBSCBSComExt)
+      ajustesBaseCalculo: 'R$ 25,85',
       baseCalculo: 'R$ 800,00',
       reducoesAliquota: '0,05 % / 0,06 % / 0,07 %',
       aliquotaIbs: '0,10 % / 0,20 %',
@@ -625,12 +626,37 @@ describe('casos dirigidos — tributos', () => {
     ).toBe('- / - / US');
   });
 
-  it('nt009: sem o valor calculado pela Sefin, a dedução do ISSQN vem da DPS', () => {
+  it('nt009: sem o valor calculado pela Sefin, o total de ajustes é o informado na DPS', () => {
     if (MAX.layout !== 'nt009') throw new Error('a fixture máxima é nt009');
     const { vCalcAjusteBCISSQN: _calc, ...valores } = MAX.infNFSe.valores;
     const m = montarModeloDanfse(comInf(MAX, { valores }));
-    // vAjusteBCISSQN da DPS (30) + vCalcAjusteBCIBSCBS (10); o ajuste de locação de imóveis não entra.
-    expect((m.issqn as BlocoIssqn).beneficio?.totalAjustes).toBe('R$ 40,00');
+    // vAjusteBCISSQN da DPS (30); vCalcAjusteBCIBSCBS (10) e locação de imóveis não entram.
+    expect((m.issqn as BlocoIssqn).beneficio?.totalAjustes).toBe('R$ 30,00');
+  });
+
+  it('nt009: total de ajustes soma vRedBCBM, vAjusteBCISSQN e vCalcAjusteBCISSQN (NT 008 v1.03.01)', () => {
+    const m = montarModeloDanfse(
+      comTrib(MAX, {
+        tribMun: {
+          tribISSQN: TipoTribISSQN.OperacaoTributavel,
+          tpRetISSQN: TipoRetISSQN.NaoRetido,
+          pAliq: 2,
+          BM: { nBM: '21113000100001', vRedBCBM: 5 },
+        },
+      }),
+    );
+    expect((m.issqn as BlocoIssqn).beneficio?.totalAjustes).toBe('R$ 65,00');
+  });
+
+  it('nt009: só o ajuste do IBS/CBS não preenche o total de ajustes do ISSQN', () => {
+    if (MAX.layout !== 'nt009') throw new Error('a fixture máxima é nt009');
+    const { vCalcAjusteBCISSQN: _calc, ...valores } = MAX.infNFSe.valores;
+    const { ajusteIssqn: _dps, ...vAjusteBC } = MAX.infNFSe.DPS.infDPS.valores.vAjusteBC ?? {};
+    const semAjusteIssqn = comDps(comInf(MAX, { valores }), {
+      valores: { ...MAX.infNFSe.DPS.infDPS.valores, vAjusteBC },
+    });
+    const m = montarModeloDanfse(semAjusteIssqn);
+    expect((m.issqn as BlocoIssqn).beneficio?.totalAjustes).toBe('-');
   });
 
   it('suspensão da exigibilidade e benefício informado só na DPS', () => {
@@ -644,6 +670,7 @@ describe('casos dirigidos — tributos', () => {
         },
       }),
     );
+    // nt004: o vRedBCBM entra no total de ajustes (NT 008 v1.03.01).
     expect(m.issqn).toMatchObject({
       suspensao: 'Exigibilidade Suspensa por Processo A...',
       numeroProcesso: 'PA-2026/15',
@@ -651,7 +678,7 @@ describe('casos dirigidos — tributos', () => {
       beneficio: {
         tipo: '-',
         calculo: 'R$ 7,50',
-        totalAjustes: '-',
+        totalAjustes: 'R$ 7,50',
         descontoIncondicionado: '-',
       },
     });
@@ -867,7 +894,8 @@ describe('casos dirigidos — tributos', () => {
     expect(m.informacoesComplementares.demais).toBe(
       'Inf. Imóvel - CIB: ABC12345 | Insc. Imob.: IMOB-4',
     );
-    // nt004: deduções/reduções = vCalcDR (ausente) + vCalcReeRepRes.
+    // nt004: total de ajustes = (vCalcDR ou vDR, ausentes) + vCalcReeRepRes + vRedBCBM (ausente),
+    // como na fórmula do vBC do XSD 1.01.
     expect((m.issqn as BlocoIssqn).beneficio?.totalAjustes).toBe('R$ 1,00');
   });
 });
@@ -898,9 +926,9 @@ describe('DANFSe v2.1 — campos do Simples Nacional e ajustes (NT 008 v1.03)', 
       ...MAX.infNFSe.DPS.infDPS.valores,
       vAjusteBC: { ...MAX.infNFSe.DPS.infDPS.valores.vAjusteBC, vAjusteBCIBSCBSComExt: -5000 },
     };
-    // 10 + 10 + 18,95 - 5000 = -4961,05
+    // 10 + 10 + 18,35 - 5000 = -4961,65
     expect(montarModeloDanfse(comDps(MAX, { valores })).ibsCbs.ajustesBaseCalculo).toBe(
-      'R$ 4.961,05',
+      'R$ 4.961,65',
     );
   });
 
