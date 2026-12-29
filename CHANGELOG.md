@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **`replayPendingEvents` não reenvia mais um pedido de evento de outro layout.** Um cancelamento pendente gravado por um cliente `nt004` (`versao="1.01"`) e drenado por um cliente `nt009` (ou o inverso) era reenviado à Sefin do cliente, recusado por schema (E1235) e **apagado do `RetryStore` como `failed_permanent`**, com o cancelamento ainda por fazer. Agora a entrada fica: o item volta como `still_pending`, com `LayoutMismatchError` (`expected` = layout do cliente, `received` = o do pedido) e `warn` `nfse.replay.evento_outro_layout`, até ser drenada por um cliente do layout dela — como já acontecia com as emissões de outro layout. O layout do pedido vem da `versao` do XML. O pedido não é reassinado em outra versão: não se sabe se a Sefin 1.02 aceita eventos de notas emitidas na 1.01.
+- A mensagem do `LayoutMismatchError` sem `field` passa a dizer "Documento do layout…" no lugar de "DPS do layout…", porque também vale para pedidos de evento.
+
 ## [0.12.2] — 2026-12-11
 
 O DANFSe local passa a seguir a **NT 008 v1.03** (datada de 02/12/2026, publicada no Portal da NFS-e em 11/12/2026; [PDF](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-008-se-cgnfse-danfse-v1-03.pdf)): o modelo padrão vira o **"DANFSe v2.1"** (Anexo I) e as notas dos novos fatos geradores (`cTribNac` 99.02 a 99.05) passam a sair no **"DANFSe Especial v1.0"** (Anexo II). A NT não traz prazo de adequação.

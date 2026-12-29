@@ -15,6 +15,7 @@ import type { FetchByNsuOptions, NsuQueryResult } from './dfe/types.js';
 import { OpenNfseError } from './errors/base.js';
 import { NotFoundError } from './errors/http.js';
 import { UnreadableAuthorizedNfseError } from './errors/receita.js';
+import { LayoutMismatchError } from './errors/validation.js';
 import {
   type CancelarParams,
   type CancelarResult,
@@ -55,7 +56,7 @@ import {
   fetchDpsStatus as fetchDpsStatusInternal,
 } from './nfse/fetch-dps-status.js';
 import { assertLayout, assertParamsLayout, assertSameLayout, type Layout } from './nfse/layout.js';
-import { VERSAO_DO_LAYOUT } from './nfse/layout-ids.js';
+import { LAYOUTS, VERSAO_DO_LAYOUT } from './nfse/layout-ids.js';
 import type { NfseQueryResult } from './nfse/types.js';
 import {
   createInMemoryParametrosCache,
@@ -165,6 +166,16 @@ const VERSAO_RAIZ_RE = /<(?:DPS|pedRegEvento)\b[^>]*?\bversao="([^"]*)"/;
 function layoutDaEmissaoPendente(entry: PendingEmission): Layout {
   if (entry.layout !== undefined) return entry.layout;
   return /<finNFSe>/.test(entry.xmlAssinado) ? 'nt009' : 'nt004';
+}
+
+/**
+ * Layout de um pedido de evento pendente, pela `versao` do XML assinado
+ * (`undefined` se a versão não for de nenhum layout). Vale também para
+ * entradas antigas sem `layout`, e é a `versao` que a Sefin confere no schema.
+ */
+function layoutDoPedidoPendente(xml: string): Layout | undefined {
+  const versao = VERSAO_RAIZ_RE.exec(xml)?.[1];
+  return LAYOUTS.find((l) => VERSAO_DO_LAYOUT[l] === versao);
 }
 
 function isEventoXmlSigned(xml: string | undefined | null): boolean {
@@ -648,8 +659,12 @@ export class NfseClient<L extends Layout = Layout> {
    * `nfse.replay.reconcile_outro_layout`) até ser drenada por um cliente do
    * layout dela. Um XML com `versao` diferente da do layout do cliente (por
    * exemplo, pendência `nt009` gravada pela `0.12.0-rc.2`) gera `warn`
-   * `nfse.replay.versao_divergente`. Drene o store com o cliente do layout
-   * antigo **antes** da virada (ver guia de migração 0.12).
+   * `nfse.replay.versao_divergente`. Um pedido de evento cuja `versao` é a do
+   * outro layout **não é reenviado** — a Sefin deste cliente o recusaria por
+   * schema e a entrada seria apagada: fica em `still_pending` com
+   * `LayoutMismatchError` (`warn` `nfse.replay.evento_outro_layout`) até ser
+   * drenado por um cliente do layout dele. Drene o store com o cliente do
+   * layout antigo **antes** da virada (ver guia de migração 0.12).
    *
    * **Contrato: single-threaded.** Esta função NÃO é segura para execução
    * concorrente — dois processos chamando-a ao mesmo tempo veriam a mesma
@@ -682,6 +697,24 @@ export class NfseClient<L extends Layout = Layout> {
       }
       if (isPendingEmission(entry)) {
         results.push(await this.replayEmissionEntry(state, store, entry));
+        continue;
+      }
+      // Pedido de evento de outro layout: a Sefin deste cliente o recusaria
+      // por schema (E1235) e a entrada seria apagada com a operação ainda por
+      // fazer. Não reenvia — fica para um cliente do layout dela.
+      const layoutDoPedido = layoutDoPedidoPendente(entry.xmlAssinado);
+      if (layoutDoPedido !== undefined && layoutDoPedido !== this.layout) {
+        const error = new LayoutMismatchError(this.layout, layoutDoPedido);
+        this.logger.warn('nfse.replay.evento_outro_layout', {
+          id: entry.id,
+          chaveNfse: entry.chaveNfse,
+          tipoEvento: entry.tipoEvento,
+          versao: VERSAO_DO_LAYOUT[layoutDoPedido],
+          versaoDoLayout: VERSAO_DO_LAYOUT[this.layout],
+          layout: this.layout,
+        });
+        await this.keepPending(store, entry, error);
+        results.push({ id: entry.id, status: 'still_pending', error });
         continue;
       }
       try {
