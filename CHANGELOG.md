@@ -5,7 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.12.3] — 2026-12-29
+## [0.12.3-rc.1] — 2026-12-29
+
+Candidata a versão, publicada na dist-tag `next`: `npm install open-nfse@next`. O `latest` continua na 0.12.2. Os testes usam respostas simuladas; a emissão e o cancelamento ainda não foram exercitados contra a Sefin real nesta versão.
 
 Versão de correções. Nenhuma assinatura muda; entram dois erros novos e um status novo no `ReplayItem`. Mudam o DANFSe (um total do ISSQN e a linha de PIS/COFINS), o replay, que deixa de perder operações em vários casos de borda, e o `emitir`, que recusa antes do envio notas que a Sefin sempre rejeita — veja a [migração](https://fm-s.github.io/open-nfse/guide/migracao-0.12#de-0-12-2).
 

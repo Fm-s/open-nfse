@@ -2,7 +2,7 @@
 
 > **Como usar:** cole no Claude Code: *"Leia `specs/standards-watch.md` e execute a verificação de mudanças no padrão."* Ao final de cada verificação, atualize a seção **Histórico de checagens** deste arquivo (e o "Radar do padrão" no README, se algo mudou).
 
-## Estado da lib na última checagem (2026-12-29; v0.12.2 publicada em 11/12/2026; 0.12.3 no branch `release/0.12.3`, não publicada)
+## Estado da lib na última checagem (2026-12-29; v0.12.2 publicada em 11/12/2026; 0.12.3-rc.1 no branch `release/0.12.3`)
 
 - **24/12/2026 — release 4 da NT 009 (Simples Nacional) adiado para 15/01/2027.** O cronograma (https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009, modificado em 24/12 15h16) traz "15/01/2026" para Produção Restrita e Produção — lido aqui como erro de digitação de 2027 — e segue "em desenvolvimento", sem XSD. Nada a adotar.
 - **18/12/2026 — NT 011 v1.00 (NFS-e Digi)**: documento novo para plataformas e serviços digitais, em Protocol Buffers e lotes de operações (ReOps), leiaute preliminar (Anexo X), sem cronograma nem ambiente de testes. Não substitui a NFS-e convencional. **Fora do escopo da lib** por ora.

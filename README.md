@@ -109,7 +109,7 @@ Como escolher e como migrar de um para o outro: [Leiautes](https://fm-s.github.i
 
 ## Versões
 
-A versão atual é a 0.12.3. As versões 0.11.x e anteriores estão descontinuadas no npm.
+A versão estável é a 0.12.2. A 0.12.3 está em teste como `0.12.3-rc.1`: `npm install open-nfse@next`. As versões 0.11.x e anteriores estão descontinuadas no npm.
 
 - O que mudou em cada versão: [CHANGELOG](./CHANGELOG.md).
 - Como atualizar: [guia de migração](https://fm-s.github.io/open-nfse/guide/migracao-0.12).
