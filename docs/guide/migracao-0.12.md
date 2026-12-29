@@ -349,6 +349,6 @@ A 0.12.2 corrige o mTLS no Bun: até a 0.12.1 a lib não apresentava o certifica
 
 Os tipos e as assinaturas são os mesmos. Três comportamentos mudam:
 
-- **Exportação de serviço:** `buildDps` e `emitir` com `tribISSQN: '3'` lançam `RuleViolationError` `E0330`. A exportação exige o grupo `comExt`, que o input de alto nível não tem. Se você chamava `buildDps` e acrescentava o `comExt` ao resultado, monte a `InfDPS` à mão e envie com `emitirDpsPronta`.
+- **Exportação de serviço:** `emitir` com `tribISSQN: '3'` lança `RuleViolationError` `E0330` antes do envio; até a 0.12.2, a Sefin rejeitava a nota e o `nDPS` já tinha sido consumido. A exportação exige o grupo `comExt`, que o `emitir` não recebe: monte a DPS com `buildDps`, acrescente `infDPS.serv.comExt` e envie com `emitirDpsPronta`. Quem já faz assim não precisa mudar nada.
 - **Cancelamento pendente de outro layout:** `replayPendingEvents` não o reenvia mais. O item volta como `still_pending`, com `LayoutMismatchError`, e fica no `RetryStore` até ser drenado por um cliente do layout dele ([seção 7](#virada-retrystore)).
-- **DANFSe:** o "Total de Ajustes (Deduções/Reduções)" do ISSQN segue a fórmula da NT 008 v1.03.01. O valor impresso muda só nas notas com redução da base por benefício municipal (`vRedBCBM`) ou, no `nt009`, com ajuste da base de cálculo. A linha de PIS/COFINS continua saindo nas notas de competência janeiro e fevereiro de 2027 — até a 0.12.2, ela sumia em janeiro.
+- **DANFSe:** o "Total de Ajustes (Deduções/Reduções)" do ISSQN segue a fórmula da NT 008 v1.03.01. O valor impresso muda só em notas `nt009` com ajuste da base de cálculo. A linha de PIS/COFINS continua saindo nas notas de competência janeiro e fevereiro de 2027 — até a 0.12.2, ela sumia em janeiro.
