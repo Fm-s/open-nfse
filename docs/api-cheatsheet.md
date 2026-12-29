@@ -36,7 +36,7 @@ NFS-e **autorizada** cuja resposta não pôde ser interpretada → `UnreadableAu
 |-----------------------|-----------------------------------------------------|----------------------------------------------------------------|
 | `cancelar`            | `(params: CancelarParams) → CancelarResult`         | Evento 101101; discriminated `ok` / `retry_pending`            |
 | `substituir`          | `(params: SubstituirParams<L>) → SubstituirResult<L>` | Emite nova DPS com `<subst>`; sistema gera o 105102. Valida um `subst` já presente na DPS contra os argumentos, E0042 e o pattern do motivo. Discriminado `ok` / `retry_pending` |
-| `replayPendingEvents` | `(override?: RetryStore) → ReplayItem[]`            | Cron-friendly, single-threaded; re-POSTa o mesmo `infDPS.Id` e reconcilia rejeição permanente (E0014/E1235) via `GET /dps/{id}` — só o 404 apaga a entrada |
+| `replayPendingEvents` | `(override?: RetryStore) → ReplayItem[]`            | Cron-friendly, single-threaded; re-POSTa o mesmo `infDPS.Id` e reconcilia rejeição permanente (E0014/E1235) via `GET /dps/{id}` — só o 404 da Sefin que recebeu a DPS apaga a entrada; evento de outro layout não é reenviado |
 
 #### Parâmetros municipais
 
@@ -58,7 +58,7 @@ Os TTLs estão em `DEFAULT_TTL_MS`.
 |-----------------------|----------------------------------------------------------------------------------------------------|
 | `gerarDanfse`         | `(nfse: NFSe, options?: GerarDanfseOptions) → Buffer`                                              |
 
-Renderer local nos modelos da NT 008 v1.03 a partir da 0.12.2 — "DANFSe v2.1" e, para notas com `cTribNac` 99.02 a 99.05, "DANFSe Especial v1.0", escolhido pela própria nota —, offline (não toca a rede nem carrega o certificado), para notas `nt004` e `nt009`. `GerarDanfseOptions` (tudo opcional): `situacao?: 'cancelada' | 'substituida'` (marca d'água), `canhoto?: boolean`, `nomeMunicipio?: (codigoIbge) => string | undefined`, `fontes?: { titulo?, tituloNegrito?, conteudo? }` (`Uint8Array` de arquivos TrueType/OpenType; arquivo inválido lança `InvalidDanfseFontError`). Para uma nota que você só tem pela chave: `fetchByChave(chave)` e depois `gerarDanfse(resultado.nfse)`. Detalhes em [DANFSe](./guide/danfse.md).
+Renderer local nos modelos da NT 008 v1.03.01 — "DANFSe v2.1" e, para notas com `cTribNac` 99.02 a 99.05, "DANFSe Especial v1.0", escolhido pela própria nota —, offline (não toca a rede nem carrega o certificado), para notas `nt004` e `nt009`. `GerarDanfseOptions` (tudo opcional): `situacao?: 'cancelada' | 'substituida'` (marca d'água), `canhoto?: boolean`, `nomeMunicipio?: (codigoIbge) => string | undefined`, `fontes?: { titulo?, tituloNegrito?, conteudo? }` (`Uint8Array` de arquivos TrueType/OpenType; arquivo inválido lança `InvalidDanfseFontError`). Para uma nota que você só tem pela chave: `fetchByChave(chave)` e depois `gerarDanfse(resultado.nfse)`. Detalhes em [DANFSe](./guide/danfse.md).
 
 #### Lifecycle
 | Método                | Assinatura                                           |
@@ -105,7 +105,7 @@ Reexportados do pacote raiz. As funções que recebem `httpClient` (`postEvento`
 | `createInMemoryDpsCounter` | `(initial?: number) → DpsCounter`                                                   | Counter em memória (testes/demos)                        |
 | `createInMemoryRetryStore` | `() → RetryStore`                                                                   | Store em memória (testes/demos)                          |
 | `createInMemoryParametrosCache` | `() → ParametrosCache`                                                         | Cache em memória (default do client)                     |
-| `gerarDanfse`              | `(nfse: NFSe, options?: GerarDanfseOptions) → Buffer`                               | PDF local nos modelos DANFSe v2.1 / Especial v1.0 da NT 008 v1.03 (pdfkit + QR code) |
+| `gerarDanfse`              | `(nfse: NFSe, options?: GerarDanfseOptions) → Buffer`                               | PDF local nos modelos DANFSe v2.1 / Especial v1.0 da NT 008 v1.03.01 (pdfkit + QR code) |
 | `buildCancelamentoXml`     | `(params: BuildCancelamentoXmlParams, options: BuildEventoXmlOptions /* { layout, includeXmlDeclaration? } */) → string` | XML do pedRegEvento 101101; `layout` obrigatório — define a `versao` (`1.01`/`1.02`) e o pattern da chave no `Id` |
 | `buildSubstituicaoXml`     | `(params: BuildSubstituicaoXmlParams, options: BuildEventoXmlOptions) → string`     | **Deprecated**: XML do pedRegEvento 105102, só para inspeção/testes de XSD — o 105102 é gerado pelo Sistema Nacional; use `substituir` |
 | `buildEventoPedidoId`      | `(params: BuildEventoPedidoIdParams /* { layout, chaveAcesso, tipoEvento } */) → string` | `infPedReg.Id` canônico; a chave é checada contra o `TSIdPedRegEvt` do `layout` (obrigatório) |
@@ -213,7 +213,7 @@ Enums que só existem num layout levam o sufixo `Nt004`/`Nt009`. Lista completa 
 
 ## Erros
 
-Todos herdam de `OpenNfseError` — a maioria via os grupos `HttpError` (→ `HttpStatusError`), `CertificateError` e `ValidationError`; `ReceitaRejectionError`, `UnreadableAuthorizedNfseError` e `ClientClosedError` herdam direto. Árvore e comportamento por método em [Erros tipados](./guide/erros.md).
+Todos herdam de `OpenNfseError` — a maioria via os grupos `HttpError` (→ `HttpStatusError`), `CertificateError` e `ValidationError`; `ReceitaRejectionError`, `UnreadableAuthorizedNfseError`, `UnreadableRegisteredEventoError`, `RetryStoreSaveError` e `ClientClosedError` herdam direto. Árvore e comportamento por método em [Erros tipados](./guide/erros.md).
 
 | Classe                            | Quando é lançado                                                            |
 |-----------------------------------|------------------------------------------------------------------------------|
@@ -240,10 +240,12 @@ Todos herdam de `OpenNfseError` — a maioria via os grupos `HttpError` (→ `Ht
 | `InvalidDpsIdParamError`          | Params de `buildDpsId` fora do formato                                       |
 | `InvalidEventoPedidoIdParamError` | Params de `buildEventoPedidoId` fora do formato                              |
 | `DpsAlreadySignedError`           | Tentativa de assinar um XML que já tem `<Signature>`                         |
-| `MissingRetryStoreError`          | Transiente sem `retryStore` configurado                                      |
+| `MissingRetryStoreError`          | Transiente sem `retryStore` configurado; `pending`                           |
+| `RetryStoreSaveError`             | Transiente e o `retryStore` não gravou; `pending`, `originalError`           |
 | `MissingDpsCounterError`          | `emitir(params)` sem `params.nDPS` e sem `dpsCounter`                         |
 | `ReceitaRejectionError`           | HTTP 400 com body de rejeição; `codigo`, `descricao`, `mensagens[]`          |
 | `UnreadableAuthorizedNfseError`   | NFS-e **autorizada** com resposta ilegível; `chaveAcesso`, `idDps`, `xmlNfse` — não reemita; nunca transiente |
+| `UnreadableRegisteredEventoError` | Evento **registrado** com resposta ilegível; `chaveAcesso`, `xmlEvento` — não repita; nunca transiente |
 | `ClientClosedError`               | Chamada após `cliente.close()`                                               |
 
 ## Types principais
@@ -266,7 +268,7 @@ Todos os DTOs de domínio (`src/nfse/domain.ts`; versão 1.01 no `nt004`, 1.02 n
 | `EmitLoteResult<L>`           | `{ items: EmitLoteItem<L>[], successCount, failureCount, skippedCount }` — item `'success'` \| `'success_unreadable'` \| `'failure'` \| `'skipped'` |
 | `CancelarResult` (discriminated) | `'ok'` \| `'retry_pending'`                                                                     |
 | `SubstituirResult<L>` (discriminated) | `{ status:'ok', novaNfse: NfseEmitResult<L> }` \| `{ status:'retry_pending', pending, error }` — sistema gera o 105102; transiente → RetryStore; sem rollback |
-| `ReplayItem`                  | `'success'` \| `'success_emission'` (`reconciledFrom?`) \| `'success_emission_unreadable'` \| `'still_pending'` \| `'failed_permanent'` |
+| `ReplayItem`                  | `'success'` \| `'success_unreadable'` \| `'success_emission'` (`reconciledFrom?`) \| `'success_emission_unreadable'` \| `'still_pending'` \| `'failed_permanent'`; todos com `storeError?` |
 | `PendingEvent` (discriminated)| `kind: 'emission' \| 'cancelamento_simples' \| 'cancelamento_por_substituicao' \| 'rollback_cancelamento'`; `layout?` de origem |
 | `ConsultaAliquotasResult`, `ConsultaBeneficioResult`, `ConsultaConvenioResult`, `ConsultaRegimesEspeciaisResult`, `ConsultaRetencoesResult` | parâmetros municipais normalizados |
 

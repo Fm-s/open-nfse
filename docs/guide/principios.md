@@ -8,7 +8,7 @@ Callers não veem XML, GZip, Base64, mTLS, XMLDSig — tudo entra e sai tipado. 
 
 ## 2. Erros tipados, uma classe por modo de falha
 
-`Error → OpenNfseError → grupo (HttpError/CertificateError/ValidationError) → concreto`. O ramo de status HTTP tem um nível a mais (`HttpError → HttpStatusError → NotFoundError`/`TooManyRequestsError`/…), e `ReceitaRejectionError` e `UnreadableAuthorizedNfseError` herdam direto de `OpenNfseError`. O caller escolhe a granularidade do catch (`ReceitaRejectionError` específico, `ServerError` para retry, `OpenNfseError` para re-throw com contexto). Hierarquia completa + exemplos em [Erros tipados](./erros.md).
+`Error → OpenNfseError → grupo (HttpError/CertificateError/ValidationError) → concreto`. O ramo de status HTTP tem um nível a mais (`HttpError → HttpStatusError → NotFoundError`/`TooManyRequestsError`/…), e `ReceitaRejectionError`, `UnreadableAuthorizedNfseError`, `UnreadableRegisteredEventoError` e `RetryStoreSaveError` herdam direto de `OpenNfseError`. O caller escolhe a granularidade do catch (`ReceitaRejectionError` específico, `ServerError` para retry, `OpenNfseError` para re-throw com contexto). Hierarquia completa + exemplos em [Erros tipados](./erros.md).
 
 ## 3. Sem estado interno, com primitives de orquestração e retry
 

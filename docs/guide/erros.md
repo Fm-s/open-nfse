@@ -34,11 +34,13 @@ Error
       │    ├─ InvalidDpsIdParamError
       │    ├─ InvalidEventoPedidoIdParamError
       │    ├─ DpsAlreadySignedError
-      │    ├─ MissingRetryStoreError
+      │    ├─ MissingRetryStoreError     (com pending)
       │    ├─ MissingDpsCounterError
       │    └─ RuleViolationError         (com rule: código do Anexo I ou tipo do XSD)
       ├─ ReceitaRejectionError           (concreto — com mensagens[], idDps, codigo, descricao)
       ├─ UnreadableAuthorizedNfseError   (concreto — NFS-e AUTORIZADA, resposta ilegível; chaveAcesso, idDps, xmlNfse)
+      ├─ UnreadableRegisteredEventoError (concreto — evento REGISTRADO, resposta ilegível; chaveAcesso, xmlEvento)
+      ├─ RetryStoreSaveError             (concreto — pendente não gravado; pending, originalError)
       └─ ClientClosedError               (concreto — pós cliente.close())
 ```
 
@@ -166,7 +168,9 @@ class InvalidCepError extends ValidationError {
 - **`LayoutMismatchError`** — DPS (ou `params` com `layout`) de um layout entregue a um cliente de outro, em `emitir`/`emitirDpsPronta`/`emitirEmLote`/`substituir`; ou DTO que carrega um campo exclusivo do outro layout (`field` preenchido; checado também em `buildDps`/`buildDpsXml`). Lançado antes de consumir o `DpsCounter`, assinar ou fazer I/O — `emitirEmLote` checa o lote inteiro antes do primeiro item.
 - **Leitura não lança por layout** — `fetchByChave`, `fetchByNsu` e `parseNfseXml` leem os dois layouts; campo inesperado para o layout detectado é ignorado com `warn` `nfse.parse.unexpected_field`.
 - **`MissingDpsCounterError`** — `emitir(params)` sem `params.nDPS` e sem `dpsCounter` configurado.
-- **`MissingRetryStoreError`** — transiente em `emitir`/`cancelar`/`substituir` sem `retryStore`. Na emissão o `nDPS` já foi consumido e o resultado no SEFIN é desconhecido — confira com `fetchDpsStatus` antes de reemitir.
+- **`MissingRetryStoreError`** — transiente em `emitir`/`cancelar`/`substituir` sem `retryStore`. Na emissão o `nDPS` já foi consumido e o resultado no SEFIN é desconhecido — confira com `fetchDpsStatus(err.pending.idDps)` antes de reemitir. `cause` traz a falha do envio.
+- **`RetryStoreSaveError`** — a mesma situação, com `retryStore` configurado, mas o `save` falhou. Grave `err.pending` quando o store voltar (`store.save(err.pending)`) e deixe o replay decidir; não reemita antes. `originalError` é a falha do envio, `cause` a do store.
+- **`UnreadableRegisteredEventoError` — o evento existe.** A Sefin registrou o cancelamento, mas a lib não conseguiu ler a resposta. Lançado por `cancelar`; no replay vira `success_unreadable`. Não repita o pedido: ele voltaria como evento já registrado.
 - **`ClientClosedError`** — qualquer método após `cliente.close()`. Single-shot por design; para reconectar, instancie um novo cliente.
 - **`gerarDanfse` não toca a rede** — renderiza localmente. Os erros possíveis são `InvalidDanfseFontError` (uma entrada de `fontes` não é um arquivo TrueType/OpenType; `err.face` diz qual) e `ClientClosedError` após `close()`. Um `nomeMunicipio` que lança não derruba a geração: o campo sai como `- / UF`.
 
@@ -177,7 +181,7 @@ class InvalidCepError extends ValidationError {
 - **Sempre transiente**: `NetworkError`, `TimeoutError`, `ServerError` (5xx), `TooManyRequestsError` (429).
 - **Transiente por código** (em `ReceitaRejectionError`): `E1217` ("Serviço paralisado para manutenção", Anexo IV) e `E1206` ("Certificado de Transmissão — Erro de acesso a LCR", Anexo I) — dois códigos da camada de recepção que são intermitentes.
 - **Permanente**: qualquer outro `ReceitaRejectionError` e tudo o mais — inclusive todo `ValidationError` (pré-checks locais, layout) e `CertificateError`.
-- **Nunca transiente, nem com classificador custom**: `UnreadableAuthorizedNfseError` — o parsing da NFS-e roda fora do caminho de retry, então ela nunca vira `retry_pending` nem vai para o `RetryStore`.
+- **Nunca transiente, nem com classificador custom**: `UnreadableAuthorizedNfseError` e `UnreadableRegisteredEventoError` — a nota ou o evento já existe, então nunca vira `retry_pending` nem vai para o `RetryStore`.
 
 Sobrescreva passando `isTransient: (err) => boolean` em `CancelarParams` ou `SubstituirParams` (não disponível em `EmitirParams`). O classificador custom vale só para a primeira tentativa: no `replayPendingEvents` a lib usa sempre o `defaultIsTransient`.
 

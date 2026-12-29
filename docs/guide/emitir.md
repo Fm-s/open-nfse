@@ -262,7 +262,7 @@ Tudo que cai em `retry_pending` (de `emitir`, `cancelar` ou `substituir`) é per
 | NFS-e encontrada            | `success_emission` (baixada via `GET /nfse/{chave}`), `reconciledFrom` = a rejeição | removida |
 | NFS-e de **outra** DPS      | `failed_permanent` + `warn` `nfse.replay.reconcile_mismatch` (ver abaixo)       | removida    |
 | 404                         | `failed_permanent` (`error` = a rejeição) — nenhuma NFS-e saiu dessa DPS       | removida    |
-| 404, mas a entrada é de **outro layout** e os layouts não compartilham a Sefin (Produção, ou `endpoints.sefin` sobrescrito) | `still_pending` + `warn` `nfse.replay.reconcile_outro_layout` — a nota pode existir na Sefin do outro layout; drene com um cliente desse layout | mantida |
+| 404 ou nota de outra DPS, mas a entrada é de **outro layout** e os layouts não compartilham a Sefin (Produção, ou `endpoints.sefin` sobrescrito) | `still_pending` + `warn` `nfse.replay.reconcile_outro_layout` — a nota pode existir na Sefin do outro layout; drene com um cliente desse layout | mantida, sem regravar |
 | falha transiente (inclui corpo malformado) | `still_pending` + `warn` `nfse.replay.reconcile_pending` | mantida     |
 | outra falha (401/403/400) | `still_pending` + `warn` `nfse.replay.reconcile_failed` — investigue: volta a cada varredura | mantida |
 
@@ -311,8 +311,14 @@ for (const item of items) {
       logger.info('replay evento ok', { id: item.id });
       break;
 
+    case 'success_unreadable':
+      // Cancelamento registrado, mas a lib não leu a resposta. Não repita.
+      logger.error('replay: evento sem DTO', { chave: item.error.chaveAcesso, causa: item.error.cause });
+      break;
+
     case 'still_pending':
-      // Transiente de novo — fica no store, próxima rodada tenta
+      // Transiente de novo, 401/403 num evento, ou pendência de outro layout.
+      // Fica no store, próxima rodada tenta.
       logger.warn('replay transient', { id: item.id, err: item.error.message });
       break;
 
@@ -437,7 +443,8 @@ Com defaults, essas falhas **nem chegam** à Receita:
 | `InvalidLayoutError`           | `layout` fora de `LAYOUTS` (chamador JS)                     |
 | `LayoutMismatchError`          | DPS/params de outro layout que o do cliente, ou campo exclusivo do outro layout (`err.field`) |
 | `MissingDpsCounterError`       | `emitir(params)` sem `params.nDPS` e sem `dpsCounter` configurado |
-| `MissingRetryStoreError`       | Transiente no POST sem `retryStore` para persistir — o único da tabela que ocorre **depois** do envio (`nDPS` já consumido) |
+| `MissingRetryStoreError`       | Transiente no POST sem `retryStore` para persistir. Ocorre **depois** do envio (`nDPS` já consumido); `err.pending` traz a DPS |
+| `RetryStoreSaveError`          | Transiente no POST e o `RetryStore` falhou ao gravar. Também **depois** do envio: grave `err.pending` antes de repetir |
 
 Todos herdam de `OpenNfseError` — [hierarquia completa](./erros.md).
 
@@ -500,7 +507,7 @@ const nfseAutorizada = await cliente.emitirDpsPronta(dps);
 console.log(nfseAutorizada.chaveAcesso);
 ```
 
-`buildDps` monta DPS completa a partir de ~10 campos semânticos (vs 50+ manuais) e tem um overload por layout: `layout: 'nt004'` devolve `DpsNt004`, `layout: 'nt009'` devolve `DpsNt009` (e aceita `ajusteBC`/`ibsCbs`). O campo `layout` do DTO é sintético — nunca vai para o XML; o que vai é a `versao`, que segue o layout. Defaults aplicados: `versao='1.01'` no `nt004` e `'1.02'` no `nt009`, `tpAmb='2'` (Homologação; no `emitir` do cliente o default segue o `ambiente` — ver [Setup](#setup)), `tpEmit='1'`, `dhEmi=now`, `dCompet=now`, `verAplic='open-nfse/<versão>'` (ex.: `open-nfse/0.12.0rc1`), `tribISSQN='1'`, `tpRetISSQN='1'`, `locPrest=emitente.codMunicipio` e, no `nt009`, `finNFSe='0'`.
+`buildDps` monta DPS completa a partir de ~10 campos semânticos (vs 50+ manuais) e tem um overload por layout: `layout: 'nt004'` devolve `DpsNt004`, `layout: 'nt009'` devolve `DpsNt009` (e aceita `ajusteBC`/`ibsCbs`). O campo `layout` do DTO é sintético — nunca vai para o XML; o que vai é a `versao`, que segue o layout. Defaults aplicados: `versao='1.01'` no `nt004` e `'1.02'` no `nt009`, `tpAmb='2'` (Homologação; no `emitir` do cliente o default segue o `ambiente` — ver [Setup](#setup)), `tpEmit='1'`, `dhEmi=now`, `dCompet=dhEmi`, `verAplic='open-nfse/<versão>'` (ex.: `open-nfse/0.12.0rc1`), `tribISSQN='1'`, `tpRetISSQN='1'`, `locPrest=emitente.codMunicipio` e, no `nt009`, `finNFSe='0'`.
 
 **Total de tributos (`totTrib`) depende do regime** (`opSimpNac`) — o builder seleciona o membro válido e rejeita o inválido (E0710/E0712/E0713):
 
@@ -509,6 +516,8 @@ console.log(nfseAutorizada.chaveAcesso);
 | MEI (`2`) | `indTotTrib='0'` (default automático) |
 | ME/EPP (`3`) | informe `pTotTribSN` (% aprox. do Simples) |
 | Não Optante (`1`) | informe `vTotTrib` **ou** `pTotTrib` (Lei da Transparência / IBPT) |
+
+Com mais de um membro informado, vale o primeiro nesta ordem: `vTotTrib`, `pTotTrib`, `pTotTribSN`, `indTotTrib`.
 
 Cobre o caso comum; para **tomador exterior, obra, atividade-evento**, dedução/redução e IBS/CBS no `nt004` (no `nt009`, ajuste de BC e IBS/CBS saem de `ajusteBC`/`ibsCbs`), construa `InfDPSNt004`/`InfDPSNt009` manualmente (todos os tipos RTC estão exportados) e monte a DPS como `{ layout: 'nt004', versao: '1.01', infDPS }` ou `{ layout: 'nt009', versao: '1.02', infDPS }` — o XSD de cada layout rejeita a `versao` do outro.
 

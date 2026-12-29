@@ -35,7 +35,9 @@ O `Id` do pedido é **determinístico** — `PRE` + chave + tipoEvento — para 
 Mesma estrutura do `emitir`: três cenários distintos.
 
 ```typescript
-import { ReceitaRejectionError, RuleViolationError } from 'open-nfse';
+import {
+  ReceitaRejectionError, RuleViolationError, UnreadableRegisteredEventoError,
+} from 'open-nfse';
 
 try {
   const r = await cliente.cancelar({ chaveAcesso, autor, cMotivo, xMotivo });
@@ -69,6 +71,11 @@ try {
     // Permanente. Típico: E0822 (prazo do município expirou), E0823 (valor
     // acima do limite do município), E0840 (NFS-e já cancelada/substituída).
     logger.error('cancel rejeitado', { codigo: err.codigo, descricao: err.descricao });
+    return;
+  }
+  if (err instanceof UnreadableRegisteredEventoError) {
+    // Cancelamento REGISTRADO; só a leitura da resposta falhou. Não repita.
+    logger.error('cancel sem DTO', { chave: err.chaveAcesso, causa: err.cause });
     return;
   }
   throw err;
@@ -185,9 +192,18 @@ for (const item of items) {
       await db.insert('nfse_eventos', { /* a partir de item.evento */ });
       break;
 
+    case 'success_unreadable':
+      // Cancelamento registrado, mas a lib não leu a resposta. Não repita.
+      await db.insert('nfse_eventos', {
+        chave_acesso: item.error.chaveAcesso,
+        xml_evento: item.error.xmlEvento ?? null,
+      });
+      break;
+
     case 'still_pending':
-      // Transiente de novo, ou reconciliação que não pôde decidir (falha no
-      // GET /dps/{id} que não seja 404). A entrada continua no store.
+      // Transiente de novo, reconciliação que não pôde decidir (falha no
+      // GET /dps/{id} que não seja 404), 401/403 num evento, ou pendência de
+      // outro layout. A entrada continua no store.
       logger.warn('ainda pendente', { id: item.id, err: item.error.message });
       break;
 
@@ -205,7 +221,7 @@ Rodar o replay N vezes não cria nota nem evento novos:
 - **Cancelamentos** — o reenvio usa o mesmo `Id` (`PRE` + chave + tipoEvento) e não cria segundo evento. Mas a lib **não reconcilia eventos**: se o POST original foi registrado antes do timeout, o re-POST volta rejeitado (id do evento já existe — E0802 — ou NFS-e já cancelada — E0840) e o item sai como `failed_permanent`. Antes de tratar como falha, confira se a NFS-e já está cancelada (eventos via distribuição por NSU).
 
 ::: warning Virada para o `nt009`
-O replay reenvia o XML assinado como está — não converte entre layouts. Drene as pendências (**emissões e cancelamentos**) com o cliente `nt004` antes de criar o cliente `nt009` (roteiro em [Migração 0.12 §7](./migracao-0.12.md#virada-retrystore)). O pedido de cancelamento leva a `versao` do layout que o assinou, e o XSD da 1.02 só aceita `versao="1.02"`; um cancelamento pendente rejeitado no replay não é reconciliado — sai como `failed_permanent`.
+O replay reenvia o XML assinado como está — não converte entre layouts. Drene as pendências (**emissões e cancelamentos**) com o cliente `nt004` antes de criar o cliente `nt009` (roteiro em [Migração 0.12 §7](./migracao-0.12.md#virada-retrystore)). O pedido de cancelamento leva a `versao` do layout que o assinou, e o XSD da 1.02 só aceita `versao="1.02"`; por isso um cliente `nt009` não reenvia um cancelamento `nt004`: o item fica em `still_pending`, com `LayoutMismatchError`.
 :::
 
 ## Interface `RetryStore`

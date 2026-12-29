@@ -200,7 +200,7 @@ O fake não conhece parâmetros municipais nem alíquotas de IBS/CBS: usa a alí
 - **Não valida assinatura XMLDSig** — a NFS-e sintetizada traz uma `Signature` com valores `FAKE_*`. Se seu código verifica a signature, faça mock também.
 - **Não executa o `replayPendingEvents` completo** — a função existe mas retorna `[]`. Se quiser testar replay, use um `RetryStore` de verdade + `NfseClient` com `MockAgent`.
 - **Não persiste pendentes em `failNextCancel({kind:'transient'})`** — cancelamento transiente joga `TimeoutError` direto. Emissão transiente (`emitir`, `substituir`) retorna `retry_pending` com um `PendingEmission` no formato do real (com `layout`, `idDps`, `nDPS`), mas XML fictício e sem tocar em nenhum `RetryStore`.
-- **Não simula nota autorizada com resposta ilegível** — `failNextEmit` só programa `rejection` ou `transient`; `UnreadableAuthorizedNfseError` e o status `success_unreadable` do `emitirEmLote` não saem do fake. Para testar esse caminho, use o `NfseClient` com `MockAgent`.
+- **Não simula nota autorizada com resposta ilegível** — `failNextEmit` só programa `rejection` ou `transient`; `UnreadableAuthorizedNfseError`, `UnreadableRegisteredEventoError` e o status `success_unreadable` não saem do fake. Para testar esse caminho, use o `NfseClient` com `MockAgent`.
 - **DANFSe** — `gerarDanfse` usa o mesmo renderer local do cliente real, com as mesmas opções (`situacao`, `canhoto`, `nomeMunicipio`, `fontes`).
 
 Esses limites são deliberados — o fake é para testar **o código do consumidor**, não o fluxo de retry interno da lib.

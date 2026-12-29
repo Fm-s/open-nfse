@@ -7,19 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.12.3] — 2026-12-29
 
-Versão de correções; os tipos e as assinaturas da API não mudam. Mudam o DANFSe (um total do ISSQN e a linha de PIS/COFINS), o replay de cancelamentos de outro layout e o `emitir` com exportação de serviço, que passa a lançar erro antes do envio — veja a [migração](https://fm-s.github.io/open-nfse/guide/migracao-0.12#de-0-12-2).
+Versão de correções. Nenhuma assinatura muda; entram dois erros novos e um status novo no `ReplayItem`. Mudam o DANFSe (um total do ISSQN e a linha de PIS/COFINS), o replay, que deixa de perder operações em vários casos de borda, e o `emitir`, que recusa antes do envio notas que a Sefin sempre rejeita — veja a [migração](https://fm-s.github.io/open-nfse/guide/migracao-0.12#de-0-12-2).
+
+### Added
+
+- **`UnreadableRegisteredEventoError`** — o cancelamento foi **registrado**, mas a lib não conseguiu ler a resposta. Carrega `chaveAcesso` e `xmlEvento`. Antes saía o erro cru do parser (ou `failed_permanent` no replay), como se o cancelamento tivesse falhado. Nunca é transiente. No replay vira o status novo **`success_unreadable`**: um `switch` exaustivo sobre `ReplayItem.status` precisa do caso novo para compilar.
+- **`RetryStoreSaveError`** — falha transiente cujo pendente o `RetryStore` não conseguiu gravar. Carrega `pending` (com o XML assinado e, na emissão, `idDps`/`nDPS`), `originalError` e, em `cause`, o erro do store. Antes subia só o erro do banco, sem indicar qual DPS tinha sido enviada. `MissingRetryStoreError` também passa a trazer `pending` e `cause`.
+- **`ReplayItem.storeError?`** — falha do `RetryStore` ao gravar ou remover a entrada durante o replay (log `nfse.replay.store_error`).
 
 ### Fixed
+
+- **Replay e cancelamento — operações que se perdiam ou saíam como falha:**
+  - Resposta vazia do `POST` de evento virava `TypeError`: o `cancelar` não gravava a pendência e o replay a apagava. Agora é `NetworkError`, transiente, como na emissão.
+  - Evento recusado com 401 ou 403 no replay (certificado ou credenciamento) apagava a entrada. Agora fica em `still_pending`, com `warn` `nfse.replay.evento_nao_autorizado`.
+  - Uma falha do `RetryStore` no meio da varredura rejeitava o `replayPendingEvents` inteiro e descartava as notas já autorizadas nela; e um `delete` que falhava logo após o sucesso transformava o item em `failed_permanent`. Agora cada item sai com o status real e o erro do store em `storeError`.
+  - Em Produção, uma emissão de outro layout era apagada quando a Sefin do cliente tinha uma nota alheia com o mesmo `infDPS.Id`. Agora fica em `still_pending`, como no 404. Fora da Sefin dela, a entrada também não é mais regravada: o `notBefore` novo adiava o cliente do layout certo.
+  - Cancelamentos `nt009` gravados pelas RCs da 0.12.0 (`versao="1.01"`) voltam a ser reenviados; nenhum cliente os drenaria.
+  - `GET /nfse/{chave}` vazio ou incompleto na reconciliação: vazio mantém a entrada; incompleto preserva a chave obtida no `GET /dps`.
+- **Certificado A1 com a cadeia no `.pfx`** — a lib usava o primeiro certificado do arquivo, que pode ser o da AC. Agora usa o que corresponde à chave privada (entre vários da mesma chave, o de validade mais longa) e lança `InvalidCertificateError` se não houver. Arquivo acima do limite de iterações do `node-forge` deixa de ser reportado como senha incorreta.
+- **Um `logger` que lança não derruba mais a operação**, e uma `RetryPolicy` que devolve algo diferente de uma `Date` válida cai em `undefined` com `warn`, em vez de ir para o store.
+- **`dCompet` omitido segue o `dhEmi`** informado. O default era o dia corrente, e uma emissão com `dhEmi` retroativo era rejeitada (E0015).
+- Data inválida na DPS ou no evento lança `RuleViolationError` (`TSData`/`TSDateTimeUTC`) em vez de `RangeError`; MEI com `cTribMun: ''` no `nt009` não cai mais na E0313; um `DpsCounter` que devolve número, comum em SQL, é aceito.
+- **`NfseClientFake`** — numera o `nDPS` em sequência (saía 1, 3, 5) e recusa valor negativo ou data inválida, como o cliente real.
+- **Tipos** — o pacote compila com `skipLibCheck: false` sem `@types/pdfkit` instalado.
 
 - **DANFSe — "Total de Ajustes (Deduções/Reduções)" do bloco do ISSQN pela NT 008 v1.03.01** (datada de 15/12/2026, publicada no Portal em 17/12/2026; [PDF](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-008-se-cgnfse-danfse-20261215-v-1-03-01.pdf)). A nova versão só corrige a fórmula desse campo: `vAjusteBCISSQN + vCalcAjusteBCISSQN`, **sem** o ajuste do IBS/CBS. A API não muda; o valor impresso muda em parte das notas `nt009`: o `vCalcAjusteBCIBSCBS` sai da soma, e o ajuste informado na DPS (`vAjusteBCISSQN`) e o calculado pela Sefin (`vCalcAjusteBCISSQN`, do percentual ou dos documentos) passam a ser somados — antes a lib imprimia o calculado e só usava o informado na falta dele, embora o Anexo I (regra E1295) some os dois no `vBC`. As notas `nt004` imprimem o mesmo valor de antes. O DANFSe continua sendo "DANFSe v2.1"; o resto da NT 008 v1.03.01 é igual à v1.03.
 - **DANFSe — a linha de PIS/COFINS sai até a competência de fevereiro de 2027**, nos dois modelos. A nota 7 da NT 008 v1.03.01 a limita ao fim de 2026, mas o STF manteve o PIS e a COFINS em vigor até 28/02/2027 (ADI 8053, decisão de 21/12/2026). A lib segue o que está em vigor e se afasta do texto da NT; sem a correção, as notas de janeiro e fevereiro sairiam sem a linha. A partir de março de 2027 ela deixa de ser impressa.
 - **`replayPendingEvents` não reenvia mais um pedido de evento de outro layout.** Um cancelamento pendente gravado por um cliente `nt004` (`versao="1.01"`) e drenado por um cliente `nt009` (ou o inverso) era reenviado à Sefin do cliente, recusado por schema (E1235) e **apagado do `RetryStore` como `failed_permanent`**, com o cancelamento ainda por fazer. Agora a entrada fica: o item volta como `still_pending`, com `LayoutMismatchError` (`expected` = layout do cliente, `received` = o do pedido) e `warn` `nfse.replay.evento_outro_layout`, até ser drenada por um cliente do layout dela — como já acontecia com as emissões de outro layout. O layout do pedido vem da `versao` do XML. O pedido não é reassinado em outra versão: não se sabe se a Sefin 1.02 aceita eventos de notas emitidas na 1.01. A entrada não é regravada (`attempts` e `notBefore` ficam como estavam), para não adiar o reenvio pelo cliente certo quando os dois layouts compartilham o store.
 - A mensagem do `LayoutMismatchError` sem `field` passa a dizer "Documento do layout…" no lugar de "DPS do layout…", porque também vale para pedidos de evento.
-- **`emitir` recusa `tribISSQN: '3'` (exportação de serviço) com `RuleViolationError` `E0330`.** Pela regra E0330 do Anexo I (nos dois layouts), uma DPS emitida pelo prestador com exportação exige o grupo de comércio exterior (`serv/comExt`), que o input de alto nível não tem: a Sefin rejeitava toda exportação feita por `emitir`, que já tinha consumido o `nDPS`. Agora o erro sai antes, sem consumir o contador nem tocar a rede (também no `dryRun` e no `NfseClientFake`). O `buildDps` continua aceitando a exportação: acrescente `infDPS.serv.comExt` à DPS devolvida e envie com `emitirDpsPronta`.
+- **`emitir` recusa com `RuleViolationError` as notas que a Sefin sempre rejeitava** por faltar um grupo que o input de alto nível não tem. O erro sai antes de consumir o `nDPS` e de tocar a rede (também no `dryRun` e no `NfseClientFake`):
+  - `tribISSQN: '3'`, exportação (`E0330`, grupo `comExt`); `tribISSQN: '2'`, imunidade (`E0592`, `tpImunidade`); `tpRetISSQN: '3'`, retenção pelo intermediário (`E0264`, `interm`);
+  - serviços de obra (`E0370`), do item 12 — e do subitem 17.10 no `nt009` — (`E0390`, `atvEvento`) e, no `nt009`, condomínios 99.05 (`E0975`).
+
+  O `buildDps` continua aceitando todas: acrescente o grupo à DPS devolvida e envie com `emitirDpsPronta` ([exemplo](https://fm-s.github.io/open-nfse/guide/migracao-0.12#de-0-12-2)). Na exportação, a E0590 costuma exigir também o `cPaisResult`.
 
 ### Security
 
-- **`node-forge` passa a exigir `^1.5.0`** (era `^1.4.4`), que corrige avisos de segurança de gravidade alta ([GHSA-4f2g-8g52-xpr2](https://github.com/advisories/GHSA-4f2g-8g52-xpr2) e outros). A lib só usa o `node-forge` para abrir o `.pfx` do próprio usuário, e não a validação de cadeia, a emissão de certificados nem o HTTP que os avisos cobrem. A leitura do certificado e as assinaturas não mudam.
+- **`node-forge` passa a exigir `^1.5.0`** (era `^1.4.4`), que corrige avisos de segurança de gravidade alta ([GHSA-4f2g-8g52-xpr2](https://github.com/advisories/GHSA-4f2g-8g52-xpr2) e outros). A lib só usa o `node-forge` para abrir o `.pfx` do próprio usuário, e não a validação de cadeia, a emissão de certificados nem o HTTP que os avisos cobrem. As assinaturas não mudam.
 
 ## [0.12.2] — 2026-12-11
 

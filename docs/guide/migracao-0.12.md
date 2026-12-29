@@ -347,8 +347,35 @@ A 0.12.2 corrige o mTLS no Bun: até a 0.12.1 a lib não apresentava o certifica
 
 ## 10. Da 0.12.2 para a 0.12.3 {#de-0-12-2}
 
-Os tipos e as assinaturas são os mesmos. Três comportamentos mudam:
+Nenhuma assinatura muda. O que pode pedir ajuste:
 
-- **Exportação de serviço:** `emitir` com `tribISSQN: '3'` lança `RuleViolationError` `E0330` antes do envio; até a 0.12.2, a Sefin rejeitava a nota e o `nDPS` já tinha sido consumido. A exportação exige o grupo `comExt`, que o `emitir` não recebe: monte a DPS com `buildDps`, acrescente `infDPS.serv.comExt` e envie com `emitirDpsPronta`. Quem já faz assim não precisa mudar nada.
+- **`ReplayItem` tem um status novo**, `success_unreadable`: cancelamento registrado cuja resposta a lib não conseguiu ler. Trate como sucesso. Um `switch` exaustivo em TypeScript deixa de compilar até receber o caso. Itens podem trazer `storeError`, quando o `RetryStore` falhou ([Integração](./integracao.md#storeerror)).
+- **`cancelar` pode lançar `UnreadableRegisteredEventoError`**: o cancelamento foi registrado; não repita.
+- **Falha ao gravar o pendente** lança `RetryStoreSaveError`, com o `pending` completo, no lugar do erro do seu banco (agora em `cause`).
+- **401/403 num cancelamento pendente** mantém a entrada em `still_pending`; antes, saía como `failed_permanent`.
+- **`emitir` recusa antes do envio** notas que a Sefin sempre rejeitava por faltar um grupo que ele não recebe: exportação (`E0330`), imunidade (`E0592`), retenção pelo intermediário (`E0264`), obra (`E0370`), eventos do item 12 (`E0390`) e condomínios (`E0975`). Monte a DPS com `buildDps`, acrescente o grupo e envie com `emitirDpsPronta`. Quem já faz assim não precisa mudar nada. O DTO é somente leitura; copie com spread:
+
+  ```typescript
+  const dps = buildDps({ layout: 'nt004', /* ... */ }); // valores.tribISSQN: '3'
+  const { infDPS } = dps;
+  const { trib } = infDPS.valores;
+  await cliente.emitirDpsPronta({
+    ...dps,
+    infDPS: {
+      ...infDPS,
+      serv: { ...infDPS.serv, comExt },
+      // E0590: país do resultado, quando o serviço é prestado no Brasil e o ISSQN
+      // é devido no estabelecimento do prestador (ou no do tomador, se ele está no
+      // exterior ou sem endereço). Nos demais casos a E0591 proíbe o campo.
+      valores: {
+        ...infDPS.valores,
+        trib: { ...trib, tribMun: { ...trib.tribMun, cPaisResult: 'US' } },
+      },
+    },
+  });
+  ```
+
+  O tomador no exterior também é acrescentado assim (`infDPS.toma`).
+- **`dCompet` omitido** é o dia do `dhEmi` informado, não mais o dia corrente.
 - **Cancelamento pendente de outro layout:** `replayPendingEvents` não o reenvia mais. O item volta como `still_pending`, com `LayoutMismatchError`, e fica no `RetryStore` até ser drenado por um cliente do layout dele ([seção 7](#virada-retrystore)).
 - **DANFSe:** o "Total de Ajustes (Deduções/Reduções)" do ISSQN segue a fórmula da NT 008 v1.03.01. O valor impresso muda só em notas `nt009` com ajuste da base de cálculo. A linha de PIS/COFINS continua saindo nas notas de competência janeiro e fevereiro de 2027 — até a 0.12.2, ela sumia em janeiro.

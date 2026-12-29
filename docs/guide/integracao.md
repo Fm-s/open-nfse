@@ -396,9 +396,13 @@ for (const r of results) {
     case 'failed_permanent':
       logger.error('permanent fail', r.id, r.error);
       break;
+    case 'success_unreadable': // cancelamento registrado, resposta ilegível — não repetir
+      logger.error('evento sem DTO', r.id, r.error);
+      break;
     case 'still_pending': // continua no store; volta na próxima varredura
       break;
   }
+  if (r.storeError) logger.error('RetryStore falhou', r.id, r.storeError);
   // entradas com notBefore no futuro nem aparecem em results
 }
 ```
@@ -413,11 +417,13 @@ O `id` de uma emissão é `emission:<idDps>` (de um evento, `<chave>:<tipoEvento
 | NFS-e achada, mas de **outra** DPS com o mesmo `infDPS.Id` (série/nDPS reaproveitados) | `failed_permanent` + `warn` `nfse.replay.reconcile_mismatch` | removida — reemitir com novo `nDPS` é seguro |
 | NFS-e achada (e é desta DPS), mas o XML baixado é ilegível ou o `GET /nfse/{chave}` falha de forma permanente | `success_emission_unreadable` (com a chave; sem `xmlNfse` quando o download falhou) | removida — não reemitir |
 | **404** | `failed_permanent` (nenhuma nota saiu dessa DPS) | removida — reemitir com novo `nDPS` é seguro |
-| **404**, mas a entrada é de **outro layout** que o do cliente e os layouts não compartilham a Sefin (Produção, ou cliente com `endpoints.sefin` sobrescrito) | `still_pending` + `warn` `nfse.replay.reconcile_outro_layout` | mantida — o 404 veio de outra Sefin e não prova nada; drene com um cliente do layout da entrada |
+| **404** ou nota de outra DPS, mas a entrada é de **outro layout** que o do cliente e os layouts não compartilham a Sefin (Produção, ou cliente com `endpoints.sefin` sobrescrito) | `still_pending` + `warn` `nfse.replay.reconcile_outro_layout` | mantida, sem regravar — a resposta veio de outra Sefin e não prova nada; drene com um cliente do layout da entrada |
 | Falha transiente ou corpo malformado (ou falha transiente no `GET /nfse/{chave}` que vem em seguida) | `still_pending` (`warn` `nfse.replay.reconcile_pending` quando a falha é do `GET /dps`) | mantida |
 | 401 / 403 / 400 | `still_pending` + `warn` `nfse.replay.reconcile_failed` | mantida — investigue (permissão do certificado, proxy); volta a cada varredura |
 
-**Só o 404 da Sefin que recebeu a DPS apaga uma emissão como falha**: a lib nunca descarta uma emissão sem saber se a nota existe — um `failed_permanent` errado levaria a reemitir e duplicar a nota. Uma resposta `201` do re-POST que o parser não consegue ler também vira `success_emission_unreadable`. Eventos pendentes não passam por essa reconciliação: rejeição permanente do re-POST de evento → `failed_permanent`.
+**Só o 404 da Sefin que recebeu a DPS apaga uma emissão como falha**: a lib nunca descarta uma emissão sem saber se a nota existe — um `failed_permanent` errado levaria a reemitir e duplicar a nota. Uma resposta `201` do re-POST que o parser não consegue ler também vira `success_emission_unreadable`. Eventos pendentes não passam por essa reconciliação: rejeição permanente do re-POST de evento → `failed_permanent`. A exceção é o 401/403, que fala do acesso e não do pedido: `still_pending` + `warn` `nfse.replay.evento_nao_autorizado`.
+
+<a id="storeerror"></a>**Falha do `RetryStore` durante o replay.** Não interrompe a varredura nem muda o `status`: o item sai com `storeError`. Num item já resolvido, remova a entrada com `store.delete(item.id)`; se ela ficar, a próxima varredura a reenvia — uma emissão volta reconciliada como `success_emission`, mas um cancelamento já registrado volta rejeitado, como `failed_permanent`.
 
 **Contratos críticos do cron:**
 
@@ -428,7 +434,7 @@ O `id` de uma emissão é `emission:<idDps>` (de um evento, `<chave>:<tipoEvento
 
 ### Virada de layout (`nt004` → `nt009`) {#virada-layout}
 
-O `layout` é fixo por cliente (`new NfseClient({ layout })`, sem default e sem troca automática por data) e define os endpoints: o `nt009` emite, em Produção, na Sefin Nacional da versão 1.02 (veja [Ambientes](./ambientes.md#endpoints-1-02)), e o `nt004` segue nos atuais (1.01), que continuam funcionando durante a transição (notícia do CGNFS-e de 04/12/2026, atualizada em 07/12; desligamento a ser divulgado em nova Nota Técnica). O `RetryStore` não muda de layout junto: o replay reenvia o XML pelos endpoints do cliente que o roda, e uma emissão `nt004` pendente reenviada por um cliente `nt009` gera `warn` `nfse.replay.layout_divergente` e iria aos endpoints 1.02, que esperam o leiaute novo. Se for rejeitada por schema, cai na reconciliação acima. Cancelamentos pendentes também são afetados: o pedido de evento leva a `versao` do layout que o assinou (`1.01` no `nt004`, `1.02` no `nt009`), o XSD da 1.02 só aceita `1.02`, e um evento rejeitado no replay não é reconciliado — sai como `failed_permanent`.
+O `layout` é fixo por cliente (`new NfseClient({ layout })`, sem default e sem troca automática por data) e define os endpoints: o `nt009` emite, em Produção, na Sefin Nacional da versão 1.02 (veja [Ambientes](./ambientes.md#endpoints-1-02)), e o `nt004` segue nos atuais (1.01), que continuam funcionando durante a transição (notícia do CGNFS-e de 04/12/2026, atualizada em 07/12; desligamento a ser divulgado em nova Nota Técnica). O `RetryStore` não muda de layout junto: o replay reenvia o XML pelos endpoints do cliente que o roda, e uma emissão `nt004` pendente reenviada por um cliente `nt009` gera `warn` `nfse.replay.layout_divergente` e iria aos endpoints 1.02, que esperam o leiaute novo. Se for rejeitada por schema, cai na reconciliação acima. Cancelamentos pendentes também dependem do layout: o pedido leva a `versao` de quem o assinou (`1.01` no `nt004`, `1.02` no `nt009`), e um cliente do outro layout não o reenvia — o item fica em `still_pending`, com `LayoutMismatchError`, até um cliente do layout dele rodar o replay.
 
 Roteiro: pare de emitir e de cancelar com o cliente `nt004`, drene o store com ele mesmo até não sobrar pendência (olhe `store.list()`, não os itens — entradas com `notBefore` no futuro não aparecem no resultado), e só então crie o cliente `nt009`. Passo a passo, com o laço de drenagem: [Migração 0.11 → 0.12 §7](./migracao-0.12.md#virada-retrystore).
 
