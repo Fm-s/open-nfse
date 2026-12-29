@@ -15,8 +15,7 @@ export function parsePfx(pfx: Buffer, password: string): A1Certificate {
   const asn1 = parseAsn1(pfx);
   const p12 = parsePkcs12(asn1, password);
 
-  const key = extractPrivateKey(p12);
-  const cert = extractCertificate(p12);
+  const { key, cert } = extractKeyAndCertificate(p12);
 
   const issuedOn = cert.validity.notBefore;
   const expiresOn = cert.validity.notAfter;
@@ -50,6 +49,14 @@ function parsePkcs12(asn1: forge.asn1.Asn1, password: string): forge.pkcs12.Pkcs
     return forge.pkcs12.pkcs12FromAsn1(asn1, password);
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : String(cause);
+    // Limite de iterações do node-forge (>= 1.5). A mensagem cita "MAC", mas a
+    // senha não chegou a ser conferida.
+    if (/iteration count/i.test(message)) {
+      throw new InvalidCertificateError(
+        `o .pfx usa mais iterações de derivação de chave do que a lib aceita; reexporte-o com menos (${message})`,
+        { cause },
+      );
+    }
     if (/mac|password|integrity/i.test(message)) {
       throw new InvalidCertificatePasswordError({ cause });
     }
@@ -57,20 +64,45 @@ function parsePkcs12(asn1: forge.asn1.Asn1, password: string): forge.pkcs12.Pkcs
   }
 }
 
-function extractPrivateKey(p12: forge.pkcs12.Pkcs12Pfx): forge.pki.PrivateKey {
-  for (const bagType of [OID_PKCS8_SHROUDED, OID_KEY_BAG]) {
-    const bags = p12.getBags({ bagType })[bagType];
-    const bag = bags?.[0];
-    if (bag?.key) return bag.key;
+/**
+ * Chave privada e o certificado **dela**. O .pfx costuma trazer a cadeia da
+ * ICP-Brasil junto, em ordem que varia com quem exportou: o primeiro
+ * certificado do arquivo pode ser o da AC. Entre certificados da mesma chave
+ * (renovação), vale o de validade mais longa.
+ */
+function extractKeyAndCertificate(p12: forge.pkcs12.Pkcs12Pfx): {
+  key: forge.pki.PrivateKey;
+  cert: forge.pki.Certificate;
+} {
+  const keys = [OID_PKCS8_SHROUDED, OID_KEY_BAG].flatMap((bagType) =>
+    (p12.getBags({ bagType })[bagType] ?? []).flatMap((bag) => (bag.key ? [bag.key] : [])),
+  );
+  if (keys.length === 0) {
+    throw new InvalidCertificateError('chave privada não encontrada no .pfx');
   }
-  throw new InvalidCertificateError('chave privada não encontrada no .pfx');
-}
-
-function extractCertificate(p12: forge.pkcs12.Pkcs12Pfx): forge.pki.Certificate {
-  const bags = p12.getBags({ bagType: OID_CERT_BAG })[OID_CERT_BAG];
-  const bag = bags?.[0];
-  if (!bag?.cert) {
+  const certs = (p12.getBags({ bagType: OID_CERT_BAG })[OID_CERT_BAG] ?? []).flatMap((bag) =>
+    bag.cert ? [bag.cert] : [],
+  );
+  if (certs.length === 0) {
     throw new InvalidCertificateError('certificado não encontrado no .pfx');
   }
-  return bag.cert;
+  const validade = (c: forge.pki.Certificate) => c.validity.notAfter.getTime();
+  const pares = keys.flatMap((key) => {
+    const cert = certs
+      .filter((c) => isKeyPair(key, c))
+      .sort((a, b) => validade(b) - validade(a))[0];
+    return cert ? [{ key, cert }] : [];
+  });
+  const par = pares.find(({ cert }) => validade(cert) >= Date.now()) ?? pares[0];
+  if (!par) {
+    throw new InvalidCertificateError('nenhum certificado do .pfx corresponde à chave privada');
+  }
+  return par;
+}
+
+/** O certificado foi emitido para esta chave (mesmo módulo e expoente RSA)? */
+function isKeyPair(key: forge.pki.PrivateKey, cert: forge.pki.Certificate): boolean {
+  const priv = key as forge.pki.rsa.PrivateKey;
+  const pub = cert.publicKey as forge.pki.rsa.PublicKey;
+  return priv.n.compareTo(pub.n) === 0 && priv.e.compareTo(pub.e) === 0;
 }
