@@ -69,6 +69,15 @@ describe('NfseClientFake.emitir', () => {
     expect('status' in r && r.status).toBe('ok');
   });
 
+  it('emitir recusa exportação (tribISSQN=3) com E0330 sem consumir a falha programada, como o real', async () => {
+    const fake = new NfseClientFake({ layout: 'nt004' });
+    fake.failNextEmit({ kind: 'rejection', codigo: 'E401', descricao: 'x' });
+    const p = baseEmitirParams();
+    const exportacao = { ...p, valores: { ...p.valores, tribISSQN: '3' } } as never;
+    await expect(fake.emitir(exportacao)).rejects.toMatchObject({ rule: 'E0330' });
+    await expect(fake.emitir(p)).rejects.toMatchObject({ codigo: 'E401' });
+  });
+
   it('returns retry_pending when failNextEmit(transient) is programmed', async () => {
     const fake = new NfseClientFake({ layout: 'nt004' });
     fake.failNextEmit({ kind: 'transient', message: 'mock timeout' });

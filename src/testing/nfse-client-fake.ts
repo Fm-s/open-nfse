@@ -21,7 +21,7 @@ import {
   InvalidDpsIdError,
   NotFoundError,
 } from '../index.js';
-import { buildDps } from '../nfse/build-dps.js';
+import { buildDpsParaEmitir } from '../nfse/build-dps.js';
 import { REGEX_CHAVE_ACESSO } from '../nfse/chave-acesso.js';
 import type { DPS, DpsFor, NFSe, NfseFor } from '../nfse/domain.js';
 import type {
@@ -102,10 +102,10 @@ export class NfseClientFake<L extends Layout = Layout> {
   }
 
   private montarDps(params: EmitirParams<L>, nDPS: string): DpsFor<L> {
-    // buildDps com layout = L devolve a DPS de L.
+    // buildDpsParaEmitir com layout = L devolve a DPS de L.
     // Como o real: `tpAmb` omitido segue o `ambiente` do fake.
     const tpAmb = params.tpAmb ?? tpAmbDoAmbiente(this.ambiente);
-    return buildDps({ ...params, tpAmb, layout: this.layout, nDPS }) as DpsFor<L>;
+    return buildDpsParaEmitir({ ...params, tpAmb, layout: this.layout, nDPS }) as DpsFor<L>;
   }
 
   // -------------------------------------------------------------------------

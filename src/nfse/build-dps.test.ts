@@ -14,6 +14,7 @@ import {
   type BuildDpsParamsNt004,
   type BuildDpsParamsNt009,
   buildDps,
+  buildDpsParaEmitir,
   type DocumentoAjusteBCInputNt009,
 } from './build-dps.js';
 import { buildDpsXml } from './build-xml.js';
@@ -357,20 +358,30 @@ describe('buildDps', () => {
     ).toThrow(RuleViolationError);
   });
 
-  // E0330 — tpEmit=1 com tribISSQN=3 exige o grupo comExt, que buildDps não
-  // monta: a SEFIN rejeitaria toda exportação feita por aqui.
+  // E0330 exige comExt na exportação, mas o DTO ainda pode recebê-lo depois:
+  // quem recusa é o `emitir`, onde não há mais como completar a DPS.
   it.each(['nt004', 'nt009'] as const)(
-    'throws RuleViolationError (E0330) for tribISSQN=3 (exportação), which requires comExt — %s',
+    'aceita tribISSQN=3 (exportação) para completar com comExt depois — %s',
     (layout) => {
       const valores = { ...baseParams().valores, tribISSQN: TipoTribISSQN.ExportacaoServico };
-      let err: unknown;
-      try {
-        buildDps({ ...baseParams(), layout, valores });
-      } catch (e) {
-        err = e;
+      const dps = buildDps({ ...baseParams(), layout, valores });
+      expect(dps.infDPS.valores.trib?.tribMun?.tribISSQN).toBe('3');
+    },
+  );
+
+  it.each(['nt004', 'nt009'] as const)(
+    '99.01.01 com tribISSQN=3 aponta E0532 (Não Incidência), não E0330 — %s',
+    (layout) => {
+      const p = baseParams();
+      const params = {
+        ...p,
+        layout,
+        servico: { ...p.servico, cTribNac: '990101' },
+        valores: { ...p.valores, tribISSQN: TipoTribISSQN.ExportacaoServico },
+      };
+      for (const montar of [buildDps, buildDpsParaEmitir]) {
+        expect(() => montar(params)).toThrow(expect.objectContaining({ rule: 'E0532' }));
       }
-      expect(err).toBeInstanceOf(RuleViolationError);
-      expect(err).toMatchObject({ rule: 'E0330' });
     },
   );
 

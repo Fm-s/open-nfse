@@ -145,9 +145,9 @@ export interface ValoresInput {
    * Default `'1'` (operação tributável). Serviços sem incidência de ISSQN
    * exigem `'4'` (Não Incidência) — senão `RuleViolationError` E0532: no
    * `nt004`, só o 99.01.01; no `nt009`, todo 99.XX.XX (inclui locação 99.03 e
-   * bens móveis 99.04.01). `'3'` (exportação) lança `RuleViolationError`
-   * E0330: exige o grupo `comExt`, que `buildDps` não monta — construa a
-   * `InfDPS` manualmente.
+   * bens móveis 99.04.01). `'3'` (exportação) exige o grupo `serv/comExt`, que
+   * não tem input aqui: acrescente-o à DPS devolvida pelo `buildDps` e envie com
+   * `emitirDpsPronta`. O `emitir` lança `RuleViolationError` E0330.
    */
   readonly tribISSQN?: TipoTribISSQN;
   /** Default `'1'` (sem retenção). */
@@ -539,6 +539,27 @@ export function buildDps(params: BuildDpsParams): DPS {
     default:
       return unknownLayout(params);
   }
+}
+
+/**
+ * `buildDps` do caminho `emitir` (cliente real e fake): a DPS segue direto para
+ * o envio, então recusa também o que só dava para completar à mão no DTO.
+ *
+ * - E0330: exportação (`tribISSQN` 3) com `tpEmit=1` exige `serv/comExt`, que
+ *   não tem input de alto nível. Não fica no `buildDps` porque quem o chama
+ *   ainda pode acrescentar o `comExt` antes do `emitirDpsPronta`.
+ *
+ * @internal
+ */
+export function buildDpsParaEmitir(params: BuildDpsParams): DPS {
+  const dps = buildDps(params);
+  if (params.valores.tribISSQN === TipoTribISSQN.ExportacaoServico) {
+    throw new RuleViolationError(
+      'tribISSQN=3 (exportação de serviço) exige o grupo de comércio exterior (serv/comExt), que o emitir não recebe — monte a DPS com buildDps, acrescente infDPS.serv.comExt e envie com emitirDpsPronta — per E0330',
+      'E0330',
+    );
+  }
+  return dps;
 }
 
 // ---------------------------------------------------------------------------
@@ -1378,8 +1399,6 @@ function assertSimplesNacionalConsistency(regime: RegimeTributario): void {
  * - E0600: MEI (opSimpNac=2) não pode informar `aliqIss`.
  * - E0602: `aliqIss` não pode ser informada com `tribISSQN` 2/3/4 (imune/exportação/não-incidência).
  * - E0580: não pode haver retenção (`tpRetISSQN` 2/3) com `tribISSQN` 2/3/4.
- * - E0330: exportação (`tribISSQN` 3) com `tpEmit=1` exige o grupo `comExt`,
- *   que `buildDps` não monta.
  */
 function assertValoresConsistency(v: ValoresInput, regime: RegimeTributario, layout: Layout): void {
   // E0424 — vReceb não deve ser informado quando o emitente é o prestador ou o
@@ -1418,13 +1437,6 @@ function assertValoresConsistency(v: ValoresInput, regime: RegimeTributario, lay
     throw new RuleViolationError(
       `tpRetISSQN não pode indicar retenção (2/3) quando tribISSQN=${tribISSQN} (imune/exportação/não-incidência) — per E0580`,
       'E0580',
-    );
-  }
-  // Depois de E0602/E0580, que apontam um erro mais específico no mesmo input.
-  if (tribISSQN === TipoTribISSQN.ExportacaoServico) {
-    throw new RuleViolationError(
-      'tribISSQN=3 (exportação de serviço) exige o grupo de comércio exterior (serv/comExt), que buildDps não monta — construa a InfDPS manualmente — per E0330',
-      'E0330',
     );
   }
 }

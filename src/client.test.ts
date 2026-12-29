@@ -1033,6 +1033,36 @@ describe('NfseClient — layout', () => {
     expect(new NfseClient({ ...baseConfig(), layout: 'nt009' }).layout).toBe('nt009');
   });
 
+  it.each([
+    ['nt004', false],
+    ['nt009', false],
+    ['nt009', true],
+  ] as const)(
+    'emitir recusa exportação (tribISSQN=3) com E0330, sem certificado, contador nem rede — %s, dryRun %s',
+    async (layout, dryRun) => {
+      const counter = createInMemoryDpsCounter();
+      const next = vi.spyOn(counter, 'next');
+      const dispatch = vi.spyOn(mockAgent, 'dispatch');
+      const load = vi.fn();
+      const client = new NfseClient({
+        ...baseConfig(),
+        certificado: { load },
+        layout,
+        dpsCounter: counter,
+      } as never);
+      const params = {
+        ...paramsSemLayout,
+        valores: { ...paramsSemLayout.valores, tribISSQN: '3' },
+        dryRun,
+      };
+      await expect(client.emitir(params as never)).rejects.toMatchObject({ rule: 'E0330' });
+      expect(load).not.toHaveBeenCalled();
+      expect(next).not.toHaveBeenCalled();
+      expect(dispatch).not.toHaveBeenCalled();
+      await client.close();
+    },
+  );
+
   it('emitirDpsPronta com DPS de outro layout lança LayoutMismatchError sem consumir contador nem enviar', async () => {
     const counter = createInMemoryDpsCounter();
     const next = vi.spyOn(counter, 'next');

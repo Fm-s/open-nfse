@@ -29,7 +29,7 @@ import { postEvento } from './eventos/post-evento.js';
 import { signPedRegEventoXml } from './eventos/sign-event.js';
 import { HttpClient } from './http/client.js';
 import { type Logger, noopLogger } from './logging.js';
-import { type BuildDpsParams, buildDps } from './nfse/build-dps.js';
+import { type BuildDpsParams, buildDpsParaEmitir } from './nfse/build-dps.js';
 import type { DpsFor, NFSe } from './nfse/domain.js';
 import type { DpsCounter } from './nfse/dps-counter.js';
 import {
@@ -404,7 +404,11 @@ export class NfseClient<L extends Layout = Layout> {
       ...params,
       tpAmb: params.tpAmb ?? tpAmbDoAmbiente(this.ambiente),
     };
-    buildDps({ ...comTpAmb, layout: this.layout, nDPS: params.nDPS ?? '1' } as BuildDpsParams);
+    buildDpsParaEmitir({
+      ...comTpAmb,
+      layout: this.layout,
+      nDPS: params.nDPS ?? '1',
+    } as BuildDpsParams);
     const state = await this.ensureState();
     const cepValidator = params.cepValidator ?? this.cepValidator;
     const mergedParams: EmitirParams<L> = {
