@@ -54,12 +54,14 @@ export type {
   RawResponseErroBody,
   ReceitaRejectionErrorOptions,
   UnreadableAuthorizedNfseErrorOptions,
+  UnreadableRegisteredEventoErrorOptions,
 } from './errors/receita.js';
 export {
   ReceitaRejectionError,
   receitaRejectionFromPostError,
   receitaRejectionFromResponseErro,
   UnreadableAuthorizedNfseError,
+  UnreadableRegisteredEventoError,
 } from './errors/receita.js';
 export type { XsdViolation } from './errors/validation.js';
 export {
@@ -411,6 +413,7 @@ export {
   MissingRetryStoreError,
   pendingEmissionId,
   pendingEventId,
+  RetryStoreSaveError,
 } from './retry/store.js';
 // retry pipeline — transient classification + persistence + timing policy
 export { defaultIsTransient } from './retry/transient.js';

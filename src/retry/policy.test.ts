@@ -108,6 +108,23 @@ describe('createDefaultRetryPolicy', () => {
 });
 
 describe('makeSafePolicy', () => {
+  it.each([
+    ['2027-01-01T00:00:00Z'],
+    [123],
+    [new Date('x')],
+    [null],
+    [Promise.resolve(new Date())],
+  ])('valor que não é uma Date válida (%s) vira undefined', (valor) => {
+    const policy = makeSafePolicy({ computeNotBefore: () => valor as never }, noopLogger);
+    expect(policy.computeNotBefore(new Error('e'), new Date())).toBeUndefined();
+  });
+
+  it('Date válida passa como veio', () => {
+    const d = new Date('2027-01-01T00:00:00Z');
+    const policy = makeSafePolicy({ computeNotBefore: () => d }, noopLogger);
+    expect(policy.computeNotBefore(new Error('e'), new Date())).toBe(d);
+  });
+
   it('passes through normal returns unchanged', () => {
     const inner: RetryPolicy = {
       computeNotBefore: vi.fn(() => new Date(NOW.getTime() + 5_000)),

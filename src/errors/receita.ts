@@ -126,6 +126,38 @@ export class UnreadableAuthorizedNfseError extends OpenNfseError {
   }
 }
 
+export interface UnreadableRegisteredEventoErrorOptions {
+  readonly chaveAcesso: string;
+  /** XML do `<evento>` devolvido, quando a lib chegou a decodificá-lo. */
+  readonly xmlEvento?: string;
+  /** O que impediu a leitura: falha ao decodificar ou erro do parser. */
+  readonly cause: unknown;
+}
+
+/**
+ * A Sefin **registrou** o evento (a resposta traz o `<evento>`), mas a lib não
+ * conseguiu interpretá-lo. **Não é uma falha do pedido**: num cancelamento, a
+ * NFS-e está cancelada. Não repita — ele voltaria como evento já registrado.
+ *
+ * É o análogo de {@link UnreadableAuthorizedNfseError} para eventos: nunca é
+ * transiente e nunca vai para o `RetryStore`, nem com um `isTransient` custom.
+ */
+export class UnreadableRegisteredEventoError extends OpenNfseError {
+  /** Chave da NFS-e alvo do evento. */
+  readonly chaveAcesso: string;
+  readonly xmlEvento: string | undefined;
+
+  constructor(options: UnreadableRegisteredEventoErrorOptions) {
+    const motivo = options.cause instanceof Error ? options.cause.message : String(options.cause);
+    super(
+      `Evento da NFS-e ${options.chaveAcesso} registrado, mas a resposta não pôde ser interpretada: ${motivo}. Não repita o pedido — o evento existe.`,
+      { cause: options.cause },
+    );
+    this.chaveAcesso = options.chaveAcesso;
+    this.xmlEvento = options.xmlEvento;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Factories — traduzem corpos brutos do SEFIN Nacional em erros tipados.
 // ---------------------------------------------------------------------------

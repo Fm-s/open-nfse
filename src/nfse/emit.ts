@@ -15,10 +15,10 @@ import { gzipBase64DecodeToText, gzipBase64Encode } from '../http/encoding.js';
 import type { Logger } from '../logging.js';
 import type { RetryPolicy } from '../retry/policy.js';
 import {
-  MissingRetryStoreError,
   type PendingEmission,
   pendingEmissionId,
   type RetryStore,
+  salvarPendente,
 } from '../retry/store.js';
 import { defaultIsTransient } from '../retry/transient.js';
 import { parseXml, TEXT_NODE, type XmlNode, type XmlObject } from '../xml/parser.js';
@@ -233,7 +233,6 @@ export async function emitDpsProntaSeguro<L extends Layout = Layout>(
   } catch (err) {
     const error = err instanceof Error ? err : new Error(String(err));
     if (isTransient(error)) {
-      if (!deps.retryStore) throw new MissingRetryStoreError();
       const now = new Date();
       const notBefore = deps.retryPolicy.computeNotBefore(error, now, {
         attempt: 1,
@@ -259,7 +258,7 @@ export async function emitDpsProntaSeguro<L extends Layout = Layout>(
           transient: true,
         },
       };
-      await deps.retryStore.save(pending);
+      await salvarPendente(deps.retryStore, pending, error);
       return { status: 'retry_pending', pending, error };
     }
     throw error;
@@ -677,10 +676,14 @@ export async function emitSeguro<L extends Layout>(
     nDpsReal = params.nDPS;
   } else {
     if (!deps.dpsCounter) throw new MissingDpsCounterError();
-    nDpsReal = await deps.dpsCounter.next({
-      emitenteCnpj: params.emitente.cnpj,
-      serie: params.serie,
-    });
+    // `String`: um contador em SQL costuma devolver number/bigint, e falhar aqui
+    // desperdiçaria o número que ele acabou de consumir.
+    nDpsReal = String(
+      await deps.dpsCounter.next({
+        emitenteCnpj: params.emitente.cnpj,
+        serie: params.serie,
+      }),
+    );
   }
 
   // 5. Rebuild com nDPS real + sign. Não re-valido XSD — estrutura é
@@ -706,7 +709,6 @@ export async function emitSeguro<L extends Layout>(
   } catch (err) {
     const error = err instanceof Error ? err : new Error(String(err));
     if (isTransient(error)) {
-      if (!deps.retryStore) throw new MissingRetryStoreError();
       const now = new Date();
       const notBefore = deps.retryPolicy.computeNotBefore(error, now, {
         attempt: 1,
@@ -731,7 +733,7 @@ export async function emitSeguro<L extends Layout>(
           transient: true,
         },
       };
-      await deps.retryStore.save(pending);
+      await salvarPendente(deps.retryStore, pending, error);
       return { status: 'retry_pending', pending, error };
     }
     throw error;
@@ -788,17 +790,18 @@ export async function fetchEmissionByDpsStatus(
   status: DpsStatusResult,
   logger?: Logger,
 ): Promise<NfseEmitResult> {
-  const raw = await httpClient.get<SefinNfseGetBody>(
+  const raw = await httpClient.get<Partial<SefinNfseGetBody> | null | undefined>(
     `/nfse/${encodeURIComponent(status.chaveAcesso)}`,
   );
+  if (raw == null || typeof raw !== 'object') {
+    throw new NetworkError(`GET /nfse/${status.chaveAcesso} respondeu sem corpo`);
+  }
   return toEmitResult<Layout>(
     {
-      tipoAmbiente: raw.tipoAmbiente,
-      versaoAplicativo: raw.versaoAplicativo,
-      dataHoraProcessamento: raw.dataHoraProcessamento,
+      ...(raw as SefinNfseGetBody),
       idDps: status.idDps,
-      chaveAcesso: raw.chaveAcesso,
-      nfseXmlGZipB64: raw.nfseXmlGZipB64,
+      // O GET /dps já deu a chave: um corpo incompleto não pode apagá-la.
+      chaveAcesso: raw.chaveAcesso ?? status.chaveAcesso,
     },
     undefined,
     logger,

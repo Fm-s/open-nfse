@@ -1,3 +1,4 @@
+import { OpenNfseError } from '../errors/base.js';
 import { ValidationError } from '../errors/validation.js';
 import type { Layout } from '../nfse/layout.js';
 
@@ -105,12 +106,69 @@ export interface RetryStore {
   delete(id: string): Promise<void>;
 }
 
+/**
+ * Falha transiente sem `RetryStore` configurado. A operação **pode ter chegado
+ * à Sefin**: `pending` traz o que seria gravado (`idDps`/`nDPS` ou a chave, e o
+ * XML assinado) e `cause` a falha original. Guarde `pending` ou confira com
+ * `fetchDpsStatus(idDps)` antes de reemitir.
+ */
 export class MissingRetryStoreError extends ValidationError {
-  constructor() {
+  readonly pending: PendingEvent | undefined;
+
+  constructor(options?: { readonly pending?: PendingEvent; readonly cause?: unknown }) {
     super(
       'Falha transiente (rede, timeout, 429, 5xx) detectada mas nenhum RetryStore foi configurado — ' +
         'passe `retryStore` no NfseClient config (ou direto no método de evento) para que a lib possa persistir o pendente e retentá-lo via replayPendingEvents().',
+      options?.cause !== undefined ? { cause: options.cause } : undefined,
     );
+    this.pending = options?.pending;
+  }
+}
+
+/**
+ * Falha transiente cujo pendente **não pôde ser gravado**: `RetryStore.save`
+ * lançou. A operação pode ter chegado à Sefin e não será retentada sozinha.
+ * Grave `pending` assim que o store voltar (`store.save(err.pending)`) para que
+ * `replayPendingEvents` a resolva; não reemita antes disso.
+ */
+export class RetryStoreSaveError extends OpenNfseError {
+  /** O que deveria ter sido gravado, com o XML assinado. */
+  readonly pending: PendingEvent;
+  /** A falha transiente do envio. O erro do store fica em `cause`. */
+  readonly originalError: Error;
+
+  constructor(options: {
+    readonly pending: PendingEvent;
+    readonly originalError: Error;
+    readonly cause: unknown;
+  }) {
+    const motivo = options.cause instanceof Error ? options.cause.message : String(options.cause);
+    super(
+      `Falha transiente (${options.originalError.message}) e o RetryStore não gravou o pendente ${options.pending.id}: ${motivo}. A operação pode ter chegado à Sefin — grave \`pending\` antes de repetir.`,
+      { cause: options.cause },
+    );
+    this.pending = options.pending;
+    this.originalError = options.originalError;
+  }
+}
+
+/**
+ * Grava o pendente de uma falha transiente. Sem store, ou com o store falhando,
+ * o erro lançado carrega o pendente: sem ele o chamador não saberia qual DPS ou
+ * evento foi enviado.
+ *
+ * @internal
+ */
+export async function salvarPendente(
+  store: RetryStore | undefined,
+  pending: PendingEvent,
+  originalError: Error,
+): Promise<void> {
+  if (!store) throw new MissingRetryStoreError({ pending, cause: originalError });
+  try {
+    await store.save(pending);
+  } catch (cause) {
+    throw new RetryStoreSaveError({ pending, originalError, cause });
   }
 }
 

@@ -1,6 +1,11 @@
 import { TipoAmbiente } from '../ambiente.js';
 import type { A1Certificate } from '../certificate/types.js';
-import { ReceitaRejectionError, receitaRejectionFromResponseErro } from '../errors/receita.js';
+import { NetworkError } from '../errors/http.js';
+import {
+  ReceitaRejectionError,
+  receitaRejectionFromResponseErro,
+  UnreadableRegisteredEventoError,
+} from '../errors/receita.js';
 import type { HttpClient } from '../http/client.js';
 import { gzipBase64DecodeToText, gzipBase64Encode } from '../http/encoding.js';
 import type { EventoProcessado } from './parse-event.js';
@@ -42,7 +47,9 @@ type SefinEventoBody = SefinEventoSuccessBody | SefinEventoErrorBody;
 /**
  * Assina (se ainda não estiver), comprime em gzip+base64 e posta um XML de
  * `<pedRegEvento>` no SEFIN. Retorna o evento processado ou lança
- * `ReceitaRejectionError` com o corpo `ResponseErro`.
+ * `ReceitaRejectionError` com o corpo `ResponseErro`. Resposta sem corpo →
+ * `NetworkError` (não se sabe se o evento foi registrado); evento registrado
+ * cuja resposta não pode ser lida → `UnreadableRegisteredEventoError`.
  *
  * Passe `xmlJaAssinado: true` quando estiver reenviando um XML que já veio
  * assinado do RetryStore — nesse caso a assinatura é preservada.
@@ -59,18 +66,36 @@ export async function postEvento(
     : signPedRegEventoXml(xmlPedido, certificate);
   const pedidoRegistroEventoXmlGZipB64 = gzipBase64Encode(xmlAssinado);
 
-  const body = await httpClient.post<SefinEventoBody>(
+  const body = await httpClient.post<SefinEventoBody | null | undefined>(
     `/nfse/${chaveAcesso}/eventos`,
     { pedidoRegistroEventoXmlGZipB64 },
     { acceptedStatuses: [400, 422] },
   );
 
+  if (body == null || typeof body !== 'object') {
+    throw new NetworkError(
+      `POST /nfse/${chaveAcesso}/eventos respondeu sem corpo — o evento pode ter sido registrado`,
+    );
+  }
+
   if (isSuccessBody(body)) {
-    const xmlEvento = gzipBase64DecodeToText(body.eventoXmlGZipB64);
+    // Daqui em diante o evento existe: falha de leitura não é falha do pedido.
+    let xmlEvento: string | undefined;
+    let evento: EventoProcessado;
+    try {
+      xmlEvento = gzipBase64DecodeToText(body.eventoXmlGZipB64);
+      evento = parseEventoXml(xmlEvento);
+    } catch (cause) {
+      throw new UnreadableRegisteredEventoError({
+        chaveAcesso,
+        ...(xmlEvento !== undefined ? { xmlEvento } : {}),
+        cause,
+      });
+    }
     return {
       xmlAssinado: xmlAssinado,
       xmlEvento,
-      evento: parseEventoXml(xmlEvento),
+      evento,
       tipoAmbiente: body.tipoAmbiente === 1 ? TipoAmbiente.Producao : TipoAmbiente.Homologacao,
       versaoAplicativo: body.versaoAplicativo,
       dataHoraProcessamento: new Date(body.dataHoraProcessamento),

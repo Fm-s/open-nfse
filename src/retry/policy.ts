@@ -91,9 +91,17 @@ function isBackoffStatus(err: HttpStatusError): boolean {
   return err instanceof TooManyRequestsError || (err instanceof ServerError && err.status === 503);
 }
 
+/** `Date` válida, inclusive de outro realm (Jest, `vm`). */
+function isValidDate(v: unknown): v is Date {
+  return (
+    Object.prototype.toString.call(v) === '[object Date]' && !Number.isNaN((v as Date).getTime())
+  );
+}
+
 /**
  * Wraps a `RetryPolicy` so that exceptions thrown by `computeNotBefore`
- * are caught, logged, and converted to a `undefined` notBefore. Internal
+ * — or a return value that is not a valid `Date` — are caught, logged, and
+ * converted to a `undefined` notBefore. Internal
  * to the lib — every `NfseClient` wraps the configured (or default)
  * policy with this in its constructor, so a buggy custom policy can't
  * mask the original fiscal error.
@@ -104,19 +112,29 @@ export function makeSafePolicy(inner: RetryPolicy, logger: Logger): RetryPolicy 
   return {
     computeNotBefore(err, now, context) {
       try {
-        return inner.computeNotBefore(err, now, context);
+        const notBefore: unknown = inner.computeNotBefore(err, now, context);
+        if (notBefore === undefined || notBefore === null) return undefined;
+        if (isValidDate(notBefore)) return notBefore;
+        // String, número, Promise ou Invalid Date iriam para o RetryStore e
+        // quebrariam a comparação `notBefore > now` do replay.
+        throw new TypeError(
+          `computeNotBefore deve devolver um Date válido ou undefined, recebido ${Object.prototype.toString.call(notBefore)}`,
+        );
       } catch (policyErr) {
         // Defesa também contra logger que joga (logger é injetado pelo
         // consumidor — se for buggy, NÃO queremos que o throw escape
         // daqui e mascare o erro original. O ponto de makeSafePolicy é
         // ser à prova de bala.).
         try {
-          logger.warn('retryPolicy.computeNotBefore threw — caindo para notBefore=undefined', {
-            policyError: policyErr instanceof Error ? policyErr.message : String(policyErr),
-            policyErrorName: policyErr instanceof Error ? policyErr.name : 'unknown',
-            originalError: err.message,
-            originalErrorName: err.name,
-          });
+          logger.warn(
+            'retryPolicy.computeNotBefore threw ou devolveu valor inválido — caindo para notBefore=undefined',
+            {
+              policyError: policyErr instanceof Error ? policyErr.message : String(policyErr),
+              policyErrorName: policyErr instanceof Error ? policyErr.name : 'unknown',
+              originalError: err.message,
+              originalErrorName: err.name,
+            },
+          );
         } catch {
           /* logger threw — silently swallow; not much else we can do */
         }

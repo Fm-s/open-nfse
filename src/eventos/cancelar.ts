@@ -1,4 +1,5 @@
 import type { A1Certificate } from '../certificate/types.js';
+import { UnreadableRegisteredEventoError } from '../errors/receita.js';
 import { InvalidDpsIdError, RuleViolationError } from '../errors/validation.js';
 import type { HttpClient } from '../http/client.js';
 import type { Logger } from '../logging.js';
@@ -13,12 +14,12 @@ import { REGEX_DPS_ID } from '../nfse/fetch-dps-status.js';
 import { assertLayout, type Layout, unknownLayout } from '../nfse/layout.js';
 import type { RetryPolicy } from '../retry/policy.js';
 import {
-  MissingRetryStoreError,
   type PendingEmission,
   type PendingEvent,
   type PendingEventKind,
   pendingEventId,
   type RetryStore,
+  salvarPendente,
 } from '../retry/store.js';
 import { defaultIsTransient } from '../retry/transient.js';
 import { type AutorEvento, buildCancelamentoXml } from './build-event-xml.js';
@@ -93,7 +94,8 @@ export async function cancelar(
     return { status: 'ok', evento: dropInternal(r) };
   } catch (err) {
     const error = toError(err);
-    if (!isTransient(error)) {
+    // Evento registrado mas ilegível nunca vira pendência, nem com isTransient custom.
+    if (error instanceof UnreadableRegisteredEventoError || !isTransient(error)) {
       throw error; // regra fiscal — caller loga e segue
     }
     const now = new Date();
@@ -114,7 +116,7 @@ export async function cancelar(
       now,
       ...(notBefore ? { notBefore } : {}),
     });
-    await savePending(params.retryStore, pending);
+    await salvarPendente(params.retryStore, pending, error);
     return { status: 'retry_pending', pending, error };
   }
 }
@@ -465,11 +467,6 @@ function buildPendingEvent(input: PendingEventFactoryInput): PendingEvent {
       transient: input.transient,
     },
   };
-}
-
-async function savePending(store: RetryStore | undefined, pending: PendingEvent): Promise<void> {
-  if (!store) throw new MissingRetryStoreError();
-  await store.save(pending);
 }
 
 /**

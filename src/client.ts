@@ -13,8 +13,11 @@ import { type GerarDanfseOptions, gerarDanfse as gerarDanfseLocal } from './danf
 import { fetchByNsu as fetchByNsuInternal } from './dfe/fetch-by-nsu.js';
 import type { FetchByNsuOptions, NsuQueryResult } from './dfe/types.js';
 import { OpenNfseError } from './errors/base.js';
-import { NotFoundError } from './errors/http.js';
-import { UnreadableAuthorizedNfseError } from './errors/receita.js';
+import { ForbiddenError, NotFoundError, UnauthorizedError } from './errors/http.js';
+import {
+  UnreadableAuthorizedNfseError,
+  UnreadableRegisteredEventoError,
+} from './errors/receita.js';
 import { LayoutMismatchError } from './errors/validation.js';
 import {
   type CancelarParams,
@@ -28,7 +31,7 @@ import type { EventoResult } from './eventos/post-evento.js';
 import { postEvento } from './eventos/post-evento.js';
 import { signPedRegEventoXml } from './eventos/sign-event.js';
 import { HttpClient } from './http/client.js';
-import { type Logger, noopLogger } from './logging.js';
+import { type Logger, makeSafeLogger, noopLogger } from './logging.js';
 import { type BuildDpsParams, buildDpsParaEmitir } from './nfse/build-dps.js';
 import type { DpsFor, NFSe } from './nfse/domain.js';
 import type { DpsCounter } from './nfse/dps-counter.js';
@@ -91,6 +94,9 @@ import { defaultIsTransient } from './retry/transient.js';
  * Resultado de cada entrada em `replayPendingEvents`.
  *
  * - `success` — evento aceito.
+ * - `success_unreadable` — evento **registrado** cuja resposta não pôde ser
+ *   interpretada; `error` (`UnreadableRegisteredEventoError`) carrega
+ *   `chaveAcesso`/`xmlEvento`. A entrada sai do store. Não repita o pedido.
  * - `success_emission` — emissão autorizada. Com `reconciledFrom` preenchido,
  *   o re-POST foi rejeitado de forma permanente (ex.: E0014 — série/número já
  *   existe; E1235 — schema, após a virada de layout), mas `GET /dps/{id}`
@@ -104,29 +110,45 @@ import { defaultIsTransient } from './retry/transient.js';
  *   pôde decidir se a DPS virou NFS-e (qualquer falha de `GET /dps/{id}` que
  *   não seja 404: transiente ou resposta malformada logam
  *   `nfse.replay.reconcile_pending`, 401/403/400 logam
- *   `nfse.replay.reconcile_failed`); a entrada fica no store.
+ *   `nfse.replay.reconcile_failed`); a entrada fica no store. Também: evento
+ *   recusado com 401/403 (`nfse.replay.evento_nao_autorizado`) — o problema é
+ *   de acesso, não do pedido —, evento cuja `versao` é a do outro layout (não é
+ *   reenviado; `error` é `LayoutMismatchError`) e emissão de outro layout numa
+ *   Sefin que não é a dela. Nesses dois últimos casos a entrada não é regravada.
  * - `failed_permanent` — rejeição permanente e nenhuma NFS-e gerada a partir
  *   da DPS (`GET /dps/{id}` → 404), ou a NFS-e achada nasceu de **outra** DPS
  *   com o mesmo `infDPS.Id` (colisão de numeração; logada em
  *   `nfse.replay.reconcile_mismatch`). A entrada sai do store; `error` é a
  *   rejeição do re-POST.
+ *
+ * `storeError` vem preenchido quando o `RetryStore` falhou ao gravar ou remover
+ * a entrada (log `nfse.replay.store_error`). O `status` continua valendo; o que
+ * ficou desatualizado foi o store. Numa entrada já resolvida, remova-a com
+ * `store.delete(id)` — senão a próxima varredura a reenvia.
  */
-export type ReplayItem =
-  | { readonly id: string; readonly status: 'success'; readonly evento: EventoResult }
+export type ReplayItem = {
+  readonly id: string;
+  /** Falha do `RetryStore` ao gravar/remover esta entrada; não altera o `status`. */
+  readonly storeError?: Error;
+} & (
+  | { readonly status: 'success'; readonly evento: EventoResult }
   | {
-      readonly id: string;
+      readonly status: 'success_unreadable';
+      readonly error: UnreadableRegisteredEventoError;
+    }
+  | {
       readonly status: 'success_emission';
       readonly emission: NfseEmitResult;
       /** Rejeição permanente do re-POST que disparou a reconciliação via `GET /dps/{id}`. */
       readonly reconciledFrom?: Error;
     }
   | {
-      readonly id: string;
       readonly status: 'success_emission_unreadable';
       readonly error: UnreadableAuthorizedNfseError;
     }
-  | { readonly id: string; readonly status: 'still_pending'; readonly error: Error }
-  | { readonly id: string; readonly status: 'failed_permanent'; readonly error: Error };
+  | { readonly status: 'still_pending'; readonly error: Error }
+  | { readonly status: 'failed_permanent'; readonly error: Error }
+);
 
 function toError(err: unknown): Error {
   return err instanceof Error ? err : new Error(String(err));
@@ -142,19 +164,6 @@ function isRetryableError(err: Error): boolean {
   return defaultIsTransient(err);
 }
 
-/**
- * Detecta se um XML de evento já foi assinado. Usado em
- * `replayPendingEvents` para resgatar entradas legadas — a v0.7.2/v0.7.3
- * persistia eventos sem assinatura no caminho transiente (bug corrigido
- * em 0.8.0); detectamos e re-assinamos antes do POST para não perder a
- * operação.
- *
- * A detecção checa **três marcadores XMLDSig independentes** para
- * minimizar falso-positivos em dados controlados pelo usuário (xMotivo,
- * por exemplo). Falso-positivo aqui significa "POSTar XML não-assinado
- * achando que está assinado" → SEFIN rejeita → entrada deletada → perda
- * da operação. Vale ser conservador.
- */
 /** Atributo `versao` do elemento raiz de um XML pendente (`DPS` ou `pedRegEvento`). */
 const VERSAO_RAIZ_RE = /<(?:DPS|pedRegEvento)\b[^>]*?\bversao="([^"]*)"/;
 
@@ -178,6 +187,19 @@ function layoutDoPedidoPendente(xml: string): Layout | undefined {
   return LAYOUTS.find((l) => VERSAO_DO_LAYOUT[l] === versao);
 }
 
+/**
+ * Detecta se um XML de evento já foi assinado. Usado em
+ * `replayPendingEvents` para resgatar entradas legadas — a v0.7.2/v0.7.3
+ * persistia eventos sem assinatura no caminho transiente (bug corrigido
+ * em 0.8.0); detectamos e re-assinamos antes do POST para não perder a
+ * operação.
+ *
+ * A detecção checa **três marcadores XMLDSig independentes** para
+ * minimizar falso-positivos em dados controlados pelo usuário (xMotivo,
+ * por exemplo). Falso-positivo aqui significa "POSTar XML não-assinado
+ * achando que está assinado" → SEFIN rejeita → entrada deletada → perda
+ * da operação. Vale ser conservador.
+ */
 function isEventoXmlSigned(xml: string | undefined | null): boolean {
   if (typeof xml !== 'string' || xml.length === 0) return false;
   return (
@@ -246,7 +268,8 @@ export interface NfseClientConfig<L extends Layout = Layout> {
   /**
    * Store para eventos pendentes de retry. Necessário para `emitir()` e
    * `substituir()` persistirem falhas transientes/rollbacks. Se omitido, a lib
-   * lança `MissingRetryStoreError` quando o caminho transiente é acionado.
+   * lança `MissingRetryStoreError` quando o caminho transiente é acionado; se o
+   * `save` falhar, `RetryStoreSaveError`. Os dois carregam o `pending`.
    */
   readonly retryStore?: RetryStore;
   /**
@@ -309,7 +332,7 @@ export class NfseClient<L extends Layout = Layout> {
     this.endpoints = endpointsDoLayout(config.ambiente, this.layout, config.endpoints);
     this.provider = normalizeProvider(config.certificado);
     this.timeoutMs = config.timeoutMs ?? 60_000;
-    this.logger = config.logger ?? noopLogger;
+    this.logger = config.logger ? makeSafeLogger(config.logger) : noopLogger;
     this.dispatcherOverride = config.dispatcher;
     this.cepValidator = config.cepValidator;
     this.retryStore = config.retryStore;
@@ -658,17 +681,21 @@ export class NfseClient<L extends Layout = Layout> {
    * cliente (pelo `entry.layout` ou, em entradas antigas sem o campo, pelo
    * XML) gera `warn` `nfse.replay.layout_divergente`. Onde os layouts não
    * compartilham a Sefin (Produção, ou qualquer cliente com `endpoints.sefin`
-   * sobrescrito), o 404 do `GET /dps` **deste** cliente não prova que a nota
-   * não existe: a entrada fica em `still_pending` (`warn`
-   * `nfse.replay.reconcile_outro_layout`) até ser drenada por um cliente do
-   * layout dela. Um XML com `versao` diferente da do layout do cliente (por
-   * exemplo, pendência `nt009` gravada pela `0.12.0-rc.2`) gera `warn`
-   * `nfse.replay.versao_divergente`. Um pedido de evento cuja `versao` é a do
-   * outro layout **não é reenviado** — a Sefin deste cliente o recusaria por
-   * schema e a entrada seria apagada: fica em `still_pending` com
+   * sobrescrito), nem o 404 nem uma nota alheia no `GET /dps` **deste** cliente
+   * provam que a nota não existe: a entrada fica em `still_pending`, sem ser
+   * regravada (`warn` `nfse.replay.reconcile_outro_layout`), até ser drenada
+   * por um cliente do layout dela. Um XML com `versao` diferente da do layout do
+   * cliente (por exemplo, pendência `nt009` gravada pela `0.12.0-rc.2`) gera
+   * `warn` `nfse.replay.versao_divergente`. Um pedido de evento cuja `versao` é
+   * a do outro layout **não é reenviado** — a Sefin deste cliente o recusaria
+   * por schema e a entrada seria apagada: fica em `still_pending` com
    * `LayoutMismatchError` (`warn` `nfse.replay.evento_outro_layout`) até ser
-   * drenado por um cliente do layout dele. Drene o store com o cliente do
-   * layout antigo **antes** da virada (ver guia de migração 0.12).
+   * drenado por um cliente do layout dele. Drene o store com o cliente do layout
+   * antigo **antes** da virada (ver guia de migração 0.12).
+   *
+   * **Falha do `RetryStore`.** Um `save`/`delete` que lança não interrompe a
+   * varredura nem muda o `status` do item: o erro sai em `storeError` (log
+   * `nfse.replay.store_error`). Só a falha do `list()` inicial rejeita.
    *
    * **Contrato: single-threaded.** Esta função NÃO é segura para execução
    * concorrente — dois processos chamando-a ao mesmo tempo veriam a mesma
@@ -708,8 +735,15 @@ export class NfseClient<L extends Layout = Layout> {
       // fazer. Não reenvia — fica para um cliente do layout dela. A entrada
       // não é regravada: nada foi tentado, e um `notBefore` novo adiaria o
       // reenvio pelo cliente certo quando os dois compartilham o store.
+      // Exceção: `layout` gravado igual ao do cliente com a `versao` do outro —
+      // pendência `nt009` das RCs da 0.12.0 (`versao="1.01"`). Nenhum cliente a
+      // drenaria; reenvia, e a resposta da Sefin decide.
       const layoutDoPedido = layoutDoPedidoPendente(entry.xmlAssinado);
-      if (layoutDoPedido !== undefined && layoutDoPedido !== this.layout) {
+      if (
+        layoutDoPedido !== undefined &&
+        layoutDoPedido !== this.layout &&
+        entry.layout !== this.layout
+      ) {
         const error = new LayoutMismatchError(this.layout, layoutDoPedido);
         this.logger.warn('nfse.replay.evento_outro_layout', {
           id: entry.id,
@@ -762,16 +796,48 @@ export class NfseClient<L extends Layout = Layout> {
         const r = await postEvento(state.sefin, state.certificate, entry.chaveNfse, xmlToPost, {
           xmlJaAssinado: true,
         });
-        await store.delete(entry.id);
-        results.push({ id: entry.id, status: 'success', evento: dropInternal(r) });
+        results.push({
+          id: entry.id,
+          status: 'success',
+          evento: dropInternal(r),
+          ...(await this.removerDoStore(store, entry)),
+        });
       } catch (err) {
         const error = toError(err);
-        if (entry.lastError.transient && isRetryableError(error)) {
-          await this.keepPending(store, entry, error);
-          results.push({ id: entry.id, status: 'still_pending', error });
+        if (error instanceof UnreadableRegisteredEventoError) {
+          results.push({
+            id: entry.id,
+            status: 'success_unreadable',
+            error,
+            ...(await this.removerDoStore(store, entry)),
+          });
+          continue;
+        }
+        // 401/403: certificado ou credenciamento. A Sefin não avaliou o pedido,
+        // que continua por fazer.
+        const semAcesso = error instanceof UnauthorizedError || error instanceof ForbiddenError;
+        if (semAcesso) {
+          this.logger.warn('nfse.replay.evento_nao_autorizado', {
+            id: entry.id,
+            chaveNfse: entry.chaveNfse,
+            tipoEvento: entry.tipoEvento,
+            status: error.status,
+          });
+        }
+        if (semAcesso || isRetryableError(error)) {
+          results.push({
+            id: entry.id,
+            status: 'still_pending',
+            error,
+            ...(await this.keepPending(store, entry, error)),
+          });
         } else {
-          await store.delete(entry.id);
-          results.push({ id: entry.id, status: 'failed_permanent', error });
+          results.push({
+            id: entry.id,
+            status: 'failed_permanent',
+            error,
+            ...(await this.removerDoStore(store, entry)),
+          });
         }
       }
     }
@@ -802,19 +868,24 @@ export class NfseClient<L extends Layout = Layout> {
         entry.idDps,
         this.logger,
       );
-      await store.delete(entry.id);
-      return { id: entry.id, status: 'success_emission', emission };
+      return {
+        id: entry.id,
+        status: 'success_emission',
+        emission,
+        ...(await this.removerDoStore(store, entry)),
+      };
     } catch (err) {
       if (err instanceof UnreadableAuthorizedNfseError) {
         // Autorizada (201) mas ilegível: a nota existe — sai do store.
-        await store.delete(entry.id);
-        return { id: entry.id, status: 'success_emission_unreadable', error: err };
+        return {
+          id: entry.id,
+          status: 'success_emission_unreadable',
+          error: err,
+          ...(await this.removerDoStore(store, entry)),
+        };
       }
       const error = toError(err);
-      if (entry.lastError.transient && isRetryableError(error)) {
-        await this.keepPending(store, entry, error);
-        return { id: entry.id, status: 'still_pending', error };
-      }
+      if (isRetryableError(error)) return this.emissaoAindaPendente(store, entry, error);
       rejection = error;
     }
     return this.reconcileRejectedEmission(state, store, entry, rejection);
@@ -838,27 +909,20 @@ export class NfseClient<L extends Layout = Layout> {
     } catch (err) {
       const lookupError = toError(err);
       if (lookupError instanceof NotFoundError) {
-        const entryLayout = layoutDaEmissaoPendente(entry);
-        if (
-          !mesmaSefinEntreLayouts(this.ambiente, this.layout, entryLayout, this.endpoints.sefin)
-        ) {
+        if (!this.naSefinDaEmissao(entry)) {
           // Os layouts não compartilham a Sefin aqui: a DPS pode ter sido
           // autorizada na Sefin do layout dela, e o 404 da Sefin deste cliente
           // não prova nada. Sem saber, não deleta — fica para um cliente desse
           // layout.
-          this.logger.warn('nfse.replay.reconcile_outro_layout', {
-            id: entry.id,
-            idDps: entry.idDps,
-            entryLayout,
-            clientLayout: this.layout,
-            rejection: rejection.message,
-          });
-          await this.keepPending(store, entry, lookupError);
-          return { id: entry.id, status: 'still_pending', error: lookupError };
+          return this.deixarParaOutroLayout(store, entry, rejection, lookupError);
         }
         // Nenhuma NFS-e gerada a partir desta DPS: rejeição definitiva.
-        await store.delete(entry.id);
-        return { id: entry.id, status: 'failed_permanent', error: rejection };
+        return {
+          id: entry.id,
+          status: 'failed_permanent',
+          error: rejection,
+          ...(await this.removerDoStore(store, entry)),
+        };
       }
       // Só o 404 prova que não há nota. Qualquer outra falha da consulta
       // (transiente, 401/403/400, resposta malformada) deixa em aberto se a
@@ -880,34 +944,43 @@ export class NfseClient<L extends Layout = Layout> {
           errorName: lookupError.name,
         });
       }
-      await this.keepPending(store, entry, lookupError);
-      return { id: entry.id, status: 'still_pending', error: lookupError };
+      return this.emissaoAindaPendente(store, entry, lookupError);
     }
 
     try {
       const emission = await fetchEmissionByDpsStatus(state.sefin, status, this.logger);
       const mismatch = await this.rejectForeignNfse(store, entry, rejection, emission);
       if (mismatch) return mismatch;
-      await store.delete(entry.id);
       this.logger.info('nfse.replay.reconciled', {
         id: entry.id,
         chaveAcesso: emission.chaveAcesso,
         rejection: rejection.message,
       });
-      return { id: entry.id, status: 'success_emission', emission, reconciledFrom: rejection };
+      return {
+        id: entry.id,
+        status: 'success_emission',
+        emission,
+        reconciledFrom: rejection,
+        ...(await this.removerDoStore(store, entry)),
+      };
     } catch (err) {
       if (err instanceof UnreadableAuthorizedNfseError) {
         const mismatch = await this.rejectForeignNfse(store, entry, rejection, err);
         if (mismatch) return mismatch;
         // Só agora (a nota é desta DPS) o error "autorizada e ilegível" procede.
         logUnreadableAuthorizedNfse(err, this.logger);
-        await store.delete(entry.id);
-        return { id: entry.id, status: 'success_emission_unreadable', error: err };
+        return {
+          id: entry.id,
+          status: 'success_emission_unreadable',
+          error: err,
+          ...(await this.removerDoStore(store, entry)),
+        };
       }
       const fetchError = toError(err);
-      if (isRetryableError(fetchError)) {
-        await this.keepPending(store, entry, fetchError);
-        return { id: entry.id, status: 'still_pending', error: fetchError };
+      if (isRetryableError(fetchError)) return this.emissaoAindaPendente(store, entry, fetchError);
+      if (!this.naSefinDaEmissao(entry)) {
+        // Sem o XML não dá para saber se a nota achada nasceu desta DPS.
+        return this.deixarParaOutroLayout(store, entry, rejection, fetchError);
       }
       // GET /dps confirmou a NFS-e, mas o XML não pôde ser baixado: a nota
       // existe — reporta com a chave em vez de failed_permanent.
@@ -922,8 +995,12 @@ export class NfseClient<L extends Layout = Layout> {
         },
         this.logger,
       );
-      await store.delete(entry.id);
-      return { id: entry.id, status: 'success_emission_unreadable', error };
+      return {
+        id: entry.id,
+        status: 'success_emission_unreadable',
+        error,
+        ...(await this.removerDoStore(store, entry)),
+      };
     }
   }
 
@@ -933,6 +1010,9 @@ export class NfseClient<L extends Layout = Layout> {
    * entrada sai como `failed_permanent` com a rejeição do re-POST: o serviço
    * pendente **não** foi faturado. Sem XML ou sem como comparar, confia no
    * `GET /dps` (devolve `undefined`).
+   *
+   * Fora da Sefin da emissão (outro layout, Sefins separadas) só a DPS idêntica
+   * vale: uma nota alheia ali não diz nada sobre a Sefin que recebeu a DPS.
    */
   private async rejectForeignNfse(
     store: RetryStore,
@@ -940,29 +1020,100 @@ export class NfseClient<L extends Layout = Layout> {
     rejection: Error,
     found: { readonly chaveAcesso: string; readonly xmlNfse?: string | undefined },
   ): Promise<ReplayItem | undefined> {
-    if (found.xmlNfse === undefined) return undefined;
-    if (embeddedDpsMatches(found.xmlNfse, entry.xmlAssinado) !== false) return undefined;
+    const mesmaDps =
+      found.xmlNfse === undefined
+        ? undefined
+        : embeddedDpsMatches(found.xmlNfse, entry.xmlAssinado);
+    if (!this.naSefinDaEmissao(entry)) {
+      return mesmaDps === true
+        ? undefined
+        : this.deixarParaOutroLayout(store, entry, rejection, rejection);
+    }
+    if (mesmaDps !== false) return undefined;
     this.logger.warn('nfse.replay.reconcile_mismatch', {
       id: entry.id,
       idDps: entry.idDps,
       chaveAcesso: found.chaveAcesso,
       rejection: rejection.message,
     });
-    await store.delete(entry.id);
-    return { id: entry.id, status: 'failed_permanent', error: rejection };
+    return {
+      id: entry.id,
+      status: 'failed_permanent',
+      error: rejection,
+      ...(await this.removerDoStore(store, entry)),
+    };
+  }
+
+  /** A Sefin deste cliente é a que recebeu a DPS pendente? */
+  private naSefinDaEmissao(entry: PendingEmission): boolean {
+    return mesmaSefinEntreLayouts(
+      this.ambiente,
+      this.layout,
+      layoutDaEmissaoPendente(entry),
+      this.endpoints.sefin,
+    );
   }
 
   /**
-   * Mantém a entrada no store após uma falha transiente no replay.
-   *
-   * Always refresh `lastAttemptAt` so observability/audit queries reflect the
-   * most recent attempt. Increment `attempts` so policies doing
-   * exponential/linear backoff see the right count. Recompute `notBefore`
-   * from the fresh error — when the policy returns `undefined` (NetworkError,
-   * TimeoutError, generic 5xx without a Retry-After header), preserve the
-   * previous `notBefore` (which is necessarily in the past at this point).
-   * Same id, idempotent save.
+   * `still_pending` de uma emissão. Fora da Sefin dela a entrada não é
+   * regravada: um `notBefore` novo adiaria o cliente do layout certo quando os
+   * dois compartilham o store.
    */
+  private async emissaoAindaPendente(
+    store: RetryStore,
+    entry: PendingEmission,
+    error: Error,
+  ): Promise<ReplayItem> {
+    const falha = this.naSefinDaEmissao(entry) ? await this.keepPending(store, entry, error) : {};
+    return { id: entry.id, status: 'still_pending', error, ...falha };
+  }
+
+  /** Reconciliação sem conclusão possível nesta Sefin: a entrada fica para o cliente do layout dela. */
+  private deixarParaOutroLayout(
+    store: RetryStore,
+    entry: PendingEmission,
+    rejection: Error,
+    error: Error,
+  ): Promise<ReplayItem> {
+    this.logger.warn('nfse.replay.reconcile_outro_layout', {
+      id: entry.id,
+      idDps: entry.idDps,
+      entryLayout: layoutDaEmissaoPendente(entry),
+      clientLayout: this.layout,
+      rejection: rejection.message,
+    });
+    return this.emissaoAindaPendente(store, entry, error);
+  }
+
+  /**
+   * Roda uma escrita no store sem deixar a falha dele mudar o resultado da
+   * operação nem interromper a varredura (o que foi autorizado até ali se
+   * perderia para o chamador).
+   */
+  private async escreverNoStore(
+    entry: PendingEvent,
+    operacao: 'save' | 'delete',
+    escrever: () => Promise<void>,
+  ): Promise<{ storeError?: Error }> {
+    try {
+      await escrever();
+      return {};
+    } catch (err) {
+      const storeError = toError(err);
+      this.logger.error('nfse.replay.store_error', {
+        id: entry.id,
+        operacao,
+        error: storeError.message,
+        errorName: storeError.name,
+      });
+      return { storeError };
+    }
+  }
+
+  private removerDoStore(store: RetryStore, entry: PendingEvent): Promise<{ storeError?: Error }> {
+    return this.escreverNoStore(entry, 'delete', () => store.delete(entry.id));
+  }
+
   /**
    * `warn` quando o XML pendente carrega uma `versao` diferente da que o
    * layout do cliente serializa (pendência gravada por outra versão da lib):
@@ -981,7 +1132,22 @@ export class NfseClient<L extends Layout = Layout> {
     }
   }
 
-  private async keepPending(store: RetryStore, entry: PendingEvent, error: Error): Promise<void> {
+  /**
+   * Mantém a entrada no store após uma falha transiente no replay.
+   *
+   * Always refresh `lastAttemptAt` so observability/audit queries reflect the
+   * most recent attempt. Increment `attempts` so policies doing
+   * exponential/linear backoff see the right count. Recompute `notBefore`
+   * from the fresh error — when the policy returns `undefined` (NetworkError,
+   * TimeoutError, generic 5xx without a Retry-After header), preserve the
+   * previous `notBefore` (which is necessarily in the past at this point).
+   * Same id, idempotent save.
+   */
+  private keepPending(
+    store: RetryStore,
+    entry: PendingEvent,
+    error: Error,
+  ): Promise<{ storeError?: Error }> {
     const newAttemptAt = new Date();
     // Defesa contra entry.attempts corrompido (NaN/Infinity/negativo
     // vindo de um RetryStore que não respeitou o contrato do tipo).
@@ -999,12 +1165,14 @@ export class NfseClient<L extends Layout = Layout> {
       attempt: newAttempts,
       firstAttemptAt: entry.firstAttemptAt ?? newAttemptAt,
     });
-    await store.save({
-      ...entry,
-      lastAttemptAt: newAttemptAt,
-      attempts: newAttempts,
-      ...(newNotBefore ? { notBefore: newNotBefore } : {}),
-    });
+    return this.escreverNoStore(entry, 'save', () =>
+      store.save({
+        ...entry,
+        lastAttemptAt: newAttemptAt,
+        attempts: newAttempts,
+        ...(newNotBefore ? { notBefore: newNotBefore } : {}),
+      }),
+    );
   }
 
   // -------------------------------------------------------------------------
