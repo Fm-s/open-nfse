@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **`buildDps` (e `emitir`) recusam `tribISSQN: '3'` (exportação de serviço) com `RuleViolationError` `E0330`.** Pela regra E0330 do Anexo I (nos dois layouts), uma DPS emitida pelo prestador (`tpEmit = 1`, o que `buildDps` sempre usa) com exportação exige o grupo de comércio exterior (`serv/comExt`), que o input de alto nível não tem: a Sefin rejeitava toda nota de exportação montada por aqui, e o `emitir` já tinha consumido o `nDPS`. Agora o erro sai antes, sem consumir o contador nem tocar a rede. Para exportação, monte a `InfDPS` manualmente (os tipos `ComExteriorNt004`/`ComExteriorNt009` estão exportados) e use `emitirDpsPronta`. As regras E0602 e E0580, mais específicas, continuam valendo primeiro para o mesmo input.
+
 ## [0.12.2] — 2026-12-11
 
 O DANFSe local passa a seguir a **NT 008 v1.03** (datada de 02/12/2026, publicada no Portal da NFS-e em 11/12/2026; [PDF](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-008-se-cgnfse-danfse-v1-03.pdf)): o modelo padrão vira o **"DANFSe v2.1"** (Anexo I) e as notas dos novos fatos geradores (`cTribNac` 99.02 a 99.05) passam a sair no **"DANFSe Especial v1.0"** (Anexo II). A NT não traz prazo de adequação.

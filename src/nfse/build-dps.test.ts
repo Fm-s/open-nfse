@@ -357,6 +357,23 @@ describe('buildDps', () => {
     ).toThrow(RuleViolationError);
   });
 
+  // E0330 — tpEmit=1 com tribISSQN=3 exige o grupo comExt, que buildDps não
+  // monta: a SEFIN rejeitaria toda exportação feita por aqui.
+  it.each(['nt004', 'nt009'] as const)(
+    'throws RuleViolationError (E0330) for tribISSQN=3 (exportação), which requires comExt — %s',
+    (layout) => {
+      const valores = { ...baseParams().valores, tribISSQN: TipoTribISSQN.ExportacaoServico };
+      let err: unknown;
+      try {
+        buildDps({ ...baseParams(), layout, valores });
+      } catch (e) {
+        err = e;
+      }
+      expect(err).toBeInstanceOf(RuleViolationError);
+      expect(err).toMatchObject({ rule: 'E0330' });
+    },
+  );
+
   it('accepts a tributável line at the 5% ceiling without tripping the new guards', () => {
     expect(() =>
       buildDps({ ...baseParams(), valores: { ...baseParams().valores, aliqIss: 5 } }),
