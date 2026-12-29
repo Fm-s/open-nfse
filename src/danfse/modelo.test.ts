@@ -634,7 +634,7 @@ describe('casos dirigidos — tributos', () => {
     expect((m.issqn as BlocoIssqn).beneficio?.totalAjustes).toBe('R$ 30,00');
   });
 
-  it('nt009: total de ajustes soma vRedBCBM, vAjusteBCISSQN e vCalcAjusteBCISSQN (NT 008 v1.03.01)', () => {
+  it('nt009: total de ajustes = vAjusteBCISSQN + vCalcAjusteBCISSQN; o vRedBCBM fica só no Cálculo do BM (NT 008 v1.03.01, p. 20)', () => {
     const m = montarModeloDanfse(
       comTrib(MAX, {
         tribMun: {
@@ -645,7 +645,7 @@ describe('casos dirigidos — tributos', () => {
         },
       }),
     );
-    expect((m.issqn as BlocoIssqn).beneficio?.totalAjustes).toBe('R$ 65,00');
+    expect((m.issqn as BlocoIssqn).beneficio?.totalAjustes).toBe('R$ 60,00');
   });
 
   it('nt009: só o ajuste do IBS/CBS não preenche o total de ajustes do ISSQN', () => {
@@ -670,7 +670,7 @@ describe('casos dirigidos — tributos', () => {
         },
       }),
     );
-    // nt004: o vRedBCBM entra no total de ajustes (NT 008 v1.03.01).
+    // O vRedBCBM sai no "Cálculo do BM" e não se repete no total de ajustes.
     expect(m.issqn).toMatchObject({
       suspensao: 'Exigibilidade Suspensa por Processo A...',
       numeroProcesso: 'PA-2026/15',
@@ -678,7 +678,7 @@ describe('casos dirigidos — tributos', () => {
       beneficio: {
         tipo: '-',
         calculo: 'R$ 7,50',
-        totalAjustes: 'R$ 7,50',
+        totalAjustes: '-',
         descontoIncondicionado: '-',
       },
     });
@@ -895,7 +895,7 @@ describe('casos dirigidos — tributos', () => {
     expect(m.informacoesComplementares.demais).toBe(
       'Inf. Imóvel - CIB: ABC12345 | Insc. Imob.: IMOB-4',
     );
-    // nt004: total de ajustes = (vCalcDR ou vDR, ausentes) + vCalcReeRepRes + vRedBCBM (ausente),
+    // nt004: total de ajustes = (vCalcDR ou vDR, ausentes) + vCalcReeRepRes,
     // como na fórmula do vBC do XSD 1.01.
     expect((m.issqn as BlocoIssqn).beneficio?.totalAjustes).toBe('R$ 1,00');
   });

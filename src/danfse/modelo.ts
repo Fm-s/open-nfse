@@ -754,7 +754,8 @@ function ajustesBcIbsCbs(nfse: NFSe, tipo: TipoModeloDanfse): number | undefined
 
 /**
  * "Total de Ajustes (Deduções/Reduções)" do bloco do ISSQN — NT 008 v1.03.01:
- * `vRedBCBM + vAjusteBCISSQN + vCalcAjusteBCISSQN`, sem o ajuste do IBS/CBS.
+ * `vAjusteBCISSQN + vCalcAjusteBCISSQN`, sem o ajuste do IBS/CBS. O `vRedBCBM`
+ * é da linha "Cálculo do BM" (tabela 2.4.5, p. 20) e não entra aqui.
  * As duas parcelas de ajuste se somam: `vCalcAjusteBCISSQN` vem do percentual
  * ou dos documentos, `vAjusteBCISSQN` é o valor informado (Anexo I, regra E1295).
  *
@@ -763,19 +764,15 @@ function ajustesBcIbsCbs(nfse: NFSe, tipo: TipoModeloDanfse): number | undefined
  * na fórmula do `vBC` do XSD 1.01 e na NT 008 v1.02.
  */
 function totalAjustesIssqn(nfse: NFSe): number | undefined {
-  const bm = nfse.infNFSe.DPS.infDPS.valores.trib?.tribMun?.BM;
-  const vRedBCBM = bm && 'vRedBCBM' in bm ? bm.vRedBCBM : undefined;
   if (nfse.layout === 'nt009') {
     const ajuste = nfse.infNFSe.DPS.infDPS.valores.vAjusteBC?.ajusteIssqn;
     return somar(
-      vRedBCBM,
       ajuste && 'vAjusteBCISSQN' in ajuste ? ajuste.vAjusteBCISSQN : undefined,
       nfse.infNFSe.valores.vCalcAjusteBCISSQN,
     );
   }
   const informada = nfse.infNFSe.DPS.infDPS.valores.vDedRed;
   return somar(
-    vRedBCBM,
     nfse.infNFSe.valores.vCalcDR ?? (informada && 'vDR' in informada ? informada.vDR : undefined),
     nfse.infNFSe.IBSCBS?.valores.vCalcReeRepRes,
   );
