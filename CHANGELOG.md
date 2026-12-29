@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `nt004`: o `vRedBCBM` entra; o resto não muda (`vCalcDR` ou `vDR`, mais o `vCalcReeRepRes`, como na fórmula do `vBC` do XSD 1.01). A NT só cita os campos da versão 1.02, então esse mapeamento é da lib.
 
   Notas sem esses campos imprimem o mesmo valor de antes. O DANFSe continua sendo "DANFSe v2.1"; o resto da NT 008 v1.03.01 é igual à v1.03.
+- **`replayPendingEvents` não reenvia mais um pedido de evento de outro layout.** Um cancelamento pendente gravado por um cliente `nt004` (`versao="1.01"`) e drenado por um cliente `nt009` (ou o inverso) era reenviado à Sefin do cliente, recusado por schema (E1235) e **apagado do `RetryStore` como `failed_permanent`**, com o cancelamento ainda por fazer. Agora a entrada fica: o item volta como `still_pending`, com `LayoutMismatchError` (`expected` = layout do cliente, `received` = o do pedido) e `warn` `nfse.replay.evento_outro_layout`, até ser drenada por um cliente do layout dela — como já acontecia com as emissões de outro layout. O layout do pedido vem da `versao` do XML. O pedido não é reassinado em outra versão: não se sabe se a Sefin 1.02 aceita eventos de notas emitidas na 1.01.
+- A mensagem do `LayoutMismatchError` sem `field` passa a dizer "Documento do layout…" no lugar de "DPS do layout…", porque também vale para pedidos de evento.
 
 ## [0.12.2] — 2026-12-11
 

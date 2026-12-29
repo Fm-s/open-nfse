@@ -127,7 +127,9 @@ export class InvalidLayoutError extends ValidationError {
  * DPS de um layout entregue a um cliente configurado para outro, ou DPS que
  * carrega um campo exclusivo do outro layout (`field` preenchido — caminho do
  * campo, ex.: `infDPS.valores.vDedRed`; nesse caso `expected === received`).
- * Lançada antes de qualquer consumo de `nDPS` ou envio à rede.
+ * Lançada antes de qualquer consumo de `nDPS` ou envio à rede. O replay também
+ * a devolve (sem lançar), num item `still_pending`, para um pedido de evento
+ * pendente de outro layout.
  */
 export class LayoutMismatchError extends ValidationError {
   readonly expected: Layout;
@@ -138,7 +140,7 @@ export class LayoutMismatchError extends ValidationError {
     super(
       field !== undefined
         ? `DPS do layout "${received}" contém o campo ${field}, que não existe nesse layout`
-        : `DPS do layout "${received}" não é aceita por um cliente configurado com layout "${expected}"`,
+        : `Documento do layout "${received}" não é aceito por um cliente configurado com layout "${expected}"`,
     );
     this.expected = expected;
     this.received = received;

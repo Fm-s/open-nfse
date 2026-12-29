@@ -1646,6 +1646,90 @@ describe('NfseClient — NFS-e autorizada com resposta ilegível, logger e recon
     await c.close();
   });
 
+  function pedidoAssinado(versao: string): string {
+    return (
+      `<pedRegEvento xmlns="http://www.sped.fazenda.gov.br/nfse" versao="${versao}"><infPedReg Id="PRE${CHAVE}101101"/>` +
+      '<Signature xmlns="http://www.w3.org/2000/09/xmldsig#"><SignatureValue>x</SignatureValue>' +
+      '<KeyInfo><X509Data><X509Certificate>c</X509Certificate></X509Data></KeyInfo></Signature></pedRegEvento>'
+    );
+  }
+
+  async function storeComCancelamento(versao: string) {
+    const store = createInMemoryRetryStore();
+    await store.save({
+      id: `${CHAVE}:101101:cancelamento_simples`,
+      kind: 'cancelamento_simples',
+      chaveNfse: CHAVE,
+      tipoEvento: '101101',
+      cMotivo: '1',
+      xmlAssinado: pedidoAssinado(versao),
+      firstAttemptAt: new Date('2026-11-30T23:59:00Z'),
+      lastAttemptAt: new Date('2026-11-30T23:59:00Z'),
+      attempts: 1,
+      lastError: { message: 'timeout', errorName: 'TimeoutError', transient: true },
+    });
+    return store;
+  }
+
+  it('replay: evento de outro layout (versao do pedido ≠ do cliente) não é reenviado nem apagado', async () => {
+    // Se o replay reenviasse, a Sefin recusaria por schema e a entrada sumiria.
+    mockAgent
+      .get(SEFIN)
+      .intercept({ path: `/SefinNacional/nfse/${CHAVE}/eventos`, method: 'POST' })
+      .reply(400, rejeicao('E1235'));
+    const { logger, warns } = recordingLogger();
+    const store = await storeComCancelamento('1.01');
+    const c = new NfseClient({
+      layout: 'nt009',
+      ambiente: Ambiente.ProducaoRestrita,
+      certificado: { pfx, password: senha },
+      dispatcher: mockAgent,
+      retryStore: store,
+      logger,
+    });
+    const [item] = await c.replayPendingEvents();
+    expect(item?.status).toBe('still_pending');
+    if (item?.status !== 'still_pending') throw new Error('status inesperado');
+    expect(item.error).toBeInstanceOf(LayoutMismatchError);
+    expect(item.error).toMatchObject({ expected: 'nt009', received: 'nt004' });
+    const stored = await store.list();
+    expect(stored).toHaveLength(1);
+    expect(stored[0]?.attempts).toBe(2);
+    expect(warns).toContainEqual([
+      'nfse.replay.evento_outro_layout',
+      {
+        id: `${CHAVE}:101101:cancelamento_simples`,
+        chaveNfse: CHAVE,
+        tipoEvento: '101101',
+        versao: '1.01',
+        versaoDoLayout: '1.02',
+        layout: 'nt009',
+      },
+    ]);
+    expect(mockAgent.pendingInterceptors()).toHaveLength(1); // nenhum POST
+    await c.close();
+  });
+
+  it('replay: evento na versao do layout do cliente segue sendo reenviado', async () => {
+    mockAgent
+      .get(SEFIN)
+      .intercept({ path: `/SefinNacional/nfse/${CHAVE}/eventos`, method: 'POST' })
+      .reply(400, rejeicao('E0840'));
+    const store = await storeComCancelamento('1.02');
+    const c = new NfseClient({
+      layout: 'nt009',
+      ambiente: Ambiente.ProducaoRestrita,
+      certificado: { pfx, password: senha },
+      dispatcher: mockAgent,
+      retryStore: store,
+    });
+    const [item] = await c.replayPendingEvents();
+    expect(item?.status).toBe('failed_permanent');
+    expect(await store.list()).toHaveLength(0);
+    mockAgent.assertNoPendingInterceptors();
+    await c.close();
+  });
+
   it('replay: rejeição permanente + GET /dps transiente → still_pending, entrada mantida (não deleta sem saber)', async () => {
     replyPost(400, rejeicao('E1235'));
     replyDpsStatus(503);
